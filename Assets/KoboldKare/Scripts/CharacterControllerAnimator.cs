@@ -440,6 +440,14 @@ public class CharacterControllerAnimator : MonoBehaviourPun, IPunObservable, ISa
     }
 
     void FixedUpdate() {
+        // Kobolds that nobody is steering keep whatever direction physics leaves them in,
+        // instead of being torqued back to the last facing direction they were given.
+        if (photonView.IsMine && kobold != null && (Kobold)PhotonNetwork.LocalPlayer.TagObject != kobold) {
+            Vector3 flatForward = body.transform.forward.With(y: 0f);
+            if (flatForward.sqrMagnitude > 0.0001f) {
+                facingRot = Vector3.SignedAngle(flatForward.normalized, Vector3.forward, Vector3.down);
+            }
+        }
         Quaternion characterRot = Quaternion.Euler(0, facingRot, 0);
         Vector3 fdir = characterRot * Vector3.forward;
         float deflectionForgivenessDegrees = 12f;
