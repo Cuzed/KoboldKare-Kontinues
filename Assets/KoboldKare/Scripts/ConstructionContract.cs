@@ -32,6 +32,7 @@ public class ConstructionContract : GenericUsable {
     public override Sprite GetSprite(Kobold k) {
         return displaySprite;
     }
+    public bool IsBought() => bought;
     public override bool CanUse(Kobold k) {
         return !bought && (k.GetComponent<MoneyHolder>().HasMoney(cost) && ObjectiveManager.GetStars() > starRequirement || (ObjectiveManager.GetStars() == starRequirement && ObjectiveManager.GetCurrentObjective() != null));
     }

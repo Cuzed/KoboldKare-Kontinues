@@ -43,7 +43,7 @@ public class Plant : GeneHolder, IPunInstantiateMagicCallback, IPunObservable, I
 
     IEnumerator GrowRoutine() {
         growing = true;
-        yield return new WaitForSeconds(30f);
+        yield return new WaitForSeconds(CommandTestMode.GetPlantGrowSeconds());
         if (!photonView.IsMine) {
             yield break;
         }
