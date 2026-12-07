@@ -8,18 +8,16 @@
       "url": "https://packages.unity.com"
     },
     "com.github.siccity.xnode": {
-      "version": "https://github.com/siccity/xNode.git",
+      "version": "file:com.github.siccity.xnode",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "286b9a167a539efdedd6c3d131b049edd0019d41"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.mackysoft.serializereference-extensions": {
-      "version": "https://github.com/mackysoft/Unity-SerializeReferenceExtensions.git?path=Assets/MackySoft/MackySoft.SerializeReferenceExtensions",
+      "version": "file:com.mackysoft.serializereference-extensions",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "f938fc5d9a9ef46a1669289450d38e17cb39567c"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.naelstrof.easing": {
       "version": "file:com.naelstrof.easing",
@@ -28,11 +26,10 @@
       "dependencies": {}
     },
     "com.naelstrof.extensions": {
-      "version": "https://github.com/naelstrof/com.naelstrof.extensions.git#v0.0.2",
+      "version": "file:com.naelstrof.extensions",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "36cbdb2cf2ced30bcb0cce07ec2284986b199c0b"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.naelstrof.inflatable": {
       "version": "file:com.naelstrof.inflatable",
@@ -95,21 +92,19 @@
       "dependencies": {}
     },
     "com.naelstrof.skinnedmeshdecals": {
-      "version": "https://github.com/naelstrof/SkinnedMeshDecals.git#v6.7.8",
+      "version": "file:com.naelstrof.skinnedmeshdecals",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "4aed4d3917396098f724c755208e857dbdecd942"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.naelstrof.unityscriptablesettings": {
-      "version": "https://github.com/naelstrof/UnityScriptableSettings.git#v2.4.5",
+      "version": "file:com.naelstrof.unityscriptablesettings",
       "depth": 0,
-      "source": "git",
+      "source": "embedded",
       "dependencies": {
         "com.unity.localization": "1.0.4",
         "com.unity.textmeshpro": "3.0.6"
-      },
-      "hash": "6e36bec2daf4a77781f5639987d4aab5ed9fe3bf"
+      }
     },
     "com.naelstrof.word-filter": {
       "version": "file:com.naelstrof.word-filter",
@@ -118,18 +113,16 @@
       "dependencies": {}
     },
     "com.rlabrecque.steamworks.net": {
-      "version": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#20.1.0",
+      "version": "file:com.rlabrecque.steamworks.net",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "53d17180582752d7d8c9a757742da3a52dfc33d4"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.textus-games.serialized-reference-ui": {
-      "version": "https://github.com/TextusGames/UnitySerializedReferenceUI.git",
+      "version": "file:com.textus-games.serialized-reference-ui",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "51aff6062610296c86f739a3e093c29d08388a95"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
