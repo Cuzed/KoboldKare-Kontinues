@@ -1,5 +1,9 @@
 ![KoboldKare capsule](capsule_lg.png)
 
+> **KoboldKare Kontinues** is an unofficial, modified fork of KoboldKare.
+> It is not the original game and is not affiliated with or endorsed by its author.
+> The original repository is [naelstrof/KoboldKare](https://github.com/naelstrof/KoboldKare).
+
 This is the repository for KoboldKare, an adult game found on itch.io and Steam.
 
 ## Licensing
