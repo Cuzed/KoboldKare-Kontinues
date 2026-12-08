@@ -209,10 +209,10 @@ MonoBehaviour:
     m_Localized: 'DIESES SPIEL ZEIGT FIKTIONALE CHARAKTERE IN <#FF0000>SEXUELL EXPLIZITEN
       HANDLUNGEN.<#FFFFFF>
 
-      
 
-      Wenn du auf <#008CFF>SPIELEN<#FFFFFF>
-      klickst, gibst du Folgendes an:'
+
+      Wenn du auf <#008CFF>SPIELEN<#FFFFFF> klickst,
+      gibst du Folgendes an:'
     m_Metadata:
       m_Items: []
   - m_Id: 516095004692
@@ -1481,6 +1481,74 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 626166151215390727
     m_Localized: Bereit!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374598442397696
+    m_Localized: Dick-Dominanztonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374600166256640
+    m_Localized: Dick-Rezessivtonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374601072226304
+    m_Localized: Dick-Wachstumstonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374601764286464
+    m_Localized: Dick-Schrumpftonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374602494095360
+    m_Localized: Brust-Dominanztonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374603177766912
+    m_Localized: Brust-Rezessivtonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374603861438464
+    m_Localized: Brust-Wachstumstonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374604536721408
+    m_Localized: Brust-Schrumpftonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374605228781568
+    m_Localized: Eier-Dominanztonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374605937618944
+    m_Localized: Eier-Rezessivtonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374606638067712
+    m_Localized: Eier-Wachstumstonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374607346905088
+    m_Localized: Eier-Schrumpftonikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374608076713984
+    m_Localized: "Gr\xF6\xDFen-Dominanztonikum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374608785551360
+    m_Localized: "Gr\xF6\xDFen-Rezessivtonikum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374609511165952
+    m_Localized: "Gr\xF6\xDFen-Wachstumstonikum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374610236780544
+    m_Localized: "Gr\xF6\xDFen-Schrumpftonikum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374610924646400
+    m_Localized: Beruhigungstonikum
     m_Metadata:
       m_Items: []
   references:

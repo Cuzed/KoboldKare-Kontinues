@@ -188,25 +188,25 @@ public class CommandSculpt : Command
 
             case "dick":
 
-                target.SetGenes(genes.With(dickSize: ApplyFloat(genes.dickSize)));
+                { var g = genes.With(dickSize: ApplyFloat(genes.dickSize)); if (set) { g.dickBoost = 0f; } target.SetGenes(g); }
 
                 break;
 
             case "balls":
 
-                target.SetGenes(genes.With(ballSize: ApplyFloat(genes.ballSize)));
+                { var g = genes.With(ballSize: ApplyFloat(genes.ballSize)); if (set) { g.ballBoost = 0f; } target.SetGenes(g); }
 
                 break;
 
             case "boobs":
 
-                target.SetGenes(genes.With(breastSize: ApplyFloat(genes.breastSize)));
+                { var g = genes.With(breastSize: ApplyFloat(genes.breastSize)); if (set) { g.breastBoost = 0f; } target.SetGenes(g); }
 
                 break;
 
             case "height":
 
-                target.SetGenes(genes.With(baseSize: ApplyFloat(genes.baseSize)));
+                { var g = genes.With(baseSize: ApplyFloat(genes.baseSize)); if (set) { g.sizeBoost = 0f; } target.SetGenes(g); }
 
                 break;
 
@@ -236,7 +236,7 @@ public class CommandSculpt : Command
 
             case "dickthickness":
 
-                target.SetGenes(genes.With(dickThickness: ApplyFloat(genes.dickThickness)));
+                { var g = genes.With(dickThickness: ApplyFloat(genes.dickThickness)); if (set) { g.thicknessBoost = 0f; } target.SetGenes(g); }
 
                 break;
 

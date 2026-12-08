@@ -266,11 +266,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
 
     [PunRPC]
     public void SetEnergyRPC(float newEnergy) {
-        float diff = newEnergy - energy;
-        if (diff < 0f && GetGenes().fatSize > 0f && photonView.IsMine) {
-            SetGenes(GetGenes().With(fatSize: Mathf.Max(GetGenes().fatSize + diff, 0f)));
-        }
-
+        // KoboldKare Kontinues: spending energy no longer burns fat directly; fat refills energy over time instead
+        // (see BurnFat in ProcessReagents).
         energy = newEnergy;
         energy = Mathf.Max(0, energy);
         energyChanged?.Invoke(energy, GetGenes().maxEnergy);
@@ -560,9 +557,37 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         return f/baseNum;
     }
 
-    public void ProcessReagents(ReagentContents contents) {
+    // KoboldKare Kontinues: fat is an energy reserve. While energy isn't full, fat is burned at a fixed pace
+    // and turned into energy (with some loss); at full energy no fat is burned. Overeating still makes fat.
+    // Both adjustable in game with /fatburn and remembered between sessions.
+    public const float defaultFatBurnEnergyPerMinute = 2f;
+    public const float defaultFatToEnergy = 0.8f;
+    public static float fatBurnEnergyPerMinute {
+        get => PlayerPrefs.GetFloat("KontinuesFatBurnPerMinute", defaultFatBurnEnergyPerMinute);
+        set => PlayerPrefs.SetFloat("KontinuesFatBurnPerMinute", Mathf.Max(0f, value));
+    }
+    public static float fatToEnergy {   // energy per unit of fat
+        get => PlayerPrefs.GetFloat("KontinuesFatToEnergy", defaultFatToEnergy);
+        set => PlayerPrefs.SetFloat("KontinuesFatToEnergy", Mathf.Max(0.01f, value));
+    }
+
+    private KoboldGenes BurnFat(KoboldGenes genes, ref float newEnergy, float deltaTime) {
+        float maxEnergy = genes.maxEnergy;
+        if (deltaTime <= 0f || genes.fatSize <= 0f || newEnergy >= maxEnergy) {
+            return genes;
+        }
+        float gained = Mathf.Min(fatBurnEnergyPerMinute / 60f * deltaTime, maxEnergy - newEnergy, genes.fatSize * fatToEnergy);
+        newEnergy += gained;
+        return genes.With(fatSize: Mathf.Max(genes.fatSize - gained / fatToEnergy, 0f));
+    }
+
+    public void ProcessReagents(ReagentContents contents, float deltaTime = 0f) {
         addbackReagents.Clear();
-        KoboldGenes genes = GetGenes();
+        // KoboldKare Kontinues: work on a copy. Some juices change the genes in place, and other objects (cum that
+        // was already given) may still hold this genes object, so changing it in place would change their genes too.
+        KoboldGenes genes = GetGenes().With();
+        // Body changes from what is digested here are temporary boosts (see TemporaryBodyEffects).
+        var bodyBefore = TemporaryBodyEffects.Snapshot(genes);
         float newEnergy = energy;
         float passiveEnergyGeneration = 0.025f;
         if (newEnergy < 1f) {
@@ -581,6 +606,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
         bellyContainer.AddMix(contents, GenericReagentContainer.InjectType.Inject); 
         bellyContainer.AddMix(addbackReagents, GenericReagentContainer.InjectType.Inject);
+        genes = TemporaryBodyEffects.RecordBoosts(genes, bodyBefore);
+        genes = TemporaryBodyEffects.Decay(genes, metabolizedContents, deltaTime);
+        genes = BurnFat(genes, ref newEnergy, deltaTime);
         float overflowEnergy = Mathf.Max(newEnergy - GetMaxEnergy(), 0f);
         if (overflowEnergy != 0f) {
             genes = genes.With(fatSize: genes.fatSize + overflowEnergy);
@@ -599,7 +627,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
         stimulation = Mathf.MoveTowards(stimulation, 0f, f*0.08f);
         ReagentContents vol = bellyContainer.Metabolize(f);
-        ProcessReagents(vol);
+        ProcessReagents(vol, f);
     }
 
     IEnumerator WaitAndThenStopGargling(float time) {

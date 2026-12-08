@@ -1555,6 +1555,74 @@ MonoBehaviour:
     m_Localized: "S\u1EB5n s\xE0ng!"
     m_Metadata:
       m_Items: []
+  - m_Id: 774374598442397696
+    m_Localized: Dick Dominance Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374600166256640
+    m_Localized: Dick Recessive Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374601072226304
+    m_Localized: Dick Growth Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374601764286464
+    m_Localized: Dick Shrink Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374602494095360
+    m_Localized: Breast Dominance Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374603177766912
+    m_Localized: Breast Recessive Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374603861438464
+    m_Localized: Breast Growth Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374604536721408
+    m_Localized: Breast Shrink Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374605228781568
+    m_Localized: Ball Dominance Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374605937618944
+    m_Localized: Ball Recessive Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374606638067712
+    m_Localized: Ball Growth Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374607346905088
+    m_Localized: Ball Shrink Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374608076713984
+    m_Localized: Size Dominance Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374608785551360
+    m_Localized: Size Recessive Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374609511165952
+    m_Localized: Size Growth Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374610236780544
+    m_Localized: Size Shrink Tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 774374610924646400
+    m_Localized: Calming Tonic
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

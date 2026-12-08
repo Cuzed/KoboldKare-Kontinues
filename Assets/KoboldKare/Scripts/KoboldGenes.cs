@@ -55,6 +55,11 @@ public static class KoboldGenesBitBufferExtension {
         buffer.AddByte(KoboldGenes.TrendToByte(genes.ballTrend));
         buffer.AddByte(KoboldGenes.TrendToByte(genes.sizeTrend));
         buffer.AddByte(KoboldGenes.TrendToByte(genes.fatTrend));
+        buffer.AddUShort(HalfPrecision.Quantize(genes.breastBoost));
+        buffer.AddUShort(HalfPrecision.Quantize(genes.dickBoost));
+        buffer.AddUShort(HalfPrecision.Quantize(genes.thicknessBoost));
+        buffer.AddUShort(HalfPrecision.Quantize(genes.ballBoost));
+        buffer.AddUShort(HalfPrecision.Quantize(genes.sizeBoost));
     }
     public static KoboldGenes ReadKoboldGenes(this BitBuffer buffer) {
         if (!buffer.ReadBool()) {
@@ -92,7 +97,12 @@ public static class KoboldGenesBitBufferExtension {
             thicknessTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
             ballTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
             sizeTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            fatTrend = KoboldGenes.TrendFromByte(buffer.ReadByte())
+            fatTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
+            breastBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
+            dickBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
+            thicknessBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
+            ballBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
+            sizeBoost = HalfPrecision.Dequantize(buffer.ReadUShort())
         };
     }
 }
@@ -142,6 +152,28 @@ public class KoboldGenes {
     public float dickTrend;       // dick length
     public float thicknessTrend;  // dick thickness
     public float ballTrend, sizeTrend, fatTrend;
+
+    // --- Temporary boosts (KoboldKare Kontinues) ---
+    // What fruits, mushrooms and other body juices added on top of the bred value (negative for shrinking).
+    // The fields above (breastSize etc.) are what the body shows, i.e. bred value + boost; only the bred value
+    // is inherited. Boosts fade as the kobold's metabolism frees up again (see TemporaryBodyEffects).
+    public float breastBoost, dickBoost, thicknessBoost, ballBoost, sizeBoost;
+
+    public bool HasBoosts() {
+        return breastBoost != 0f || dickBoost != 0f || thicknessBoost != 0f || ballBoost != 0f || sizeBoost != 0f;
+    }
+
+    // A copy with only the bred values (boosts removed). Used for breeding.
+    public KoboldGenes WithoutBoosts() {
+        KoboldGenes g = With();
+        g.breastSize -= breastBoost;
+        g.dickSize -= dickBoost;
+        g.dickThickness -= thicknessBoost;
+        g.ballSize -= ballBoost;
+        g.baseSize -= sizeBoost;
+        g.breastBoost = g.dickBoost = g.thicknessBoost = g.ballBoost = g.sizeBoost = 0f;
+        return g;
+    }
 
     // --- Mutation tuning (KoboldKare Kontinues) ---
     // Sizes are in "natural spreads" (the spreads Randomize() uses for fresh kobolds); big values move proportionally faster.
@@ -292,6 +324,7 @@ public class KoboldGenes {
         dickTypeDominance = RandomDominance(standardDeviationMultiplier);
         ballDominance = RandomDominance(standardDeviationMultiplier);
         hueTrend = brightnessTrend = saturationTrend = breastTrend = dickTrend = thicknessTrend = ballTrend = sizeTrend = fatTrend = 0f;
+        breastBoost = dickBoost = thicknessBoost = ballBoost = sizeBoost = 0f;
         if (string.IsNullOrEmpty(koboldName) && GameManager.GetPlayerDatabase().TryGetRandom(out var info)) {
             koboldName = info.GetKey();
         }
@@ -309,11 +342,15 @@ public class KoboldGenes {
         
         // Single parent? Also shouldn't happen.
         if (a == null) {
-            return b;
+            return b.WithoutBoosts();
         }
         if (b == null) {
-            return a;
+            return a.WithoutBoosts();
         }
+
+        // Only bred values are inherited; whatever fruits etc. added on top stays with the parent.
+        a = a.WithoutBoosts();
+        b = b.WithoutBoosts();
 
         // Every trait group comes whole from one parent; dominance decides which one.
         bool colorFromA = PickA(a.colorDominance, b.colorDominance);
@@ -412,6 +449,8 @@ public class KoboldGenes {
         if (a == null || b == null) {
             return 0f;
         }
+        a = a.WithoutBoosts();
+        b = b.WithoutBoosts();
         int hueDiff = Mathf.Abs(a.hue - b.hue);
         float hue = Mathf.Min(hueDiff, 256 - hueDiff) / 128f;
         float color = (hue + Diff(a.brightness, b.brightness, 35f) + Diff(a.saturation, b.saturation, 35f)) / 3f;
@@ -609,6 +648,11 @@ public class KoboldGenes {
         rootNode["ballTrend"] = ballTrend;
         rootNode["sizeTrend"] = sizeTrend;
         rootNode["fatTrend"] = fatTrend;
+        rootNode["breastBoost"] = breastBoost;
+        rootNode["dickBoost"] = dickBoost;
+        rootNode["thicknessBoost"] = thicknessBoost;
+        rootNode["ballBoost"] = ballBoost;
+        rootNode["sizeBoost"] = sizeBoost;
         node[key] = rootNode;
     }
 
@@ -655,6 +699,12 @@ public class KoboldGenes {
         ballTrend = LoadTrend(rootNode, "ballTrend");
         sizeTrend = LoadTrend(rootNode, "sizeTrend");
         fatTrend = LoadTrend(rootNode, "fatTrend");
+        // Saves from before boosts existed: everything counts as bred.
+        breastBoost = rootNode["breastBoost"].AsFloat;
+        dickBoost = rootNode["dickBoost"].AsFloat;
+        thicknessBoost = rootNode["thicknessBoost"].AsFloat;
+        ballBoost = rootNode["ballBoost"].AsFloat;
+        sizeBoost = rootNode["sizeBoost"].AsFloat;
     }
 
     private static byte LoadDominance(JSONNode rootNode, string key) {
@@ -684,7 +734,8 @@ public class KoboldGenes {
            dickThickness: {dickThickness}
            species: {species}
            dominance (color/size/fat/breast/dick sizes/dick type/balls): {colorDominance}/{sizeDominance}/{fatDominance}/{breastDominance}/{dickDominance}/{dickTypeDominance}/{ballDominance}
-           trends (breast/dick length/dick thickness/balls/size/fat/hue/brightness/saturation): {breastTrend:0.00}/{dickTrend:0.00}/{thicknessTrend:0.00}/{ballTrend:0.00}/{sizeTrend:0.00}/{fatTrend:0.00}/{hueTrend:0.00}/{brightnessTrend:0.00}/{saturationTrend:0.00}";
+           trends (breast/dick length/dick thickness/balls/size/fat/hue/brightness/saturation): {breastTrend:0.00}/{dickTrend:0.00}/{thicknessTrend:0.00}/{ballTrend:0.00}/{sizeTrend:0.00}/{fatTrend:0.00}/{hueTrend:0.00}/{brightnessTrend:0.00}/{saturationTrend:0.00}
+           temporary boosts (breast/dick size/dick shape/balls/size): {breastBoost:0.00}/{dickBoost:0.00}/{thicknessBoost:0.00}/{ballBoost:0.00}/{sizeBoost:0.00}";
     }
 }
 

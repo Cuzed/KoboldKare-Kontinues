@@ -4,6 +4,10 @@ using UnityEngine;
 
 [System.Serializable]
 public class ReagentConsumptionMetabolize : ReagentConsumptionEvent {
+    // KoboldKare Kontinues: permanent effects keep their space in the metabolism forever; everything else
+    // (body juices) frees its space again as its temporary boost fades. See TemporaryBodyEffects.
+    public virtual bool IsPermanent => false;
+
     public override void OnConsume(Kobold k, ScriptableReagent scriptableReagent, ref float amountProcessed,
         ref ReagentContents reagentMemory, ref ReagentContents addBack, ref KoboldGenes genes, ref float energy) {
         float spaceAvailable = k.metabolizedContents.GetMaxVolume()-k.metabolizedContents.volume;

@@ -16,7 +16,15 @@ public class ScriptableReagentReaction : ScriptableObject {
     }
     public Reactant[] reactants;
     public Reactant[] products;
+    // KoboldKare Kontinues: for recipes using cum or egg. A kobold's belly holds cum and eggs while it is pregnant,
+    // so these recipes must not happen in there (feeding a pregnant kobold fruit would eat up the pregnancy).
+    [SerializeField]
+    private bool notInsideKobolds;
+
     public void DoReaction(GenericReagentContainer container) {
+        if (notInsideKobolds && container != null && container.GetComponentInParent<Kobold>() != null) {
+            return;
+        }
         Reactant minReactant = reactants[0];
         float minReactantVolumeRatio = container.GetVolumeOf(minReactant.reactant)/Mathf.Max(minReactant.coefficient,0.001f);
         foreach(var reactant in reactants) {

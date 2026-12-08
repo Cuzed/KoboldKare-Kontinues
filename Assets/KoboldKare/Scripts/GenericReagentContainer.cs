@@ -259,6 +259,12 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
 
     public void Load(JSONNode node) {
         GetContents().Load(node, "contents");
+        // KoboldKare Kontinues: saves store each container's size. Grow containers from older saves to their
+        // current prefab size (vessels were made 5x bigger). Kobold bellies size themselves from their genes.
+        if (startingMaxVolume < float.MaxValue && GetContents().GetMaxVolume() < startingMaxVolume
+            && GetComponentInParent<Kobold>() == null) {
+            GetContents().SetMaxVolume(startingMaxVolume);
+        }
         OnReagentContentsChanged(InjectType.Metabolize);
     }
 }
