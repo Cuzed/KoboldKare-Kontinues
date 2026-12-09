@@ -25,7 +25,6 @@ public class CommandSculpt : Command
         "breastdominance",
         "breasttrend",
         "brightness",
-        "brightnesstrend",
         "colordominance",
         "dick",
         "dickdominance",
@@ -34,8 +33,6 @@ public class CommandSculpt : Command
         "dicktypedominance",
         "energy",
         "fat",
-        "fatdominance",
-        "fattrend",
         "foodcapacity",
         "genes",
         "grabs",
@@ -44,10 +41,8 @@ public class CommandSculpt : Command
         "huetrend",
         "impregnate",
         "saturation",
-        "saturationtrend",
         "sizedominance",
         "sizetrend",
-        "thicknesstrend",
     };
 
     public override string GetArg0() => "/sculpt";
@@ -56,8 +51,8 @@ public class CommandSculpt : Command
         base.Execute(output, k, args);
 
         static void Usage() {
-            throw new CheatsProcessor.CommandException("Usage: /sculpt {self,target} {dick,balls,boobs,height,fat,foodcapacity,bellycapacity,dickthickness,energy,clothinghue,hue,brightness,saturation,impregnate,colordominance,sizedominance,fatdominance,breastdominance,dickdominance,dicktypedominance,balldominance,grabs} [set] {modifier} (set is optional)\n" +
-                                                       "       /sculpt {self,target} {breasttrend,dicktrend,thicknesstrend,balltrend,sizetrend,fattrend,huetrend,brightnesstrend,saturationtrend} [set] {-1..1}\n" +
+            throw new CheatsProcessor.CommandException("Usage: /sculpt {self,target} {dick,balls,boobs,height,fat,foodcapacity,bellycapacity,dickthickness,energy,clothinghue,hue,brightness,saturation,impregnate,colordominance,sizedominance,breastdominance,dickdominance,dicktypedominance,balldominance,grabs} [set] {modifier} (set is optional)\n" +
+                                                       "       /sculpt {self,target} {breasttrend,dicktrend,balltrend,sizetrend,huetrend} [set] {-1..1}\n" +
                                                        "       /sculpt {self,target} genes (shows all genes)");
         }
 
@@ -177,14 +172,10 @@ public class CommandSculpt : Command
 
         switch(part.ToLowerInvariant()) {
             case "breasttrend": SetTrend("Breast", x => x.breastTrend, (x, v) => x.breastTrend = v); break;
-            case "dicktrend": SetTrend("Dick length", x => x.dickTrend, (x, v) => x.dickTrend = v); break;
-            case "thicknesstrend": SetTrend("Dick thickness", x => x.thicknessTrend, (x, v) => x.thicknessTrend = v); break;
+            case "dicktrend": SetTrend("Dick size", x => x.dickTrend, (x, v) => x.dickTrend = v); break;
             case "balltrend": SetTrend("Ball", x => x.ballTrend, (x, v) => x.ballTrend = v); break;
             case "sizetrend": SetTrend("Size", x => x.sizeTrend, (x, v) => x.sizeTrend = v); break;
-            case "fattrend": SetTrend("Fat", x => x.fatTrend, (x, v) => x.fatTrend = v); break;
             case "huetrend": SetTrend("Hue", x => x.hueTrend, (x, v) => x.hueTrend = v); break;
-            case "brightnesstrend": SetTrend("Brightness", x => x.brightnessTrend, (x, v) => x.brightnessTrend = v); break;
-            case "saturationtrend": SetTrend("Saturation", x => x.saturationTrend, (x, v) => x.saturationTrend = v); break;
 
             case "dick":
 
@@ -272,11 +263,6 @@ public class CommandSculpt : Command
             case "sizedominance":
                 target.SetGenes(genes.With(sizeDominance: SafeModify(genes.sizeDominance, modifier)));
                 output.AppendLine($"Size dominance is now {target.GetGenes().sizeDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "fatdominance":
-                target.SetGenes(genes.With(fatDominance: SafeModify(genes.fatDominance, modifier)));
-                output.AppendLine($"Fat dominance is now {target.GetGenes().fatDominance} (neutral: {KoboldGenes.DefaultDominance}).");
                 break;
 
             case "breastdominance":

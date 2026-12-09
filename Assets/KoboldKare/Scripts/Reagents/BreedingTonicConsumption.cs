@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // KoboldKare Kontinues: breeding tonics. Drinking one shifts the drinker's dominance or trend for one trait group,
-// permanently (it is part of the genes, so it is inherited). Tonics only get you so far (see the limits below);
-// everything beyond that has to be bred.
+// permanently (it is part of the genes, so it is inherited). No limits besides the gene's own range: five fruits'
+// worth of tonic takes a neutral kobold all the way to the end (dominance 0 or 255, trend -1 or +1).
+// The price is metabolism space, which tonics occupy forever.
 [System.Serializable]
 public class BreedingTonicConsumption : ReagentConsumptionMetabolize {
     public enum Group { Dick, Breast, Balls, Size }
@@ -10,12 +11,9 @@ public class BreedingTonicConsumption : ReagentConsumptionMetabolize {
 
     // One portion = one fruit's juice (20) plus the same amount of base (cum or scrambled egg) = 40 units of tonic.
     public const float portion = 40f;
-    public const float dominancePerPortion = 10f;
-    public const float trendPerPortion = 0.1f;
-    // Tonics never push past these; higher (or lower) values can only be bred.
-    public const float maxTonicDominance = 200f;
-    public const float minTonicDominance = 56f;
-    public const float maxTonicTrend = 0.6f;
+    // 5 portions: 128 -> 255 (or 0), trend 0 -> +-1.
+    public const float dominancePerPortion = 26f;
+    public const float trendPerPortion = 0.2f;
 
     public override bool IsPermanent => true;
 
@@ -34,11 +32,10 @@ public class BreedingTonicConsumption : ReagentConsumptionMetabolize {
         genes = genes.With();
         if (kind == Kind.Dominance) {
             ref byte dominance = ref DominanceOf(genes);
-            dominance = MoveDominance(dominance, direction * dominancePerPortion * portions,
-                direction > 0f ? maxTonicDominance : minTonicDominance);
+            dominance = (byte)Mathf.Clamp(dominance + RoundRandom(Mathf.Abs(dominancePerPortion * portions)) * Mathf.Sign(direction), 0f, 255f);
         } else {
             ref float trend = ref TrendOf(genes);
-            trend = MoveTrend(trend, direction * trendPerPortion * portions, direction > 0f ? maxTonicTrend : -maxTonicTrend);
+            trend = Mathf.Clamp(trend + direction * trendPerPortion * portions, -1f, 1f);
         }
     }
 
@@ -58,21 +55,6 @@ public class BreedingTonicConsumption : ReagentConsumptionMetabolize {
             case Group.Balls: return ref genes.ballTrend;
             default: return ref genes.sizeTrend;
         }
-    }
-
-    // Moves towards the limit, but never past it, and never pulls back a value that was bred beyond it.
-    private static float MoveTrend(float trend, float delta, float limit) {
-        if (delta > 0f) {
-            return trend >= limit ? trend : Mathf.Min(trend + delta, limit);
-        }
-        return trend <= limit ? trend : Mathf.Max(trend + delta, limit);
-    }
-
-    private static byte MoveDominance(byte dominance, float delta, float limit) {
-        if (delta > 0f) {
-            return dominance >= limit ? dominance : (byte)Mathf.Min(dominance + RoundRandom(delta), limit);
-        }
-        return dominance <= limit ? dominance : (byte)Mathf.Max(dominance + RoundRandom(delta), limit);
     }
 
     // Kobolds digest a little at a time, so each step is often less than 1 dominance point. Rounding randomly

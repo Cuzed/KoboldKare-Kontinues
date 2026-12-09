@@ -20,13 +20,16 @@ cloning, and finished lines can be combined without losing what you bred.
 
 ## Breeding
 
-Every trait is inherited as a **group** from one parent: breast, dick (size and shape together), dick type,
-balls, body size, fat and colour. Each group has two genes besides its value.
+The bred traits are breast, dick size, dick type, balls, body size and hue. Each of them is inherited from one
+parent and has two genes besides its value.
+
+Brightness, saturation, fat and dick shape are **not bred**. Each comes unchanged from one parent, 50/50,
+with no dominance, trend or mutation.
 
 ### Dominance (0–255, neutral 128)
 
-Decides which parent passes on a group. The more dominant parent wins that group in 20–80 % of the
-children, never more and never less. Value, trend and dominance of a group always come from the same
+Decides which parent passes on a trait. The more dominant parent wins that trait in 20–80 % of the
+children, never more and never less. Value, trend and dominance of a trait always come from the same
 parent, so a finished trait stays intact.
 
 Use it to combine lines: raise breast dominance on one kobold and dick dominance on the other, and after a
@@ -59,7 +62,6 @@ top of the bred value:
   of 20 takes 10 minutes. You can change this with `/metabolism`.
 - While the metabolism is full, juices don't add more boost.
 - Boosts are **not** inherited. Children only get the bred value.
-- Fat is the exception: it is still inherited as it is.
 
 ## Breeding tonics
 
@@ -67,12 +69,12 @@ Brew them in any container by mixing the ingredients in **equal parts**. Tonics 
 so cum in a belly stays cum. Drinking one changes the drinker's genes permanently, so the change is also
 inherited.
 
-| Tonic | Recipe | Effect per 40 units |
+| Tonic | Recipe | Effect per 40 units (one fruit) |
 |---|---|---|
-| Dick / Breast / Ball / Size **Dominance** Tonic | Cum + juice | dominance +10, up to 200 |
-| Dick / Breast / Ball / Size **Recessive** Tonic | Cum + mushroom juice | dominance −10, down to 56 |
-| Dick / Breast / Ball / Size **Growth** Tonic | Scrambled egg + juice | trend +0.1, up to +0.6 |
-| Dick / Breast / Ball / Size **Shrink** Tonic | Scrambled egg + mushroom juice | trend −0.1, down to −0.6 |
+| Dick / Breast / Ball / Size **Dominance** Tonic | Cum + juice | dominance +26 |
+| Dick / Breast / Ball / Size **Recessive** Tonic | Cum + mushroom juice | dominance −26 |
+| Dick / Breast / Ball / Size **Growth** Tonic | Scrambled egg + juice | trend +0.2 |
+| Dick / Breast / Ball / Size **Shrink** Tonic | Scrambled egg + mushroom juice | trend −0.2 |
 | **Calming** Tonic | Cum + Love + Ice | per 60 units: every trend 0.2 closer to 0, every dominance 25 closer to 128 |
 
 Which juice goes with which group:
@@ -86,10 +88,11 @@ Which juice goes with which group:
 
 Notes:
 
-- The tonic limits only apply to tonics. Breeding can go beyond them, and a tonic never pulls back a value
-  that was bred past its limit.
-- Tonics occupy their space in the metabolism **permanently**. The gene view shows how much of the
-  metabolism is permanent.
+- Tonics have no limits of their own: five fruits' worth takes a neutral kobold all the way to dominance 255
+  (or 0) and trend +1 (or −1).
+- Tonics occupy their space in the metabolism **permanently**, so a kobold needs a bigger metabolism (yogurt,
+  bred over generations) to drink a lot of them. Five fruits' worth takes 200. The gene view shows how much
+  of the metabolism is permanent.
 
 ## Energy, fat and metabolism
 
@@ -114,11 +117,12 @@ and the choice is remembered. You don't need the scanner any more.
 
 **Looking at a kobold** (or nothing, which shows yourself):
 
-- One row per trait with:
+- One row per bred trait with:
   - **Value:** the bred value, with any temporary boost in purple.
   - **Trend:** blue goes up, orange goes down, grey means hardly any trend, bold means strong.
   - **Dominance:** a bar with a tick at neutral. Green means dominant, red means recessive.
-- Belly contents, metabolism fill (and how much of it is permanent), energy and grab count.
+- In grey: fat, brightness and saturation (not bred), max energy and grab count.
+- Belly contents, metabolism fill and how much of it is permanent.
 - When looking at another kobold: the genetic difference to you and the mutation factor their children
   with you would get.
 
@@ -141,7 +145,7 @@ sessions.
 | `/metabolism [units per minute]` | How fast the metabolism empties and boosts fade (default 2). |
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
-| `/sculpt ...` (cheat) | Adds dominance (`breastdominance`, `dickdominance`, `balldominance`, ...), trends (`breasttrend`, `dicktrend`, `thicknesstrend`, ...), `grabs`, and `genes` to list all genes. |
+| `/sculpt ...` (cheat) | Adds dominance (`breastdominance`, `dickdominance`, `balldominance`, ...), trends (`breasttrend`, `dicktrend`, `balltrend`, `sizetrend`, `huetrend`), `grabs`, and `genes` to list all genes. |
 
 ## Building
 

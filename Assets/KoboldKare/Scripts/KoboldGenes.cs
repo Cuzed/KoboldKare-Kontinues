@@ -355,7 +355,6 @@ public class KoboldGenes {
         // Every trait group comes whole from one parent; dominance decides which one.
         bool colorFromA = PickA(a.colorDominance, b.colorDominance);
         bool sizeFromA = PickA(a.sizeDominance, b.sizeDominance);
-        bool fatFromA = PickA(a.fatDominance, b.fatDominance);
         bool breastFromA = PickA(a.breastDominance, b.breastDominance);
         bool dickFromA = PickA(a.dickDominance, b.dickDominance);
         bool dickTypeFromA = PickA(a.dickTypeDominance, b.dickTypeDominance);
@@ -363,13 +362,10 @@ public class KoboldGenes {
 
         c = (KoboldGenes)a.MemberwiseClone();
 
+        // Colour dominance only decides the hue now.
         KoboldGenes color = colorFromA ? a : b;
         c.hue = color.hue;
-        c.brightness = color.brightness;
-        c.saturation = color.saturation;
         c.hueTrend = color.hueTrend;
-        c.brightnessTrend = color.brightnessTrend;
-        c.saturationTrend = color.saturationTrend;
         c.colorDominance = color.colorDominance;
 
         KoboldGenes size = sizeFromA ? a : b;
@@ -377,10 +373,20 @@ public class KoboldGenes {
         c.sizeTrend = size.sizeTrend;
         c.sizeDominance = size.sizeDominance;
 
-        KoboldGenes fat = fatFromA ? a : b;
-        c.fatSize = fat.fatSize;
-        c.fatTrend = fat.fatTrend;
-        c.fatDominance = fat.fatDominance;
+        // Not bred: each of these comes unchanged from one parent, 50/50, with no trend, dominance or mutation.
+        bool brightnessFromA = CoinFlip();
+        bool saturationFromA = CoinFlip();
+        bool fatFromA = CoinFlip();
+        bool shapeFromA = CoinFlip();
+        c.brightness = (brightnessFromA ? a : b).brightness;
+        c.saturation = (saturationFromA ? a : b).saturation;
+        c.fatSize = (fatFromA ? a : b).fatSize;
+        c.dickThickness = (shapeFromA ? a : b).dickThickness;
+        c.brightnessTrend = 0f;
+        c.saturationTrend = 0f;
+        c.fatTrend = 0f;
+        c.thicknessTrend = 0f;
+        c.fatDominance = DefaultDominance;
 
         KoboldGenes breast = breastFromA ? a : b;
         c.breastSize = breast.breastSize;
@@ -389,9 +395,7 @@ public class KoboldGenes {
 
         KoboldGenes dick = dickFromA ? a : b;
         c.dickSize = dick.dickSize;
-        c.dickThickness = dick.dickThickness;
         c.dickTrend = dick.dickTrend;
-        c.thicknessTrend = dick.thicknessTrend;
         c.dickDominance = dick.dickDominance;
 
         KoboldGenes dickType = dickTypeFromA ? a : b;
@@ -421,8 +425,9 @@ public class KoboldGenes {
         c.clothingHue = c.hue;
 
         static string From(bool fromA) => fromA ? "A" : "B";
-        Debug.Log($"[Breeding] parent distance {distance:0.00} -> mutation x{factor:0.00}; inherited: color {From(colorFromA)}, size {From(sizeFromA)}, fat {From(fatFromA)}, " +
-                  $"breast {From(breastFromA)}, dick sizes {From(dickFromA)}, dick type {From(dickTypeFromA)}, balls {From(ballFromA)}" +
+        Debug.Log($"[Breeding] parent distance {distance:0.00} -> mutation x{factor:0.00}; inherited: hue {From(colorFromA)}, size {From(sizeFromA)}, " +
+                  $"breast {From(breastFromA)}, dick size {From(dickFromA)}, dick type {From(dickTypeFromA)}, balls {From(ballFromA)}; " +
+                  $"coin flips: brightness {From(brightnessFromA)}, saturation {From(saturationFromA)}, fat {From(fatFromA)}, dick shape {From(shapeFromA)}" +
                   (jumps != null ? $"; big jumps: {jumps}" : "") +
                   $"\nA: {a}\nB: {b}\nChild: {c}");
         return c;
@@ -439,6 +444,10 @@ public class KoboldGenes {
         return Random.Range(0f, 1f) < InheritChance(dominanceA, dominanceB);
     }
 
+    private static bool CoinFlip() {
+        return Random.Range(0f, 1f) < 0.5f;
+    }
+
     private static byte RandomDominance(float standardDeviationMultiplier) {
         return (byte)Mathf.RoundToInt((float)NextGaussian(DefaultDominance, 24f * standardDeviationMultiplier, 0f, 255f));
     }
@@ -453,15 +462,14 @@ public class KoboldGenes {
         b = b.WithoutBoosts();
         int hueDiff = Mathf.Abs(a.hue - b.hue);
         float hue = Mathf.Min(hueDiff, 256 - hueDiff) / 128f;
-        float color = (hue + Diff(a.brightness, b.brightness, 35f) + Diff(a.saturation, b.saturation, 35f)) / 3f;
+        // Only bred traits count; brightness, saturation, fat and dick shape are plain coin flips.
         float size = Diff(a.baseSize, b.baseSize, 2.5f);
-        float fat = Diff(a.fatSize, b.fatSize, 3.2f);
         float breast = Diff(a.breastSize, b.breastSize, 5.5f);
-        float dick = (Diff(a.dickSize, b.dickSize, 5.5f) + Diff(a.dickThickness, b.dickThickness, 0.12f)) / 2f;
+        float dick = Diff(a.dickSize, b.dickSize, 5.5f);
         float balls = Diff(a.ballSize, b.ballSize, 5.5f);
         float dickType = a.dickEquip == b.dickEquip ? 0f : 1f;
         float species = a.species == b.species ? 0f : 1f;
-        return (color + size + fat + breast + dick + balls + dickType + species) / 8f;
+        return (hue + size + breast + dick + balls + dickType + species) / 7f;
     }
 
     private static float Diff(float x, float y, float spread) {
@@ -499,19 +507,14 @@ public class KoboldGenes {
         const float none = float.PositiveInfinity;
 
         hue = (byte)(Mathf.RoundToInt(Mathf.Repeat(MutateValue("hue", hue, ref hueTrend, -none, none, 40f, 0f, factor, jumps), 256f)) % 256);
-        brightness = (byte)Mathf.RoundToInt(MutateValue("brightness", brightness, ref brightnessTrend, 0f, 255f, 35f, 0f, factor, jumps));
-        saturation = (byte)Mathf.RoundToInt(MutateValue("saturation", saturation, ref saturationTrend, 0f, 255f, 35f, 0f, factor, jumps));
+        // Brightness, saturation, dick shape and fat don't mutate: they are coin flips in Mix().
         breastSize = MutateValue("breast", breastSize, ref breastTrend, 0f, none, 5.5f, 10f, factor, jumps);
         dickSize = MutateValue("dick size", dickSize, ref dickTrend, 0f, none, 5.5f, 10f, factor, jumps);
-        // dickThickness is a shape ratio the game only uses between 0 and 1 (higher = longer and thinner).
-        dickThickness = MutateValue("dick shape", Mathf.Clamp01(dickThickness), ref thicknessTrend, 0f, 1f, 0.12f, 0f, factor, jumps);
         ballSize = MutateValue("balls", ballSize, ref ballTrend, 0f, none, 5.5f, 10f, factor, jumps);
-        fatSize = MutateValue("fat", fatSize, ref fatTrend, 0f, none, 3.2f, 3.2f, factor, jumps);
         baseSize = MutateValue("size", baseSize, ref sizeTrend, 1f, none, 2.5f, 20f, factor, jumps);
 
         colorDominance = MutateDominance(colorDominance, factor);
         sizeDominance = MutateDominance(sizeDominance, factor);
-        fatDominance = MutateDominance(fatDominance, factor);
         breastDominance = MutateDominance(breastDominance, factor);
         dickDominance = MutateDominance(dickDominance, factor);
         dickTypeDominance = MutateDominance(dickTypeDominance, factor);

@@ -199,22 +199,15 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += lineHeight;
 
         Group(g.breastDominance, () => Row("Breast", Value(g.breastSize, g.breastBoost, 1f), g.breastTrend));
-        Group(g.dickDominance, () => {
-            // dickSize scales the whole dick. dickThickness is really a shape ratio (0..1): higher = longer and thinner.
-            // It is shown x20 so it reads on the same scale as the other values (fresh kobolds: ~10).
-            Row("Dick size", Value(g.dickSize, g.dickBoost, 1f), g.dickTrend);
-            Row("Dick shape", Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale), g.thicknessTrend);
-        });
-        Group(g.dickTypeDominance, () => Row("Dick type", DickName(g.dickEquip), null));
+        Group(g.dickDominance, () => Row("Dick size", Value(g.dickSize, g.dickBoost, 1f), g.dickTrend));
         Group(g.ballDominance, () => Row("Balls", Value(g.ballSize, g.ballBoost, 1f), g.ballTrend));
         Group(g.sizeDominance, () => Row("Size", Value(g.baseSize, g.sizeBoost, 1f), g.sizeTrend));
-        Group(g.fatDominance, () => Row("Fat", $"{g.fatSize:0.00}", g.fatTrend));
-        Group(g.colorDominance, () => {
-            Row("Hue", $"{g.hue}", g.hueTrend);
-            Row("Brightness", $"{g.brightness}", g.brightnessTrend);
-            Row("Saturation", $"{g.saturation}", g.saturationTrend);
-        });
+        Group(g.colorDominance, () => Row("Hue", $"{g.hue}", g.hueTrend));
+        Group(g.dickTypeDominance, () => Row("Dick type", DickName(g.dickEquip), null));
 
+        // Not bred (coin flips from one parent): shown for information only.
+        Text(0f, contentWidth, $"Fat {g.fatSize:0.0} · Brightness {g.brightness} · Saturation {g.saturation}", dimColor);
+        y += lineHeight;
         Text(0f, contentWidth, $"Energy {g.maxEnergy:0.0} · Grabs {g.grabCount}", dimColor);
         y += lineHeight;
 
