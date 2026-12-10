@@ -139,7 +139,7 @@ public class BucketWeapon : GenericWeapon {
 
     // KoboldKare Kontinues: feeding by hand (bucket and trough). Looking at another kobold up close, it pours feedVolume
     // straight into its mouth instead of throwing, so nothing is lost or shared with things nearby.
-    private const float feedReach = 2f;
+    private const float feedReach = 2.5f;
     private const float feedVolume = 10f;
 
     private bool TryFeedLookedAtKobold() {
@@ -159,29 +159,27 @@ public class BucketWeapon : GenericWeapon {
         return true;
     }
 
-    private static Kobold FindLookedAtKobold(Kobold feeder) {
-        Animator animator = feeder.GetComponentInChildren<Animator>();
-        CharacterControllerAnimator eyes = feeder.GetComponentInChildren<CharacterControllerAnimator>(true);
-        if (animator == null || eyes == null) {
-            return null;
-        }
-        Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-        if (head == null) {
-            return null;
-        }
-        // Your own kobold aims with the crosshair (camera), others with their eyes. Held things (the bucket itself)
-        // and your own body are skipped; the target must be within reach of the feeder's head.
-        Ray ray = new Ray(head.position, eyes.eyeDir);
+    private Kobold FindLookedAtKobold(Kobold feeder) {
+        // Your own kobold aims with the crosshair, like the gene view (F3). Your own body and held things (the bucket
+        // itself) are skipped; the target must be within reach of the feeder's body.
+        Ray ray = new Ray(GetWeaponBarrelTransform().position, GetWeaponBarrelTransform().forward);
         if (feeder == PhotonNetwork.LocalPlayer?.TagObject as Kobold && Camera.main != null) {
             ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         }
+        Vector3 feederPosition = feeder.body != null ? feeder.body.position : feeder.transform.position;
         RaycastHit[] hits = Physics.RaycastAll(ray, 20f);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit hit in hits) {
             Kobold kobold = hit.collider.GetComponentInParent<Kobold>();
-            if (kobold != null && kobold != feeder) {
-                return Vector3.Distance(head.position, hit.point) <= feedReach ? kobold : null;
+            if (kobold == null || kobold == feeder) {
+                continue;
             }
+            float distance = Vector3.Distance(feederPosition, hit.point);
+            if (distance <= feedReach) {
+                return kobold;
+            }
+            Debug.Log($"[Feeding] {kobold.name} is {distance:0.0} m away (reach {feedReach} m), throwing instead.");
+            return null;
         }
         return null;
     }

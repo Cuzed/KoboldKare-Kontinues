@@ -140,7 +140,7 @@ Notes:
   the house 500).
 - Containers from older saves are enlarged when the save loads.
 - The bucket still throws 10 units per shot, so you can dose in steps of 10.
-- **Feeding by hand:** aim the crosshair at another kobold up close (within 2 m; the held bucket itself is ignored)
+- **Feeding by hand:** aim the crosshair at another kobold up close (within 2.5 m; the held bucket itself is ignored)
   and use the bucket or trough: instead of throwing,
   it pours 10 units straight into its mouth. Nothing is lost or shared with things nearby,
   so 4 clicks give a full 40-unit breeding juice.
