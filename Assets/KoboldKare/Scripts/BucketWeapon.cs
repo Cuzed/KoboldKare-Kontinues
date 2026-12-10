@@ -169,12 +169,18 @@ public class BucketWeapon : GenericWeapon {
         if (head == null) {
             return null;
         }
-        RaycastHit[] hits = Physics.RaycastAll(head.position, eyes.eyeDir, feedReach);
+        // Your own kobold aims with the crosshair (camera), others with their eyes. Held things (the bucket itself)
+        // and your own body are skipped; the target must be within reach of the feeder's head.
+        Ray ray = new Ray(head.position, eyes.eyeDir);
+        if (feeder == PhotonNetwork.LocalPlayer?.TagObject as Kobold && Camera.main != null) {
+            ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        }
+        RaycastHit[] hits = Physics.RaycastAll(ray, 20f);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit hit in hits) {
             Kobold kobold = hit.collider.GetComponentInParent<Kobold>();
             if (kobold != null && kobold != feeder) {
-                return kobold;
+                return Vector3.Distance(head.position, hit.point) <= feedReach ? kobold : null;
             }
         }
         return null;

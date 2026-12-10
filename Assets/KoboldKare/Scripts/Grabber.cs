@@ -206,6 +206,23 @@ public class Grabber : MonoBehaviourPun {
         view = newView;
     }
 
+    // KoboldKare Kontinues: whether this grabber is holding the object the transform belongs to (so aiming code can
+    // look past a held bucket).
+    public bool IsHolding(Transform t) {
+        if (grabbedObjects == null || t == null) {
+            return false;
+        }
+        foreach (var grab in grabbedObjects) {
+            if (grab == null || grab.body == null) {
+                continue;
+            }
+            if (t == grab.body.transform || t.IsChildOf(grab.body.transform)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void OnDestroy() {
         TryDrop();
     }

@@ -106,6 +106,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
             }
             if (hit.distance <= maxContainerDistance) {
                 GenericReagentContainer c = hit.collider.GetComponentInParent<GenericReagentContainer>();
+                // Look past what you are holding (e.g. a bucket in front of you).
+                Grabber grabber = self != null ? self.GetComponent<Grabber>() : null;
+                if (c != null && grabber != null && grabber.IsHolding(c.transform)) {
+                    continue;
+                }
                 if (c != null) {
                     foundContainer = c;
                     return;
