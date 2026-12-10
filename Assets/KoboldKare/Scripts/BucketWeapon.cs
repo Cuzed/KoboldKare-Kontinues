@@ -111,6 +111,9 @@ public class BucketWeapon : GenericWeapon {
         if (container.volume < 0.1f) {
             return;
         }
+        if (TryFeedLookedAtKobold()) {
+            return;
+        }
         for (int i = 0; i < projectileCount; i++) {
             Vector3 velocity = GetWeaponBarrelTransform().forward * projectileSpeed;
             if (playerFired != null) {
@@ -132,6 +135,48 @@ public class BucketWeapon : GenericWeapon {
 
         audioSource.enabled = true;
         bucketSlosh.Play(audioSource);
+    }
+
+    // KoboldKare Kontinues: feeding by hand. Looking at another kobold up close, the bucket pours one portion
+    // (projectileVolume) straight into its mouth instead of throwing, so nothing is lost or shared with others.
+    private const float feedReach = 2f;
+
+    private bool TryFeedLookedAtKobold() {
+        if (playerFired == null) {
+            return false;
+        }
+        Kobold target = FindLookedAtKobold(playerFired);
+        if (target == null || target.bellyContainer == null) {
+            return false;
+        }
+        BitBuffer buffer = new BitBuffer(4);
+        buffer.AddReagentContents(container.Spill(projectileVolume));
+        target.bellyContainer.photonView.RPC(nameof(GenericReagentContainer.AddMixRPC), RpcTarget.All, buffer,
+            container.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+        audioSource.enabled = true;
+        bucketSlosh.Play(audioSource);
+        return true;
+    }
+
+    private static Kobold FindLookedAtKobold(Kobold feeder) {
+        Animator animator = feeder.GetComponentInChildren<Animator>();
+        CharacterControllerAnimator eyes = feeder.GetComponentInChildren<CharacterControllerAnimator>(true);
+        if (animator == null || eyes == null) {
+            return null;
+        }
+        Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+        if (head == null) {
+            return null;
+        }
+        RaycastHit[] hits = Physics.RaycastAll(head.position, eyes.eyeDir, feedReach);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits) {
+            Kobold kobold = hit.collider.GetComponentInParent<Kobold>();
+            if (kobold != null && kobold != feeder) {
+                return kobold;
+            }
+        }
+        return null;
     }
 
     IEnumerator WaitSomeTimeThenDisableAudio() {
