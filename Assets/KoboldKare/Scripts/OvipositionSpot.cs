@@ -34,11 +34,15 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     private const float minEggVolume = 5f;
     private const float cumLeftThreshold = 0.5f;
 
+    // Enough egg mass and energy for an egg: decides whether the nest can be used at all (as in the original game).
+    private bool KoboldHasEgg(Kobold k) {
+        return ReagentDatabase.TryGetAsset("Egg", out var egg)
+               && k.bellyContainer.GetVolumeOf(egg) > minEggVolume && k.GetEnergy() >= 1f;
+    }
+
+    // Whether the egg comes out now. Non-breeders sit on the nest until all cum is digested.
     private bool KoboldReadyToLayEgg(Kobold k){
-        if (!ReagentDatabase.TryGetAsset("Egg", out var egg)) {
-            return false;
-        }
-        if (k.bellyContainer.GetVolumeOf(egg) <= minEggVolume || k.GetEnergy() < 1f) {
+        if (!KoboldHasEgg(k)) {
             return false;
         }
         KoboldGenes genes = k.GetGenes();
@@ -58,7 +62,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
     
     public override bool CanUse(Kobold k) {
-        return KoboldReadyToLayEgg(k) && station.info.user == null;
+        return KoboldHasEgg(k) && station.info.user == null;
     }
 
     public override void LocalUse(Kobold k) {
@@ -107,6 +111,10 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             yield break;
         }
         
+        // Not ready yet (non-breeder still digesting cum): stay on the nest, Update checks again.
+        if (!KoboldReadyToLayEgg(k)) {
+            yield break;
+        }
         if (!k.TryConsumeEnergy(1)) {
             yield break;
         }
