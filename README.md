@@ -118,6 +118,9 @@ Notes:
   2 energy per minute, and 1 fat gives 0.8 energy. At full energy no fat is burned. Eating more than you need
   still turns into fat. Change the rates with `/fatburn`.
 - Food and drinks give **2x** the energy of the original game. Change it with `/foodenergy`.
+- **Digestion** no longer trickles on forever: the belly digests a fixed amount per minute plus a weaker
+  half-life (the original half-life stretched 2x). For cum: 5 units take about 50 s, 20 units about 2.5 min,
+  100 units about 6 min. Faster ingredients stay faster. Change it with `/digestion`.
 - Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
@@ -166,6 +169,7 @@ sessions.
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
 | `/foodenergy [multiplier]` | How much energy food and drinks give compared to the original game (default 2). |
+| `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 5 and 2), with example times for cum. |
 | `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), and `genes` to list all genes. |
 | `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges and mutants. Changes nothing. |
 | `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. |

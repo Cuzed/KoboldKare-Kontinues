@@ -131,26 +131,47 @@ public class ReagentContents : IEnumerable<Reagent> {
         changed?.Invoke(this);
     }
 
+    // KoboldKare Kontinues: digestion tuning, adjustable with /digestion and remembered between sessions.
+    // Fixed part: units per minute for a reagent with a 60 s half-life (cum); faster/slower reagents scale with it.
+    // Half-life factor: the original half-life is stretched by this, so it only adds speed for big amounts.
+    public const float defaultDigestionFixedPerMinute = 5f;
+    public const float defaultDigestionHalfLifeFactor = 2f;
+    public static float DigestionFixedPerMinute {
+        get => PlayerPrefs.GetFloat("KontinuesDigestionFixedPerMinute", defaultDigestionFixedPerMinute);
+        set => PlayerPrefs.SetFloat("KontinuesDigestionFixedPerMinute", Mathf.Max(0f, value));
+    }
+    public static float DigestionHalfLifeFactor {
+        get => PlayerPrefs.GetFloat("KontinuesDigestionHalfLifeFactor", defaultDigestionHalfLifeFactor);
+        set => PlayerPrefs.SetFloat("KontinuesDigestionHalfLifeFactor", Mathf.Max(0.1f, value));
+    }
+
     public ReagentContents Metabolize(float deltaTime) {
         float v = volume;
         ReagentContents metabolizeContents = new ReagentContents();
         if (v <= 0f) {
             return metabolizeContents;
         }
+        float fixedPerMinute = DigestionFixedPerMinute;
+        float halfLifeFactor = DigestionHalfLifeFactor;
         foreach(var pair in contents) {
             float metabolizationHalfLife = 0f;
             if (ReagentDatabase.TryGetAsset(pair.Key, out var reagent)) {
                 metabolizationHalfLife = reagent.GetMetabolizationHalfLife();
             }
 
-            float metaHalfLife = metabolizationHalfLife == 0 ? pair.Value.volume : pair.Value.volume * Mathf.Pow(0.5f, deltaTime / metabolizationHalfLife);
+            // KoboldKare Kontinues: a fixed amount per minute plus a weaker half-life, so big amounts don't take
+            // forever and small ones don't trickle on endlessly. Both scale with the reagent's half-life, so fast
+            // reagents stay faster than slow ones.
+            float metaHalfLife = metabolizationHalfLife == 0 ? pair.Value.volume
+                : pair.Value.volume * Mathf.Pow(0.5f, deltaTime / (metabolizationHalfLife * halfLifeFactor))
+                  - fixedPerMinute / 60f * (60f / metabolizationHalfLife) * deltaTime;
             // halflife on a tiny value suuucks, just kill it if the value gets small enough so we don't spam incredibly tiny updates.
             if (pair.Value.volume <= metabolizationVolumeEpsilon) {
                 metabolizeContents.AddMix(pair.Value);
                 contents[pair.Key].volume = 0f;
                 continue;
             }
-            float loss = Mathf.Max(pair.Value.volume - metaHalfLife, 0f);
+            float loss = Mathf.Clamp(pair.Value.volume - metaHalfLife, 0f, pair.Value.volume);
             contents[pair.Key].volume = Mathf.Max(metaHalfLife, 0f);
             metabolizeContents.AddMix(pair.Key, loss);
         }
