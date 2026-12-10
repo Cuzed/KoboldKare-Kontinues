@@ -28,28 +28,14 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         return useSprite;
     }
     
-    // KoboldKare Kontinues: breeders lay many small eggs (up to breederEggVolume each) as soon as there is egg mass.
-    // Everyone else lays one big egg: they wait until all cum in the belly has turned into egg mass.
+    // KoboldKare Kontinues: breeders lay many small eggs, at most breederEggVolume each; the rest stays for the next
+    // egg. Everyone else behaves as in the original game (an egg takes all the egg mass there is right now).
     private const float breederEggVolume = 10f;
     private const float minEggVolume = 5f;
-    private const float cumLeftThreshold = 0.5f;
 
-    // Enough egg mass and energy for an egg: decides whether the nest can be used at all (as in the original game).
-    private bool KoboldHasEgg(Kobold k) {
+    private bool KoboldReadyToLayEgg(Kobold k){
         return ReagentDatabase.TryGetAsset("Egg", out var egg)
                && k.bellyContainer.GetVolumeOf(egg) > minEggVolume && k.GetEnergy() >= 1f;
-    }
-
-    // Whether the egg comes out now. Non-breeders sit on the nest until all cum is digested.
-    private bool KoboldReadyToLayEgg(Kobold k){
-        if (!KoboldHasEgg(k)) {
-            return false;
-        }
-        KoboldGenes genes = k.GetGenes();
-        if (genes != null && genes.breeder) {
-            return true;
-        }
-        return !ReagentDatabase.TryGetAsset("Cum", out var cum) || k.bellyContainer.GetVolumeOf(cum) < cumLeftThreshold;
     }
 
     // How much egg mass goes into the next egg. A breeder's leftover too small for an egg of its own goes along.
@@ -62,7 +48,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
     
     public override bool CanUse(Kobold k) {
-        return KoboldHasEgg(k) && station.info.user == null;
+        return KoboldReadyToLayEgg(k) && station.info.user == null;
     }
 
     public override void LocalUse(Kobold k) {
@@ -111,10 +97,6 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             yield break;
         }
         
-        // Not ready yet (non-breeder still digesting cum): stay on the nest, Update checks again.
-        if (!KoboldReadyToLayEgg(k)) {
-            yield break;
-        }
         if (!k.TryConsumeEnergy(1)) {
             yield break;
         }

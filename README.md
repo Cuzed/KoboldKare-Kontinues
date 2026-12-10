@@ -54,10 +54,9 @@ whatever its parents are.
 
 - **Breeders** lay many small eggs: as soon as there is egg mass, one egg of up to 10 units at a time.
   Each egg is its own child, so more children per mating (and more chances for a mutant).
-- **Everyone else** lays one big egg: they wait at the nest until all cum in the belly has turned into egg
-  mass, then lay it all at once.
+- **Everyone else** lays eggs as in the original game: an egg takes all the egg mass there is at that moment.
 - Each egg costs 1 energy, as before. Egg size doesn't change the child.
-- The gene view shows *Breeder* or *one big egg*. Kobolds from older saves get it once by chance.
+- The gene view shows *Breeder* or *no breeder*. Kobolds from older saves get it once by chance.
 
 ### Only bred values are permanent
 

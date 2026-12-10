@@ -242,7 +242,7 @@ public class CommandSculpt : Command
                     var g = genes.With();
                     g.breeder = set ? modifier >= 0.5f : !genes.breeder;
                     target.SetGenes(g);
-                    output.AppendLine(g.breeder ? "Now a breeder (many small eggs)." : "No longer a breeder (one big egg).");
+                    output.AppendLine(g.breeder ? "Now a breeder (many small eggs)." : "No longer a breeder (lays eggs as in the original game).");
                 }
                 break;
 
