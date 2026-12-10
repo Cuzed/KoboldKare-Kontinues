@@ -140,7 +140,8 @@ Notes:
   the house 500).
 - Containers from older saves are enlarged when the save loads.
 - The bucket still throws 10 units per shot, so you can dose in steps of 10.
-- **Feeding by hand:** aim the crosshair at another kobold up close (within 2 m) and use the bucket or trough: instead of throwing,
+- **Feeding by hand:** aim the crosshair at another kobold up close (within 2 m; the held bucket itself is ignored)
+  and use the bucket or trough: instead of throwing,
   it pours 10 units straight into its mouth. Nothing is lost or shared with things nearby,
   so 4 clicks give a full 40-unit breeding juice.
 - Food shown in a bucket or trough (e.g. a cake) has a fixed size that depends on the container, not on how
@@ -162,7 +163,7 @@ and the choice is remembered. You don't need the scanner any more.
 - When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
 
 **Looking at a container** (bucket, fruit, trough, ... within 5 m): its fill level and every ingredient
-with its amount. Things you are holding are skipped, so a bucket in your hands doesn't hide the kobold behind it.
+with its amount.
 
 ## Other changes
 
