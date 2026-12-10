@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NetStack.Quantization;
 using NetStack.Serialization;
 using Photon.Pun;
@@ -39,22 +40,10 @@ public static class KoboldGenesBitBufferExtension {
         buffer.AddShort(genes.dickEquip);
         buffer.AddByte(genes.grabCount);
         buffer.AddByte(genes.species);
-        buffer.AddByte(genes.colorDominance);
-        buffer.AddByte(genes.sizeDominance);
-        buffer.AddByte(genes.fatDominance);
-        buffer.AddByte(genes.breastDominance);
-        buffer.AddByte(genes.dickDominance);
-        buffer.AddByte(genes.dickTypeDominance);
-        buffer.AddByte(genes.ballDominance);
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.hueTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.brightnessTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.saturationTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.breastTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.dickTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.thicknessTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.ballTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.sizeTrend));
-        buffer.AddByte(KoboldGenes.TrendToByte(genes.fatTrend));
+        buffer.AddUInt(genes.juiceMarks);
+        buffer.AddULong(genes.juiceStrengths);
+        buffer.AddUShort(genes.mutations);
+        buffer.AddBool(genes.breeder);
         buffer.AddUShort(HalfPrecision.Quantize(genes.breastBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.dickBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.thicknessBoost));
@@ -82,22 +71,10 @@ public static class KoboldGenesBitBufferExtension {
             dickEquip = buffer.ReadShort(),
             grabCount = buffer.ReadByte(),
             species = buffer.ReadByte(),
-            colorDominance = buffer.ReadByte(),
-            sizeDominance = buffer.ReadByte(),
-            fatDominance = buffer.ReadByte(),
-            breastDominance = buffer.ReadByte(),
-            dickDominance = buffer.ReadByte(),
-            dickTypeDominance = buffer.ReadByte(),
-            ballDominance = buffer.ReadByte(),
-            hueTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            brightnessTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            saturationTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            breastTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            dickTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            thicknessTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            ballTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            sizeTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
-            fatTrend = KoboldGenes.TrendFromByte(buffer.ReadByte()),
+            juiceMarks = buffer.ReadUInt(),
+            juiceStrengths = buffer.ReadULong(),
+            mutations = buffer.ReadUShort(),
+            breeder = buffer.ReadBool(),
             breastBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             dickBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             thicknessBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
@@ -126,32 +103,120 @@ public class KoboldGenes {
     public byte grabCount = 1;
     public byte species = 0;
 
-    // --- Dominance (KoboldKare Kontinues) ---
-    // Every trait group is inherited whole from one parent, nothing is blended, so combining finished lines
-    // doesn't water their values down. Dominance (0-255) decides which parent a group comes from:
-    // chance = own / (own + other), limited to minInheritChance..maxInheritChance. Both at default = 50/50.
-    // A group's values, trends and dominance always come from the same parent, so a dominance always
-    // belongs to the value it came with and can't push someone else's values through.
-    public const byte DefaultDominance = 128;
-    public byte colorDominance = DefaultDominance;     // hue, brightness, saturation
-    public byte sizeDominance = DefaultDominance;      // baseSize
-    public byte fatDominance = DefaultDominance;       // fatSize
-    public byte breastDominance = DefaultDominance;    // breast size
-    public byte dickDominance = DefaultDominance;      // dick length and thickness
-    public byte dickTypeDominance = DefaultDominance;  // dick shape (or no dick)
-    public byte ballDominance = DefaultDominance;      // ball size
+    // --- Breeding (KoboldKare Kontinues) ---
+    // A child is a copy of one parent (50/50) with small variations; nothing is blended, so nothing waters down.
+    // Breeding juices mark single traits of the drinker for its next children (see BreedingJuiceConsumption):
+    // inherit (this trait comes from me), boost or shrink (my value moved by an amount the partner decides).
+    // Crossing different kobolds sometimes gives a mutant: new dick type and/or species, maybe a new colour,
+    // and one or two body traits far off - the way to get new traits into a line.
+    public enum Trait { Breast, Dick, Balls, Size, Stomach, Metabolism, Energy, Color, DickType, Species }
+    public const int TraitCount = 10;
+    public const int BodyTraitCount = 7;   // Breast..Energy are numbers, the rest can only be inherited
+    public enum JuiceMark : byte { None = 0, Inherit = 1, Boost = 2, Shrink = 3 }
 
-    // --- Trends (KoboldKare Kontinues) ---
-    // Per value, -1..1: the direction the value tends to mutate in. Inherited together with its value.
-    // Every generation a trend falls back a bit towards 0, and the random part of that generation's change
-    // feeds into it. So picking the children that moved your way also picks children whose trend points your way,
-    // and a line bred in one direction keeps speeding up; unselected values calm down by themselves.
-    // The stronger a trend, the more likely a big jump in its direction.
-    public float hueTrend, brightnessTrend, saturationTrend;
-    public float breastTrend;
-    public float dickTrend;       // dick length
-    public float thicknessTrend;  // dick thickness
-    public float ballTrend, sizeTrend, fatTrend;
+    // 2 bits per trait: what juice the kobold is under, and 6 bits per trait: how strong (0..1 as 0..63).
+    // Worked out from the juices in the metabolism (see BreedingJuiceConsumption.UpdateMarks); not saved, the metabolism is.
+    public uint juiceMarks;
+    public ulong juiceStrengths;
+    // 1 bit per trait: what mutated when this kobold was born. Shown in the gene view, not inherited.
+    public ushort mutations;
+    // Breeder: lays many small eggs (one per bit of egg mass) instead of one big egg once all cum is digested.
+    // Not inherited: every kobold (random or bred) is a breeder by a 50/50 coin flip.
+    public bool breeder;
+
+    public JuiceMark GetMark(Trait trait) {
+        return (JuiceMark)((juiceMarks >> ((int)trait * 2)) & 3u);
+    }
+
+    public static uint SetMark(uint marks, Trait trait, JuiceMark mark) {
+        int shift = (int)trait * 2;
+        return (marks & ~(3u << shift)) | ((uint)mark << shift);
+    }
+
+    public float GetStrength(Trait trait) {
+        return ((juiceStrengths >> ((int)trait * 6)) & 63ul) / 63f;
+    }
+
+    public static ulong SetStrength(ulong strengths, Trait trait, float strength) {
+        int shift = (int)trait * 6;
+        ulong value = (ulong)Mathf.RoundToInt(Mathf.Clamp01(strength) * 63f);
+        return (strengths & ~(63ul << shift)) | (value << shift);
+    }
+
+    public bool IsMutated(Trait trait) {
+        return (mutations & (1 << (int)trait)) != 0;
+    }
+
+    // --- Breeding tuning (KoboldKare Kontinues) ---
+    public static bool logMixes = true;              // [Breeding] lines in Player.log (off during /breedtest)
+    public static float noise = 0.03f;              // normal variation of every number, as a share of the value
+    public static float hueNoise = 2f;               // normal hue variation (of 256)
+    public static float maxMutantChance = 0.2f;      // mutant chance for completely different parents (0 for clones)
+    public static float boostShare = 0.25f;          // boost juice: my value + this share of the partner's value
+    public static float dickTypeMutationChance = 0.7f;
+    public static float speciesMutationChance = 0.5f;
+    public static float colorMutationChance = 0.3f;
+    public static float secondTraitChance = 0.25f;   // chance that a mutant has a second body trait mutated
+    public static float minHueJump = 40f;            // a colour mutation moves the hue at least this far
+    // Mutation strength tiers for body traits: chance, then change range (+0.5 = 50% bigger, or 1/1.5 smaller).
+    public static float strongChance = 0.3f;
+    public static float extremeChance = 0.05f;
+    public static Vector2 noticeableRange = new Vector2(0.25f, 0.5f);
+    public static Vector2 strongRange = new Vector2(0.5f, 1f);
+    public static Vector2 extremeRange = new Vector2(1f, 3f);
+
+    // Per body trait: lowest value, and a typical value (used for distance, and so that small values can still grow).
+    private static readonly float[] traitMin = { 0f, 1f, 1f, 5f, 5f, 5f, 1f };
+    private static readonly float[] traitTypical = { 10f, 10f, 10f, 20f, 20f, 20f, 5f };
+    public static readonly string[] traitNames = { "Breast", "Dick size", "Balls", "Size", "Stomach", "Metabolism", "Energy", "Color", "Dick type", "Species" };
+
+    public float GetBodyValue(Trait trait) {
+        switch (trait) {
+            case Trait.Breast: return breastSize;
+            case Trait.Dick: return dickSize;
+            case Trait.Balls: return ballSize;
+            case Trait.Size: return baseSize;
+            case Trait.Stomach: return bellySize;
+            case Trait.Metabolism: return metabolizeCapacitySize;
+            case Trait.Energy: return maxEnergy;
+            default: throw new ArgumentOutOfRangeException(nameof(trait), $"{trait} is not a number");
+        }
+    }
+
+    public void SetBodyValue(Trait trait, float value) {
+        value = Mathf.Max(value, traitMin[(int)trait]);
+        switch (trait) {
+            case Trait.Breast: breastSize = value; break;
+            case Trait.Dick: dickSize = value; break;
+            case Trait.Balls: ballSize = value; break;
+            case Trait.Size: baseSize = value; break;
+            case Trait.Stomach: bellySize = value; break;
+            case Trait.Metabolism: metabolizeCapacitySize = value; break;
+            case Trait.Energy: maxEnergy = value; break;
+            default: throw new ArgumentOutOfRangeException(nameof(trait), $"{trait} is not a number");
+        }
+    }
+
+    // Copies one trait from another kobold.
+    private void CopyTrait(KoboldGenes from, Trait trait) {
+        switch (trait) {
+            case Trait.Color:
+                hue = from.hue;
+                brightness = from.brightness;
+                saturation = from.saturation;
+                break;
+            case Trait.DickType:
+                dickEquip = from.dickEquip;
+                dickThickness = from.dickThickness;
+                break;
+            case Trait.Species:
+                species = from.species;
+                break;
+            default:
+                SetBodyValue(trait, from.GetBodyValue(trait));
+                break;
+        }
+    }
 
     // --- Temporary boosts (KoboldKare Kontinues) ---
     // What fruits, mushrooms and other body juices added on top of the bred value (negative for shrinking).
@@ -174,24 +239,6 @@ public class KoboldGenes {
         g.breastBoost = g.dickBoost = g.thicknessBoost = g.ballBoost = g.sizeBoost = 0f;
         return g;
     }
-
-    // --- Mutation tuning (KoboldKare Kontinues) ---
-    // Sizes are in "natural spreads" (the spreads Randomize() uses for fresh kobolds); big values move proportionally faster.
-    public static float baseMutationStrength = 0.3f;    // random change per generation
-    public static float cloneMutationFactor = 0.5f;     // mutation factor for identical parents...
-    public static float maxCrossMutationFactor = 1.5f;  // ...up to this for completely different parents
-    public static float trendShift = 0.5f;              // trend 1 moves a value by this many spreads per generation
-    public static float trendDecay = 0.9f;              // how much of the trend is left after a generation
-    public static float trendMomentum = 0.4f;           // how much a generation's random change feeds the trend
-    public static float jumpTrendFeed = 0.25f;          // big jumps feed the trend only this much (else trends run away)
-    public static float trendNoise = 0.15f;
-    public static float baseJumpChance = 0.01f;         // big jump chance per value without trend...
-    public static float trendJumpChance = 0.4f;         // ...plus this times trend²
-    public static float jumpMultiplier = 3f;            // big jump = about this many times the normal change
-    public static float minInheritChance = 0.2f;
-    public static float maxInheritChance = 0.8f;
-    public static float dominanceMutation = 3f;         // dominance noise per generation (of 255)
-    public static float dominancePull = 0.02f;          // dominance falls back this share towards neutral per generation
 
     private static double NextGaussian (double mean, double standard_deviation, double min, double max) {
         // While this is technically possible, don't want to churn numbers till the end of the universe to continue...
@@ -220,10 +267,8 @@ public class KoboldGenes {
     public KoboldGenes With(float? maxEnergy = null, float? baseSize = null, float? fatSize = null,
             float? ballSize = null, float? dickSize = null, float? breastSize = null, float? bellySize = null,
             float? metabolizeCapacitySize = null, byte? hue = null, byte? clothingHue = null, byte? brightness = null,
-            byte? saturation = null, short? dickEquip = null, float? dickThickness = null, byte? grabCount = null, byte? species = null,
-            byte? colorDominance = null, byte? sizeDominance = null, byte? fatDominance = null, byte? breastDominance = null, byte? dickDominance = null,
-            byte? dickTypeDominance = null, byte? ballDominance = null) {
-        // Start from a full copy, so fields that aren't parameters here (like the trends) are kept.
+            byte? saturation = null, short? dickEquip = null, float? dickThickness = null, byte? grabCount = null, byte? species = null) {
+        // Start from a full copy, so fields that aren't parameters here (boosts, juice marks, ...) are kept.
         KoboldGenes g = (KoboldGenes)MemberwiseClone();
         g.maxEnergy = maxEnergy ?? this.maxEnergy;
         g.baseSize = baseSize ?? this.baseSize;
@@ -241,13 +286,6 @@ public class KoboldGenes {
         g.dickThickness = dickThickness ?? this.dickThickness;
         g.grabCount = grabCount ?? this.grabCount;
         g.species = species ?? this.species;
-        g.colorDominance = colorDominance ?? this.colorDominance;
-        g.sizeDominance = sizeDominance ?? this.sizeDominance;
-        g.fatDominance = fatDominance ?? this.fatDominance;
-        g.breastDominance = breastDominance ?? this.breastDominance;
-        g.dickDominance = dickDominance ?? this.dickDominance;
-        g.dickTypeDominance = dickTypeDominance ?? this.dickTypeDominance;
-        g.ballDominance = ballDominance ?? this.ballDominance;
         return g;
     }
 
@@ -315,16 +353,11 @@ public class KoboldGenes {
         clothingHue = hue;  // Let's not randomize this as the results might be weird more often than not
         brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f,35f*standardDeviationMultiplier, 0f,255f));
         saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f,35f*standardDeviationMultiplier, 0f,255f));
-        // Fresh kobolds vary a little in dominance too, so there is something to select for from the start.
-        colorDominance = RandomDominance(standardDeviationMultiplier);
-        sizeDominance = RandomDominance(standardDeviationMultiplier);
-        fatDominance = RandomDominance(standardDeviationMultiplier);
-        breastDominance = RandomDominance(standardDeviationMultiplier);
-        dickDominance = RandomDominance(standardDeviationMultiplier);
-        dickTypeDominance = RandomDominance(standardDeviationMultiplier);
-        ballDominance = RandomDominance(standardDeviationMultiplier);
-        hueTrend = brightnessTrend = saturationTrend = breastTrend = dickTrend = thicknessTrend = ballTrend = sizeTrend = fatTrend = 0f;
         breastBoost = dickBoost = thicknessBoost = ballBoost = sizeBoost = 0f;
+        juiceMarks = 0;
+        juiceStrengths = 0;
+        mutations = 0;
+        breeder = Random.Range(0f, 1f) < 0.5f;
         if (string.IsNullOrEmpty(koboldName) && GameManager.GetPlayerDatabase().TryGetRandom(out var info)) {
             koboldName = info.GetKey();
         }
@@ -332,243 +365,208 @@ public class KoboldGenes {
         return this;
     }
 
+    // a = the kobold laying the egg, b = the one whose cum it carries.
     public static KoboldGenes Mix(KoboldGenes a, KoboldGenes b) {
-        KoboldGenes c;
         // This should never happen.
         if (a == null && b == null) {
             Debug.LogError("Tried to mix two null gene pools, how does this happen?");
             return new KoboldGenes().Randomize("Kobold");
         }
-        
+
         // Single parent? Also shouldn't happen.
-        if (a == null) {
-            return b.WithoutBoosts();
-        }
-        if (b == null) {
-            return a.WithoutBoosts();
+        if (a == null || b == null) {
+            KoboldGenes single = (a ?? b).WithoutBoosts();
+            single.juiceMarks = 0;
+            single.juiceStrengths = 0;
+            single.mutations = 0;
+            single.breeder = Random.Range(0f, 1f) < 0.5f;
+            return single;
         }
 
         // Only bred values are inherited; whatever fruits etc. added on top stays with the parent.
         a = a.WithoutBoosts();
         b = b.WithoutBoosts();
+        var log = new System.Text.StringBuilder();
 
-        // Every trait group comes whole from one parent; dominance decides which one.
-        bool colorFromA = PickA(a.colorDominance, b.colorDominance);
-        bool sizeFromA = PickA(a.sizeDominance, b.sizeDominance);
-        bool breastFromA = PickA(a.breastDominance, b.breastDominance);
-        bool dickFromA = PickA(a.dickDominance, b.dickDominance);
-        bool dickTypeFromA = PickA(a.dickTypeDominance, b.dickTypeDominance);
-        bool ballFromA = PickA(a.ballDominance, b.ballDominance);
+        // 1. The child is a copy of one parent.
+        bool fromA = Random.Range(0f, 1f) < 0.5f;
+        KoboldGenes c = (fromA ? a : b).With();
+        c.juiceMarks = 0;
+        c.juiceStrengths = 0;
+        c.mutations = 0;
+        log.Append($"[Breeding] copy of {(fromA ? "A" : "B")}");
 
-        c = (KoboldGenes)a.MemberwiseClone();
-
-        // Colour dominance only decides the hue now.
-        KoboldGenes color = colorFromA ? a : b;
-        c.hue = color.hue;
-        c.hueTrend = color.hueTrend;
-        c.colorDominance = color.colorDominance;
-
-        KoboldGenes size = sizeFromA ? a : b;
-        c.baseSize = size.baseSize;
-        c.sizeTrend = size.sizeTrend;
-        c.sizeDominance = size.sizeDominance;
-
-        // Not bred: each of these comes unchanged from one parent, 50/50, with no trend, dominance or mutation.
-        bool brightnessFromA = CoinFlip();
-        bool saturationFromA = CoinFlip();
-        bool fatFromA = CoinFlip();
-        bool shapeFromA = CoinFlip();
-        c.brightness = (brightnessFromA ? a : b).brightness;
-        c.saturation = (saturationFromA ? a : b).saturation;
-        c.fatSize = (fatFromA ? a : b).fatSize;
-        c.dickThickness = (shapeFromA ? a : b).dickThickness;
-        c.brightnessTrend = 0f;
-        c.saturationTrend = 0f;
-        c.fatTrend = 0f;
-        c.thicknessTrend = 0f;
-        c.fatDominance = DefaultDominance;
-
-        KoboldGenes breast = breastFromA ? a : b;
-        c.breastSize = breast.breastSize;
-        c.breastTrend = breast.breastTrend;
-        c.breastDominance = breast.breastDominance;
-
-        KoboldGenes dick = dickFromA ? a : b;
-        c.dickSize = dick.dickSize;
-        c.dickTrend = dick.dickTrend;
-        c.dickDominance = dick.dickDominance;
-
-        KoboldGenes dickType = dickTypeFromA ? a : b;
-        c.dickEquip = dickType.dickEquip;
-        c.dickTypeDominance = dickType.dickTypeDominance;
-
-        KoboldGenes balls = ballFromA ? a : b;
-        c.ballSize = balls.ballSize;
-        c.ballTrend = balls.ballTrend;
-        c.ballDominance = balls.ballDominance;
-
-        // Not part of the breeding system, these stay as in the original game.
-        c.species = Random.Range(0f, 1f) < 0.5f ? a.species : b.species;
-        c.bellySize = Mathf.Lerp(a.bellySize, b.bellySize, 0.5f);
-        c.metabolizeCapacitySize = Mathf.Lerp(a.metabolizeCapacitySize, b.metabolizeCapacitySize, 0.5f);
-        c.maxEnergy = Mathf.Lerp(a.maxEnergy, b.maxEnergy, 0.5f);
-        c.grabCount = (byte)Mathf.Max(Mathf.RoundToInt(Mathf.Lerp(a.grabCount, b.grabCount, 0.5f)),1);
-        // If species don't match, we have a 30% chance to mutate to a new species!
-        if (a.species != b.species && Random.Range(0f, 1f) > 0.7f) {
-            int maxSpecies = Mathf.Max(a.species, b.species);
-            c.species = (byte)((maxSpecies+1)%GameManager.GetPlayerDatabase().GetValidPrefabReferenceInfos().Count);
+        // 2. Juices. A juiced trait is decided by the drinker, whichever parent the rest comes from.
+        //    If both parents are juiced for the same trait, chance decides whose juice counts.
+        var locked = new bool[TraitCount];
+        for (int i = 0; i < TraitCount; i++) {
+            Trait trait = (Trait)i;
+            JuiceMark markA = a.GetMark(trait);
+            JuiceMark markB = b.GetMark(trait);
+            if (markA == JuiceMark.None && markB == JuiceMark.None) {
+                continue;
+            }
+            bool drinkerIsA = markB == JuiceMark.None || (markA != JuiceMark.None && Random.Range(0f, 1f) < 0.5f);
+            KoboldGenes drinker = drinkerIsA ? a : b;
+            KoboldGenes partner = drinkerIsA ? b : a;
+            JuiceMark mark = drinkerIsA ? markA : markB;
+            float strength = drinker.GetStrength(trait);
+            string who = drinkerIsA ? "A" : "B";
+            if (mark == JuiceMark.Inherit || i >= BodyTraitCount) {
+                // Strength is the chance that it works; otherwise the trait just comes with the copied parent.
+                if (Random.Range(0f, 1f) >= strength) {
+                    log.Append($"; {traitNames[i]}: inherit from {who} failed ({strength:P0})");
+                    continue;
+                }
+                c.CopyTrait(drinker, trait);
+            } else {
+                c.SetBodyValue(trait, Juiced(mark, drinker.GetBodyValue(trait), partner.GetBodyValue(trait), strength));
+            }
+            locked[i] = true;
+            log.Append($"; {traitNames[i]}: {mark} {strength:P0} from {who}");
         }
 
-        float distance = GeneticDistance(a, b);
-        float factor = CrossMutationFactor(distance);
-        string jumps = c.Mutate(factor);
-        c.clothingHue = c.hue;
+        // 3. Small variation on every number.
+        for (int i = 0; i < BodyTraitCount; i++) {
+            Trait trait = (Trait)i;
+            c.SetBodyValue(trait, c.GetBodyValue(trait) * (1f + Noise(noise)));
+        }
+        c.dickThickness = Mathf.Max(c.dickThickness * (1f + Noise(noise)), 0.01f);
+        c.hue = (byte)Mathf.RoundToInt(Mathf.Repeat(c.hue + Noise(hueNoise), 256f));
 
-        static string From(bool fromA) => fromA ? "A" : "B";
-        Debug.Log($"[Breeding] parent distance {distance:0.00} -> mutation x{factor:0.00}; inherited: hue {From(colorFromA)}, size {From(sizeFromA)}, " +
-                  $"breast {From(breastFromA)}, dick size {From(dickFromA)}, dick type {From(dickTypeFromA)}, balls {From(ballFromA)}; " +
-                  $"coin flips: brightness {From(brightnessFromA)}, saturation {From(saturationFromA)}, fat {From(fatFromA)}, dick shape {From(shapeFromA)}" +
-                  (jumps != null ? $"; big jumps: {jumps}" : "") +
-                  $"\nA: {a}\nB: {b}\nChild: {c}");
+        // 4. Maybe a mutant: the more different the parents, the likelier.
+        float distance = GeneticDistance(a, b);
+        float mutantChance = MutantChance(distance);
+        if (Random.Range(0f, 1f) < mutantChance) {
+            log.Append($"; MUTANT ({mutantChance:P0} chance):");
+            c.Mutate(locked, log);
+        }
+
+        // Breeder is not inherited: a coin flip for every child.
+        c.breeder = Random.Range(0f, 1f) < 0.5f;
+        c.maxEnergy = Mathf.Max(Mathf.Round(c.maxEnergy), traitMin[(int)Trait.Energy]);
+        c.clothingHue = c.hue;
+        if (logMixes) {
+            Debug.Log($"{log}\nA: {a}\nB: {b}\nChild: {c}");
+        }
         return c;
     }
 
-    // Chance that a group is inherited from the parent with dominance `own` (0.2..0.8).
-    public static float InheritChance(byte own, byte other) {
-        int total = own + other;
-        float chance = total == 0 ? 0.5f : own / (float)total;
-        return Mathf.Clamp(chance, minInheritChance, maxInheritChance);
+    // Boost: my value plus a share of the partner's; a big partner gives a big step.
+    // Shrink: the mirror image; the smaller the partner, the more it shrinks (up to twice the share).
+    // Strength (0..1, from the juice amount) scales the step.
+    public static float Juiced(JuiceMark mark, float own, float partner, float strength) {
+        float share = boostShare * Mathf.Clamp01(strength);
+        if (mark == JuiceMark.Boost) {
+            return own + share * Mathf.Max(partner, 0f);
+        }
+        if (mark == JuiceMark.Shrink) {
+            float total = own + Mathf.Max(partner, 0f);
+            return total <= 0f ? own : own - 2f * share * own * (own / total);
+        }
+        return own;
     }
 
-    private static bool PickA(byte dominanceA, byte dominanceB) {
-        return Random.Range(0f, 1f) < InheritChance(dominanceA, dominanceB);
+    public static float MutantChance(float distance) {
+        return maxMutantChance * Mathf.Clamp01(distance);
     }
 
-    private static bool CoinFlip() {
-        return Random.Range(0f, 1f) < 0.5f;
+    // Changes the dick type and/or species, maybe the colour, and one or two body traits. Juiced traits stay.
+    private void Mutate(bool[] locked, System.Text.StringBuilder log) {
+        int speciesCount = GameManager.GetPlayerDatabase().GetValidPrefabReferenceInfos().Count;
+        int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
+        bool canDick = !locked[(int)Trait.DickType] && dickCount > 0;
+        bool canSpecies = !locked[(int)Trait.Species] && speciesCount > 1;
+
+        bool newDick = canDick && Random.Range(0f, 1f) < dickTypeMutationChance;
+        bool newSpecies = canSpecies && Random.Range(0f, 1f) < speciesMutationChance;
+        // At least one of the two always changes.
+        if (!newDick && !newSpecies) {
+            if (canDick && (!canSpecies || Random.Range(0f, 1f) < 0.5f)) {
+                newDick = true;
+            } else if (canSpecies) {
+                newSpecies = true;
+            }
+        }
+        if (newDick) {
+            // Any dick type or none (0 = none, 1..count = dick types), but not the current one.
+            short pick = (short)Random.Range(0, dickCount);
+            dickEquip = pick >= dickEquip ? (short)(pick + 1) : pick;
+            MarkMutated(Trait.DickType);
+            log.Append($" dick type -> {dickEquip}");
+        }
+        if (newSpecies) {
+            int pick = Random.Range(0, speciesCount - 1);
+            species = (byte)(pick >= species ? pick + 1 : pick);
+            MarkMutated(Trait.Species);
+            log.Append($" species -> {species}");
+        }
+
+        if (!locked[(int)Trait.Color] && Random.Range(0f, 1f) < colorMutationChance) {
+            float jump = Random.Range(minHueJump, 256f - minHueJump);
+            hue = (byte)Mathf.RoundToInt(Mathf.Repeat(hue + jump, 256f));
+            brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+            saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+            MarkMutated(Trait.Color);
+            log.Append($" color -> hue {hue}");
+        }
+
+        var candidates = new List<Trait>();
+        for (int i = 0; i < BodyTraitCount; i++) {
+            if (!locked[i]) {
+                candidates.Add((Trait)i);
+            }
+        }
+        int count = Random.Range(0f, 1f) < secondTraitChance ? 2 : 1;
+        for (int n = 0; n < count && candidates.Count > 0; n++) {
+            int index = Random.Range(0, candidates.Count);
+            Trait trait = candidates[index];
+            candidates.RemoveAt(index);
+            MutateBody(trait, log);
+        }
     }
 
-    private static byte RandomDominance(float standardDeviationMultiplier) {
-        return (byte)Mathf.RoundToInt((float)NextGaussian(DefaultDominance, 24f * standardDeviationMultiplier, 0f, 255f));
+    private void MutateBody(Trait trait, System.Text.StringBuilder log) {
+        float roll = Random.Range(0f, 1f);
+        Vector2 range = roll < extremeChance ? extremeRange : roll < extremeChance + strongChance ? strongRange : noticeableRange;
+        string tier = roll < extremeChance ? "extreme" : roll < extremeChance + strongChance ? "strong" : "noticeable";
+        float amount = Random.Range(range.x, range.y);
+        float value = GetBodyValue(trait);
+        bool up = Random.Range(0f, 1f) < 0.5f;
+        // Growing works from the typical value at least, so a tiny value can still jump; shrinking divides.
+        float newValue = up ? value + amount * Mathf.Max(value, traitTypical[(int)trait] * 0.5f) : value / (1f + amount);
+        SetBodyValue(trait, newValue);
+        MarkMutated(trait);
+        log.Append($" {traitNames[(int)trait]} {tier} {(up ? "up" : "down")} {value:0.0}->{GetBodyValue(trait):0.0}");
     }
 
-    // How different two kobolds are, 0 (identical) to 1 (very different). Every trait group counts equally;
-    // a difference of two "natural spreads" counts as fully different.
+    private void MarkMutated(Trait trait) {
+        mutations |= (ushort)(1 << (int)trait);
+    }
+
+    // How different two kobolds are, 0 (identical) to 1 (very different). Every trait counts equally.
     public static float GeneticDistance(KoboldGenes a, KoboldGenes b) {
         if (a == null || b == null) {
             return 0f;
         }
         a = a.WithoutBoosts();
         b = b.WithoutBoosts();
+        float sum = 0f;
+        for (int i = 0; i < BodyTraitCount; i++) {
+            float x = a.GetBodyValue((Trait)i);
+            float y = b.GetBodyValue((Trait)i);
+            // Half again as big (or small) counts as fully different.
+            sum += Mathf.Clamp01(2f * Mathf.Abs(x - y) / Mathf.Max(x, y, traitTypical[i]));
+        }
         int hueDiff = Mathf.Abs(a.hue - b.hue);
-        float hue = Mathf.Min(hueDiff, 256 - hueDiff) / 128f;
-        // Only bred traits count; brightness, saturation, fat and dick shape are plain coin flips.
-        float size = Diff(a.baseSize, b.baseSize, 2.5f);
-        float breast = Diff(a.breastSize, b.breastSize, 5.5f);
-        float dick = Diff(a.dickSize, b.dickSize, 5.5f);
-        float balls = Diff(a.ballSize, b.ballSize, 5.5f);
-        float dickType = a.dickEquip == b.dickEquip ? 0f : 1f;
-        float species = a.species == b.species ? 0f : 1f;
-        return (hue + size + breast + dick + balls + dickType + species) / 7f;
-    }
-
-    private static float Diff(float x, float y, float spread) {
-        return Mathf.Clamp01(Mathf.Abs(x - y) / (2f * spread));
-    }
-
-    // Crossing bonus: identical parents mutate at half strength, very different ones at up to 1.5x.
-    public static float CrossMutationFactor(float distance) {
-        return Mathf.Lerp(cloneMutationFactor, maxCrossMutationFactor, distance);
-    }
-
-    // Chance for a big jump on a value with this trend.
-    public static float JumpChance(float trend) {
-        return baseJumpChance + trendJumpChance * trend * trend;
-    }
-
-    public static byte TrendToByte(float trend) {
-        return (byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(trend, -1f, 1f) * 127f);
-    }
-
-    public static float TrendFromByte(byte value) {
-        return Mathf.Clamp((sbyte)value / 127f, -1f, 1f);
+        sum += Mathf.Clamp01(Mathf.Min(hueDiff, 256 - hueDiff) / 96f);
+        sum += a.dickEquip == b.dickEquip ? 0f : 1f;
+        sum += a.species == b.species ? 0f : 1f;
+        return sum / TraitCount;
     }
 
     private static float Noise(float standardDeviation) {
         return (float)NextGaussian(0.0, standardDeviation);
-    }
-
-    // Mutates every bred value along its trend, and the dominances a little.
-    // Spreads match the standard deviations Randomize() uses for fresh kobolds; "typical" is the size above
-    // which a value mutates proportionally (a 40 cm dick moves in bigger steps than a 10 cm one).
-    // Returns a description of the big jumps, or null.
-    private string Mutate(float factor) {
-        var jumps = new System.Text.StringBuilder();
-        const float none = float.PositiveInfinity;
-
-        hue = (byte)(Mathf.RoundToInt(Mathf.Repeat(MutateValue("hue", hue, ref hueTrend, -none, none, 40f, 0f, factor, jumps), 256f)) % 256);
-        // Brightness, saturation, dick shape and fat don't mutate: they are coin flips in Mix().
-        breastSize = MutateValue("breast", breastSize, ref breastTrend, 0f, none, 5.5f, 10f, factor, jumps);
-        dickSize = MutateValue("dick size", dickSize, ref dickTrend, 0f, none, 5.5f, 10f, factor, jumps);
-        ballSize = MutateValue("balls", ballSize, ref ballTrend, 0f, none, 5.5f, 10f, factor, jumps);
-        baseSize = MutateValue("size", baseSize, ref sizeTrend, 1f, none, 2.5f, 20f, factor, jumps);
-
-        colorDominance = MutateDominance(colorDominance, factor);
-        sizeDominance = MutateDominance(sizeDominance, factor);
-        breastDominance = MutateDominance(breastDominance, factor);
-        dickDominance = MutateDominance(dickDominance, factor);
-        dickTypeDominance = MutateDominance(dickTypeDominance, factor);
-        ballDominance = MutateDominance(ballDominance, factor);
-        return jumps.Length > 0 ? jumps.ToString() : null;
-    }
-
-    private static float MutateValue(string name, float value, ref float trend, float min, float max, float spread, float typical, float factor, System.Text.StringBuilder jumps) {
-        // Big values move in bigger steps, but only with the square root of their size;
-        // growing proportionally made big values (and their jumps) explode.
-        float step = spread * (typical > 0f ? Mathf.Sqrt(Mathf.Max(1f, value / typical)) : 1f);
-        float deviation = baseMutationStrength * factor * step;
-        // Near a limit the noise shrinks (both ways), so a value sitting at a limit isn't pushed away from it on its own.
-        float headroom = Mathf.Min(value - min, max - value);
-        if (deviation > 0f && !float.IsInfinity(headroom)) {
-            deviation *= Mathf.Clamp(headroom / deviation, 0.2f, 1f);
-        }
-
-        float newTrend = Mathf.Clamp(trend * trendDecay + Noise(trendNoise * factor), -1f, 1f);
-        float randomPart = Noise(deviation);
-        float jump = 0f;
-        if (Random.Range(0f, 1f) < JumpChance(newTrend)) {
-            float direction = Mathf.Abs(newTrend) > 0.05f ? Mathf.Sign(newTrend) : (Random.Range(0f, 1f) < 0.5f ? -1f : 1f);
-            // Without a real trend a jump is only half as big, so a random jump doesn't throw the trend around as much.
-            float trendStrength = Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(Mathf.Abs(newTrend) * 2f));
-            jump = direction * baseMutationStrength * factor * step * jumpMultiplier * trendStrength * (0.5f + Mathf.Abs((float)RandomGaussian()));
-            if (jumps.Length > 0) {
-                jumps.Append(", ");
-            }
-            jumps.Append($"{name} {(jump > 0f ? "+" : "")}{jump:0.00}");
-        }
-        // Children that happened to move in some direction carry a trend that way, so selecting them selects the trend.
-        // Jumps feed in only partly, so one lucky jump doesn't catapult the trend to the maximum.
-        trend = Mathf.Clamp(newTrend + trendMomentum * (randomPart + jump * jumpTrendFeed) / step, -1f, 1f);
-        return SoftLimit(value, newTrend * trendShift * step + randomPart + jump, min, max);
-    }
-
-    // Applies a change, but slows it down smoothly as it approaches a limit instead of cutting it off there
-    // (cutting off would push values sitting at a limit away from it every generation).
-    private static float SoftLimit(float value, float delta, float min, float max) {
-        if (delta < 0f && !float.IsInfinity(min)) {
-            float room = Mathf.Max(value - min, 0f);
-            delta = room <= 0f ? 0f : -room * (1f - Mathf.Exp(delta / room));
-        } else if (delta > 0f && !float.IsInfinity(max)) {
-            float room = Mathf.Max(max - value, 0f);
-            delta = room <= 0f ? 0f : room * (1f - Mathf.Exp(-delta / room));
-        }
-        return Mathf.Clamp(value + delta, min, max);
-    }
-
-    // Small noise plus a slow pull back to neutral, so dominance only stays high where you breed for it.
-    private static byte MutateDominance(byte dominance, float factor) {
-        float value = dominance + (DefaultDominance - dominance) * dominancePull + Noise(dominanceMutation * factor);
-        return (byte)Mathf.RoundToInt(Mathf.Clamp(value, 0f, 255f));
     }
 
     /*public const short byteCount = sizeof(float) * 9 + sizeof(byte) * 5;
@@ -635,22 +633,8 @@ public class KoboldGenes {
         rootNode["grabCount"] = (int)grabCount;
         rootNode["dickThickness"] = dickThickness;
         rootNode["species"] = GetPlayerName(species);
-        rootNode["colorDominance"] = (int)colorDominance;
-        rootNode["sizeDominance"] = (int)sizeDominance;
-        rootNode["fatDominance"] = (int)fatDominance;
-        rootNode["breastDominance"] = (int)breastDominance;
-        rootNode["dickDominance"] = (int)dickDominance;
-        rootNode["dickTypeDominance"] = (int)dickTypeDominance;
-        rootNode["ballDominance"] = (int)ballDominance;
-        rootNode["hueTrend"] = hueTrend;
-        rootNode["brightnessTrend"] = brightnessTrend;
-        rootNode["saturationTrend"] = saturationTrend;
-        rootNode["breastTrend"] = breastTrend;
-        rootNode["dickTrend"] = dickTrend;
-        rootNode["thicknessTrend"] = thicknessTrend;
-        rootNode["ballTrend"] = ballTrend;
-        rootNode["sizeTrend"] = sizeTrend;
-        rootNode["fatTrend"] = fatTrend;
+        rootNode["mutations"] = (int)mutations;
+        rootNode["breeder"] = breeder;
         rootNode["breastBoost"] = breastBoost;
         rootNode["dickBoost"] = dickBoost;
         rootNode["thicknessBoost"] = thicknessBoost;
@@ -683,25 +667,12 @@ public class KoboldGenes {
         grabCount = (byte)rootNode["grabCount"].AsInt;
         species = (byte)GetPlayerIndex(rootNode["species"]);
         dickThickness = rootNode["dickThickness"];
-        // Saves from before dominance existed load as neutral.
-        colorDominance = LoadDominance(rootNode, "colorDominance");
-        sizeDominance = LoadDominance(rootNode, "sizeDominance");
-        fatDominance = LoadDominance(rootNode, "fatDominance");
-        breastDominance = LoadDominance(rootNode, "breastDominance");
-        dickDominance = LoadDominance(rootNode, "dickDominance");
-        dickTypeDominance = LoadDominance(rootNode, "dickTypeDominance");
-        // Balls used to share the dick dominance, so saves from before the split keep that value.
-        ballDominance = rootNode.HasKey("ballDominance") ? LoadDominance(rootNode, "ballDominance") : dickDominance;
-        // Saves from before trends existed load without trend.
-        hueTrend = LoadTrend(rootNode, "hueTrend");
-        brightnessTrend = LoadTrend(rootNode, "brightnessTrend");
-        saturationTrend = LoadTrend(rootNode, "saturationTrend");
-        breastTrend = LoadTrend(rootNode, "breastTrend");
-        dickTrend = LoadTrend(rootNode, "dickTrend");
-        thicknessTrend = LoadTrend(rootNode, "thicknessTrend");
-        ballTrend = LoadTrend(rootNode, "ballTrend");
-        sizeTrend = LoadTrend(rootNode, "sizeTrend");
-        fatTrend = LoadTrend(rootNode, "fatTrend");
+        // Older saves (dominance and trends) simply drop those values.
+        juiceMarks = 0;
+        juiceStrengths = 0;
+        mutations = (ushort)rootNode["mutations"].AsInt;
+        // Saves from before breeders existed: decided once by chance, then saved.
+        breeder = rootNode.HasKey("breeder") ? rootNode["breeder"].AsBool : Random.Range(0f, 1f) < 0.5f;
         // Saves from before boosts existed: everything counts as bred.
         breastBoost = rootNode["breastBoost"].AsFloat;
         dickBoost = rootNode["dickBoost"].AsFloat;
@@ -710,16 +681,29 @@ public class KoboldGenes {
         sizeBoost = rootNode["sizeBoost"].AsFloat;
     }
 
-    private static byte LoadDominance(JSONNode rootNode, string key) {
-        return rootNode.HasKey(key) ? (byte)Mathf.Clamp(rootNode[key].AsInt, 0, 255) : DefaultDominance;
+    public string MarksText() {
+        var text = new System.Text.StringBuilder();
+        for (int i = 0; i < TraitCount; i++) {
+            JuiceMark mark = GetMark((Trait)i);
+            if (mark != JuiceMark.None) {
+                text.Append(text.Length > 0 ? ", " : "").Append($"{traitNames[i]} {mark} {GetStrength((Trait)i):P0}");
+            }
+        }
+        return text.Length > 0 ? text.ToString() : "none";
     }
 
-    private static float LoadTrend(JSONNode rootNode, string key) {
-        return rootNode.HasKey(key) ? Mathf.Clamp(rootNode[key].AsFloat, -1f, 1f) : 0f;
+    public string MutationsText() {
+        var text = new System.Text.StringBuilder();
+        for (int i = 0; i < TraitCount; i++) {
+            if (IsMutated((Trait)i)) {
+                text.Append(text.Length > 0 ? ", " : "").Append(traitNames[i]);
+            }
+        }
+        return text.Length > 0 ? text.ToString() : "none";
     }
 
     public override string ToString() {
-        return $@"Kobold Genes: 
+        return $@"Kobold Genes:
            maxEnergy: {maxEnergy}
            baseSize: {baseSize}
            fatSize: {fatSize}
@@ -736,8 +720,9 @@ public class KoboldGenes {
            grabCount: {grabCount}
            dickThickness: {dickThickness}
            species: {species}
-           dominance (color/size/fat/breast/dick sizes/dick type/balls): {colorDominance}/{sizeDominance}/{fatDominance}/{breastDominance}/{dickDominance}/{dickTypeDominance}/{ballDominance}
-           trends (breast/dick length/dick thickness/balls/size/fat/hue/brightness/saturation): {breastTrend:0.00}/{dickTrend:0.00}/{thicknessTrend:0.00}/{ballTrend:0.00}/{sizeTrend:0.00}/{fatTrend:0.00}/{hueTrend:0.00}/{brightnessTrend:0.00}/{saturationTrend:0.00}
+           breeder: {breeder}
+           juices: {MarksText()}
+           mutated: {MutationsText()}
            temporary boosts (breast/dick size/dick shape/balls/size): {breastBoost:0.00}/{dickBoost:0.00}/{thicknessBoost:0.00}/{ballBoost:0.00}/{sizeBoost:0.00}";
     }
 }
@@ -757,4 +742,3 @@ public class GeneHolder : MonoBehaviourPun {
         genesChanged?.Invoke(newGenes);
     }
 }
-

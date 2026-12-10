@@ -608,6 +608,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         bellyContainer.AddMix(addbackReagents, GenericReagentContainer.InjectType.Inject);
         genes = TemporaryBodyEffects.RecordBoosts(genes, bodyBefore);
         genes = TemporaryBodyEffects.Decay(genes, metabolizedContents, deltaTime);
+        // Breeding juice marks follow what is still in the metabolism.
+        genes = BreedingJuiceConsumption.UpdateMarks(genes, metabolizedContents);
         genes = BurnFat(genes, ref newEnergy, deltaTime);
         float overflowEnergy = Mathf.Max(newEnergy - GetMaxEnergy(), 0f);
         if (overflowEnergy != 0f) {

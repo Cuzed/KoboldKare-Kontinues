@@ -5,7 +5,7 @@ using UnityEngine;
 // - Whatever a meal changes on breast, dick size, dick shape, balls or body size is recorded as a boost
 //   on top of the bred value (KoboldGenes.*Boost); only the bred value is inherited.
 // - The metabolism (Kobold.metabolizedContents) empties again at a fixed rate, except for permanent reagents
-//   (breeding tonics), which keep their space forever. All boosts shrink in the same proportion as the
+//   (breeding juices), which keep their space forever. All boosts shrink in the same proportion as the
 //   temporary part of the metabolism, so they reach exactly 0 when it is empty.
 public static class TemporaryBodyEffects {
     private const string decayPref = "KontinuesMetabolismDecayPerMinute";

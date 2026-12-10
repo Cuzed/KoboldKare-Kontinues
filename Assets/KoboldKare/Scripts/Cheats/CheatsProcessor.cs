@@ -73,7 +73,7 @@ public class CheatsProcessor : MonoBehaviour {
     // KoboldKare Kontinues: commands added in code, so they don't have to be wired up in the scene's command list.
     private void RegisterCodeOnlyCommands() {
         commands ??= new List<Command>();
-        Command[] codeOnly = { new CommandTestMode(), new CommandGeneView(), new CommandMetabolism(), new CommandFatBurn(), new CommandYogurt() };
+        Command[] codeOnly = { new CommandTestMode(), new CommandGeneView(), new CommandMetabolism(), new CommandFatBurn(), new CommandYogurt(), new CommandBreedTest(), new CommandFoodEnergy() };
         foreach (var command in codeOnly) {
             if (!commands.Exists(c => c != null && c.GetArg0() == command.GetArg0())) {
                 commands.Add(command);

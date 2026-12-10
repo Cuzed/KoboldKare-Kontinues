@@ -1483,72 +1483,100 @@ MonoBehaviour:
     m_Localized: Bereit!
     m_Metadata:
       m_Items: []
-  - m_Id: 774374598442397696
-    m_Localized: Dick-Dominanztonikum
+  - m_Id: 775335216267833344
+    m_Localized: Eier-Boostsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374600166256640
-    m_Localized: Dick-Rezessivtonikum
+  - m_Id: 775335215454138368
+    m_Localized: Schwanz-Schrumpfsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374601072226304
-    m_Localized: Dick-Wachstumstonikum
+  - m_Id: 775335215860985856
+    m_Localized: Eier-Erbsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374601764286464
-    m_Localized: Dick-Schrumpftonikum
+  - m_Id: 775335215055679488
+    m_Localized: Schwanz-Boostsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374602494095360
-    m_Localized: Brust-Dominanztonikum
+  - m_Id: 775335218331430912
+    m_Localized: Magen-Erbsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374603177766912
-    m_Localized: Brust-Rezessivtonikum
+  - m_Id: 775335217505153024
+    m_Localized: "Gr\xF6\xDFen-Boostsaft"
     m_Metadata:
       m_Items: []
-  - m_Id: 774374603861438464
-    m_Localized: Brust-Wachstumstonikum
+  - m_Id: 775335217916194816
+    m_Localized: "Gr\xF6\xDFen-Schrumpfsaft"
     m_Metadata:
       m_Items: []
-  - m_Id: 774374604536721408
-    m_Localized: Brust-Schrumpftonikum
+  - m_Id: 775335217077334016
+    m_Localized: "Gr\xF6\xDFen-Erbsaft"
     m_Metadata:
       m_Items: []
-  - m_Id: 774374605228781568
-    m_Localized: Eier-Dominanztonikum
+  - m_Id: 775335219971403776
+    m_Localized: Stoffwechsel-Boostsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374605937618944
-    m_Localized: Eier-Rezessivtonikum
+  - m_Id: 775335219119960064
+    m_Localized: Magen-Schrumpfsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374606638067712
-    m_Localized: Eier-Wachstumstonikum
+  - m_Id: 775335219543584768
+    m_Localized: Stoffwechsel-Erbsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374607346905088
-    m_Localized: Eier-Schrumpftonikum
+  - m_Id: 775335218725695488
+    m_Localized: Magen-Boostsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374608076713984
-    m_Localized: "Gr\xF6\xDFen-Dominanztonikum"
+  - m_Id: 775335214657220608
+    m_Localized: Schwanz-Erbsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374608785551360
-    m_Localized: "Gr\xF6\xDFen-Rezessivtonikum"
+  - m_Id: 775335213843525632
+    m_Localized: Brust-Boostsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374609511165952
-    m_Localized: "Gr\xF6\xDFen-Wachstumstonikum"
+  - m_Id: 775335214254567424
+    m_Localized: Brust-Schrumpfsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374610236780544
-    m_Localized: "Gr\xF6\xDFen-Schrumpftonikum"
+  - m_Id: 775335213185019904
+    m_Localized: Brust-Erbsaft
     m_Metadata:
       m_Items: []
-  - m_Id: 774374610924646400
-    m_Localized: Beruhigungstonikum
+  - m_Id: 775335216683069440
+    m_Localized: Eier-Schrumpfsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335220361474048
+    m_Localized: Stoffwechsel-Schrumpfsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335220751544320
+    m_Localized: Energie-Erbsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335221284220928
+    m_Localized: Energie-Boostsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335221678485504
+    m_Localized: Energie-Schrumpfsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222089527296
+    m_Localized: Farb-Erbsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222471208960
+    m_Localized: Schwanzform-Erbsaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222844502016
+    m_Localized: Rassen-Erbsaft
     m_Metadata:
       m_Items: []
   references:

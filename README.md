@@ -8,50 +8,56 @@ This is the repository for KoboldKare, an adult game found on itch.io and Steam.
 
 # What is different in Kontinues
 
-Kontinues is a personal version with a reworked breeding system. The goal: you steer every trait in the
-direction **you** want (bigger is not automatically better), crossing different kobolds is worth more than
-cloning, and finished lines can be combined without losing what you bred.
+Kontinues is a personal version with a reworked breeding system. The goal: keep a line you like stable,
+change single traits on purpose, and get genuinely new traits from wild crosses.
 
 **Compatibility**
 
-- Saves from the original game load fine. New genes (trends, boosts) start at 0.
+- Saves from the original game load fine. Older Kontinues saves lose their dominance, trends and old tonics.
 - Multiplayer only works with other Kontinues players. The gene data sent over the network has changed,
   so it does not mix with the original game.
 
 ## Breeding
 
-The bred traits are breast, dick size, dick type, balls, body size and hue. Each of them is inherited from one
-parent and has two genes besides its value.
+### A child is a copy of one parent
 
-Brightness, saturation, fat and dick shape are **not bred**. Each comes unchanged from one parent, 50/50,
-with no dominance, trend or mutation.
+Every child is a **whole copy of one parent** (50/50), with small variations (about ±3 %). Nothing is
+blended, so nothing waters down: stomach, metabolism, energy and everything else stay what they were.
 
-### Dominance (0–255, neutral 128)
+- **Same line (A + A):** you get A again.
+- **Cross (A + B):** you get A or B, and sometimes a **mutant**.
 
-Decides which parent passes on a trait. The more dominant parent wins that trait in 20–80 % of the
-children, never more and never less. Value, trend and dominance of a trait always come from the same
-parent, so a finished trait stays intact.
+### Mutants
 
-Use it to combine lines: raise breast dominance on one kobold and dick dominance on the other, and after a
-few eggs you get a child that has both.
+The more different the parents are, the more likely a mutant: from 0 % for identical parents up to 20 % for
+completely different ones. A mutant is a copy like any other child, but:
 
-### Trend (-1 to +1)
+- its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
+  at least one of the two always does,
+- its **colour** changes in about 30 % of mutants (new hue, brightness and saturation),
+- at least one body trait (breast, dick size, balls, size, stomach, metabolism, energy) moves a lot, up or down,
+  sometimes a second one too:
 
-Each value has its own trend, which pushes it in a direction generation after generation.
+| Strength | Chance | Change |
+|---|---|---|
+| noticeable | 65 % | 25–50 % |
+| strong | 30 % | 50–100 % |
+| extreme | 5 % | up to 4x, or down to a quarter |
 
-- The trend changes over time: it fades a little each generation, follows the direction the value actually
-  moved (momentum) and wobbles a bit at random.
-- The stronger the trend, the more likely a **big jump** in that direction: 1 % without a trend, up to
-  about 40 % at full trend.
-- Pick the kobolds whose trend points where you want to go and the trait keeps moving.
-- Large values grow in larger steps, so progress doesn't stall at high values.
+The gene view marks what mutated with **★ mutated**. Use breeding juices to take a mutant's new trait into
+your line.
 
-### Crossing versus cloning
+### Breeders
 
-- **Cloning** (one parent) gives half the usual mutation: safe, but slow.
-- **Crossing** gives more mutation the more different the parents are: from x0.5 for near-identical
-  parents up to x1.5 for very different ones. The gene view shows the difference to you and the
-  resulting mutation factor.
+Half of all kobolds are **breeders**. It is not inherited: every child is a breeder by a 50/50 coin flip,
+whatever its parents are.
+
+- **Breeders** lay many small eggs: as soon as there is egg mass, one egg of up to 10 units at a time.
+  Each egg is its own child, so more children per mating (and more chances for a mutant).
+- **Everyone else** lays one big egg: they wait at the nest until all cum in the belly has turned into egg
+  mass, then lay it all at once.
+- Each egg costs 1 energy, as before. Egg size doesn't change the child.
+- The gene view shows *Breeder* or *one big egg*. Kobolds from older saves get it once by chance.
 
 ### Only bred values are permanent
 
@@ -63,45 +69,53 @@ top of the bred value:
 - While the metabolism is full, juices don't add more boost.
 - Boosts are **not** inherited. Children only get the bred value.
 
-## Breeding tonics
+## Breeding juices
 
-Brew them in any container by mixing the ingredients in **equal parts**. Tonics don't react inside a kobold,
-so cum in a belly stays cum. Drinking one changes the drinker's genes permanently, so the change is also
-inherited.
+A juice sets one trait of the drinker for **all of its children**, whichever parent the rest of the child is
+copied from. Brew juices in any container by mixing the ingredients in **equal parts**. They don't react
+inside a kobold, so cum in a belly stays cum.
 
-| Tonic | Recipe | Effect per 40 units (one fruit) |
+| Juice | Recipe | Effect on the trait at full strength |
 |---|---|---|
-| Dick / Breast / Ball / Size **Dominance** Tonic | Cum + juice | dominance +26 |
-| Dick / Breast / Ball / Size **Recessive** Tonic | Cum + mushroom juice | dominance −26 |
-| Dick / Breast / Ball / Size **Growth** Tonic | Scrambled egg + juice | trend +0.2 |
-| Dick / Breast / Ball / Size **Shrink** Tonic | Scrambled egg + mushroom juice | trend −0.2 |
-| **Calming** Tonic | Cum + Love + Ice | per 60 units: every trend 0.2 closer to 0, every dominance 25 closer to 128 |
+| **Inherit** juice | Cum + ingredient | always comes from the drinker |
+| **Boost** juice | Scrambled egg + ingredient | drinker's value + 25 % of the partner's value |
+| **Shrink** juice | Boost juice + mushroom juice | drinker's value − up to 50 %: the smaller the partner's value, the more |
 
-Which juice goes with which group:
+So the partner decides how big the step is: boost with a well-endowed partner for a big step, with a small
+one for a small step.
 
-| Group | Juice | Mushroom juice |
+| Trait | Ingredient | Juices |
 |---|---|---|
-| Dick | Eggplant juice | Dick mushroom juice |
-| Breast | Melon juice | Boob mushroom juice |
-| Balls | Pineapple juice | Ball mushroom juice |
-| Size | Growth serum | Mushroom juice |
+| Breast | Melon juice | inherit, boost, shrink |
+| Dick size | Eggplant juice | inherit, boost, shrink |
+| Balls | Pineapple juice | inherit, boost, shrink |
+| Size | Growth serum | inherit, boost, shrink |
+| Stomach | Pie | inherit, boost, shrink |
+| Metabolism | Yogurt | inherit, boost, shrink |
+| Energy | Cake | inherit, boost, shrink |
+| Colour | Love | inherit only (cum + love) |
+| Dick type (and shape) | Dick mushroom juice | inherit only |
+| Species | Ice | inherit only (cum + ice) |
 
 Notes:
 
-- Tonics have no limits of their own: five fruits' worth takes a neutral kobold all the way to dominance 255
-  (or 0) and trend +1 (or −1).
-- Tonics occupy their space in the metabolism **permanently**, so a kobold needs a bigger metabolism (yogurt,
-  bred over generations) to drink a lot of them. Five fruits' worth takes 200. The gene view shows how much
-  of the metabolism is permanent.
+- **Strength** grows with the amount: 40 units (one portion of each ingredient) is full strength, 20 units is
+  half (half the boost or shrink step, a 50 % chance for inherit). A kobold takes up at most 40 of each juice;
+  the rest stays in its belly.
+- Juices stay in the metabolism **for good**, so a kobold needs a bigger metabolism (yogurt) to carry several.
+  A juiced kobold is a breeding tool for life. Its children start without juices.
+- If both parents carry a juice for the same trait, chance decides whose counts.
+- A trait set by a juice doesn't mutate.
 
 ## Energy, fat and metabolism
 
 - **Fat is an energy reserve.** While energy is below max, fat is burned at a steady pace: by default
   2 energy per minute, and 1 fat gives 0.8 energy. At full energy no fat is burned. Eating more than you need
   still turns into fat. Change the rates with `/fatburn`.
+- Food and drinks give **2x** the energy of the original game. Change it with `/foodenergy`.
 - Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
-  with `/yogurt`. Children get the average of both parents; clones keep the full value.
+  with `/yogurt`. Children get the value of the parent they are copied from.
 
 ## Containers
 
@@ -109,6 +123,8 @@ Notes:
   the house 500).
 - Containers from older saves are enlarged when the save loads.
 - The bucket still throws 10 units per shot, so you can dose in steps of 10.
+- Food shown in a bucket or trough (e.g. a cake) has a fixed size that depends on the container, not on how
+  full it is: in the bucket it is as small as the smallest cake of the original game, in the trough a bit bigger.
 
 ## Gene view (F3)
 
@@ -117,14 +133,13 @@ and the choice is remembered. You don't need the scanner any more.
 
 **Looking at a kobold** (or nothing, which shows yourself):
 
-- One row per bred trait with:
+- One row per trait (breast, dick size, balls, size, stomach, metabolism, energy, colour, dick type, species):
   - **Value:** the bred value, with any temporary boost in purple.
-  - **Trend:** blue goes up, orange goes down, grey means hardly any trend, bold means strong.
-  - **Dominance:** a bar with a tick at neutral. Green means dominant, red means recessive.
-- In grey: fat, brightness and saturation (not bred), max energy and grab count.
-- Belly contents, metabolism fill and how much of it is permanent.
-- When looking at another kobold: the genetic difference to you and the mutation factor their children
-  with you would get.
+  - **Juice:** the breeding juice the kobold carries for it (inherit, boost ▲, shrink ▼) and its strength in percent (absorbed amount / 40).
+  - **★ mutated** if it mutated when this kobold was born.
+- In grey: brightness, saturation, dick shape, fat, grab count and whether it is a breeder.
+- Belly contents, metabolism fill and how much of it is taken by juices.
+- When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
 
 **Looking at a container** (bucket, fruit, trough, ... within 5 m): its fill level and every ingredient
 with its amount.
@@ -145,13 +160,17 @@ sessions.
 | `/metabolism [units per minute]` | How fast the metabolism empties and boosts fade (default 2). |
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
-| `/sculpt ...` (cheat) | Adds dominance (`breastdominance`, `dickdominance`, `balldominance`, ...), trends (`breasttrend`, `dicktrend`, `balltrend`, `sizetrend`, `huetrend`), `grabs`, and `genes` to list all genes. |
+| `/foodenergy [multiplier]` | How much energy food and drinks give compared to the original game (default 2). |
+| `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), and `genes` to list all genes. |
+| `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges and mutants. Changes nothing. |
+| `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. |
 
 ## Building
 
 - Unity **2021.3.45f2**.
-- The breeding tonic assets are already in the repository. If they ever need to be recreated, use the
-  editor menu *KoboldKare Kontinues → Create Breeding Tonics*.
+- The breeding juice assets are created by the editor menu *KoboldKare Kontinues → Create Breeding Juices*
+  (or batchmode `-executeMethod BreedingJuiceSetup.CreateAll`). It also removes leftovers like the old
+  tonics.
 
 ## Licensing
 

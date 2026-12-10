@@ -17,20 +17,13 @@ public class CommandSculpt : Command
 
     private static readonly string[] arg2 = new string[]
     {
-        "balldominance",
         "balls",
-        "balltrend",
         "bellycapacity",
         "boobs",
-        "breastdominance",
-        "breasttrend",
+        "breeder",
         "brightness",
-        "colordominance",
         "dick",
-        "dickdominance",
         "dickthickness",
-        "dicktrend",
-        "dicktypedominance",
         "energy",
         "fat",
         "foodcapacity",
@@ -38,11 +31,8 @@ public class CommandSculpt : Command
         "grabs",
         "height",
         "hue",
-        "huetrend",
         "impregnate",
         "saturation",
-        "sizedominance",
-        "sizetrend",
     };
 
     public override string GetArg0() => "/sculpt";
@@ -51,8 +41,7 @@ public class CommandSculpt : Command
         base.Execute(output, k, args);
 
         static void Usage() {
-            throw new CheatsProcessor.CommandException("Usage: /sculpt {self,target} {dick,balls,boobs,height,fat,foodcapacity,bellycapacity,dickthickness,energy,clothinghue,hue,brightness,saturation,impregnate,colordominance,sizedominance,breastdominance,dickdominance,dicktypedominance,balldominance,grabs} [set] {modifier} (set is optional)\n" +
-                                                       "       /sculpt {self,target} {breasttrend,dicktrend,balltrend,sizetrend,huetrend} [set] {-1..1}\n" +
+            throw new CheatsProcessor.CommandException("Usage: /sculpt {self,target} {dick,balls,boobs,height,fat,foodcapacity,bellycapacity,dickthickness,energy,clothinghue,hue,brightness,saturation,impregnate,grabs,breeder} [set] {modifier} (set is optional)\n" +
                                                        "       /sculpt {self,target} genes (shows all genes)");
         }
 
@@ -162,21 +151,7 @@ public class CommandSculpt : Command
             return Mathf.Max(outValue, 0.1f);
         }
 
-        // Trends: -1..1, added to (or with set: replacing) the current trend.
-        void SetTrend(string label, Func<KoboldGenes, float> get, Action<KoboldGenes, float> apply) {
-            KoboldGenes changed = genes.With();
-            apply(changed, Mathf.Clamp(set ? modifier : get(genes) + modifier, -1f, 1f));
-            target.SetGenes(changed);
-            output.AppendLine($"{label} trend is now {get(target.GetGenes()):0.00}.");
-        }
-
         switch(part.ToLowerInvariant()) {
-            case "breasttrend": SetTrend("Breast", x => x.breastTrend, (x, v) => x.breastTrend = v); break;
-            case "dicktrend": SetTrend("Dick size", x => x.dickTrend, (x, v) => x.dickTrend = v); break;
-            case "balltrend": SetTrend("Ball", x => x.ballTrend, (x, v) => x.ballTrend = v); break;
-            case "sizetrend": SetTrend("Size", x => x.sizeTrend, (x, v) => x.sizeTrend = v); break;
-            case "huetrend": SetTrend("Hue", x => x.hueTrend, (x, v) => x.hueTrend = v); break;
-
             case "dick":
 
                 { var g = genes.With(dickSize: ApplyFloat(genes.dickSize)); if (set) { g.dickBoost = 0f; } target.SetGenes(g); }
@@ -255,40 +230,20 @@ public class CommandSculpt : Command
 
                 break;
 
-            case "colordominance":
-                target.SetGenes(genes.With(colorDominance: SafeModify(genes.colorDominance, modifier)));
-                output.AppendLine($"Color dominance is now {target.GetGenes().colorDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "sizedominance":
-                target.SetGenes(genes.With(sizeDominance: SafeModify(genes.sizeDominance, modifier)));
-                output.AppendLine($"Size dominance is now {target.GetGenes().sizeDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "breastdominance":
-                target.SetGenes(genes.With(breastDominance: SafeModify(genes.breastDominance, modifier)));
-                output.AppendLine($"Breast dominance is now {target.GetGenes().breastDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "dickdominance":
-                target.SetGenes(genes.With(dickDominance: SafeModify(genes.dickDominance, modifier)));
-                output.AppendLine($"Dick size dominance is now {target.GetGenes().dickDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "dicktypedominance":
-                target.SetGenes(genes.With(dickTypeDominance: SafeModify(genes.dickTypeDominance, modifier)));
-                output.AppendLine($"Dick type dominance is now {target.GetGenes().dickTypeDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
-            case "balldominance":
-                target.SetGenes(genes.With(ballDominance: SafeModify(genes.ballDominance, modifier)));
-                output.AppendLine($"Ball dominance is now {target.GetGenes().ballDominance} (neutral: {KoboldGenes.DefaultDominance}).");
-                break;
-
             case "grabs":
                 // How many things the kobold can carry at once; at least 1.
                 target.SetGenes(genes.With(grabCount: (byte)Mathf.Max(SafeModify(genes.grabCount, modifier), 1)));
                 output.AppendLine($"Grab count is now {target.GetGenes().grabCount}.");
+                break;
+
+            case "breeder":
+                // /sculpt target breeder set 1 (or 0). Without set, any modifier toggles it.
+                {
+                    var g = genes.With();
+                    g.breeder = set ? modifier >= 0.5f : !genes.breeder;
+                    target.SetGenes(g);
+                    output.AppendLine(g.breeder ? "Now a breeder (many small eggs)." : "No longer a breeder (one big egg).");
+                }
                 break;
 
             case "impregnate":

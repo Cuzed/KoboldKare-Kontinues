@@ -8,7 +8,8 @@ using UnityEngine.Localization.Settings;
 
 // KoboldKare Kontinues: gene view.
 // Shows the genes of the kobold in the middle of the screen (or your own kobold if you aren't looking at one):
-// value, trend and dominance per trait. Toggle with F3 or /geneview; the choice is remembered.
+// value per trait, the breeding juice it is under and what mutated at birth. Toggle with F3 or /geneview;
+// the choice is remembered.
 // Creates itself, so no scene setup is needed.
 public class GeneInspectorOverlay : MonoBehaviour {
     private const float maxDistance = 20f;
@@ -26,11 +27,8 @@ public class GeneInspectorOverlay : MonoBehaviour {
     private const float lineHeight = 16f;
     private const float groupGap = 3f;
     private const float colValue = 92f;
-    private const float colTrend = 200f;
-    private const float colDom = 248f;
-    private const float domBarWidth = 56f;
-    private const float domBarHeight = 7f;
-    private const float colDomNumber = 310f;
+    private const float colJuice = 200f;     // juice column; also the amount column of reagent lists
+    private const float colMutated = 285f;
     private const float contentWidth = 338f;
 
     private static readonly Color labelColor = new Color(0.8f, 0.8f, 0.8f);
@@ -171,44 +169,39 @@ public class GeneInspectorOverlay : MonoBehaviour {
             }
         }
 
-        void Row(string label, string value, float? trend) {
-            Text(0f, colValue, label, labelColor);
-            Text(colValue, colTrend - colValue, value, Color.white);
-            if (trend.HasValue) {
-                Text(colTrend, colDom - colTrend, TrendText(trend.Value), Color.white);
+        void Row(KoboldGenes.Trait trait, string value) {
+            Text(0f, colValue, KoboldGenes.traitNames[(int)trait], labelColor);
+            Text(colValue, colJuice - colValue, value, Color.white);
+            Text(colJuice, colMutated - colJuice, JuiceText(g.GetMark(trait), g.GetStrength(trait)), Color.white);
+            if (g.IsMutated(trait)) {
+                Text(colMutated, contentWidth - colMutated, "<b>★ mutated</b>", new Color(1f, 0.85f, 0.3f));
             }
             y += lineHeight;
-        }
-
-        // One dominance bar per group, vertically centred on the group's rows.
-        void Group(byte dominance, Action rows) {
-            float top = y;
-            rows();
-            if (paint) {
-                DrawDominance(pad, (top + y) * 0.5f, dominance);
-            }
-            y += groupGap;
         }
 
         Text(0f, contentWidth, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
         Text(contentWidth - 70f, 70f, "F3 to hide", dimColor);
         y += lineHeight;
         Text(colValue, 80f, "Value", dimColor);
-        Text(colTrend, colDom - colTrend, "Trend", dimColor);
-        Text(colDom, 80f, "Dominance", dimColor);
+        Text(colJuice, colMutated - colJuice, "Juice", dimColor);
         y += lineHeight;
 
-        Group(g.breastDominance, () => Row("Breast", Value(g.breastSize, g.breastBoost, 1f), g.breastTrend));
-        Group(g.dickDominance, () => Row("Dick size", Value(g.dickSize, g.dickBoost, 1f), g.dickTrend));
-        Group(g.ballDominance, () => Row("Balls", Value(g.ballSize, g.ballBoost, 1f), g.ballTrend));
-        Group(g.sizeDominance, () => Row("Size", Value(g.baseSize, g.sizeBoost, 1f), g.sizeTrend));
-        Group(g.colorDominance, () => Row("Hue", $"{g.hue}", g.hueTrend));
-        Group(g.dickTypeDominance, () => Row("Dick type", DickName(g.dickEquip), null));
+        Row(KoboldGenes.Trait.Breast, Value(g.breastSize, g.breastBoost, 1f));
+        Row(KoboldGenes.Trait.Dick, Value(g.dickSize, g.dickBoost, 1f));
+        Row(KoboldGenes.Trait.Balls, Value(g.ballSize, g.ballBoost, 1f));
+        Row(KoboldGenes.Trait.Size, Value(g.baseSize, g.sizeBoost, 1f));
+        Row(KoboldGenes.Trait.Stomach, $"{g.bellySize:0.0}");
+        Row(KoboldGenes.Trait.Metabolism, $"{g.metabolizeCapacitySize:0.0}");
+        Row(KoboldGenes.Trait.Energy, $"{g.maxEnergy:0}");
+        Row(KoboldGenes.Trait.Color, $"hue {g.hue}");
+        Row(KoboldGenes.Trait.DickType, DickName(g.dickEquip));
+        Row(KoboldGenes.Trait.Species, SpeciesName(g.species));
 
-        // Not bred (coin flips from one parent): shown for information only.
-        Text(0f, contentWidth, $"Fat {g.fatSize:0.0} · Brightness {g.brightness} · Saturation {g.saturation}", dimColor);
+        // Inherited with the rest of the kobold, but not changed by juices or mutations.
+        y += groupGap;
+        Text(0f, contentWidth, $"Brightness {g.brightness} · Saturation {g.saturation} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
         y += lineHeight;
-        Text(0f, contentWidth, $"Energy {g.maxEnergy:0.0} · Grabs {g.grabCount}", dimColor);
+        Text(0f, contentWidth, $"Fat {g.fatSize:0.0} · Grabs {g.grabCount} · {(g.breeder ? "<color=#FFB6E0>Breeder</color> (many small eggs)" : "one big egg")}", dimColor);
         y += lineHeight;
 
         // What is inside the kobold: belly (cum, eggs, drinks being digested) and the metabolism.
@@ -222,17 +215,17 @@ public class GeneInspectorOverlay : MonoBehaviour {
         ReagentContents metabolism = target.metabolizedContents;
         if (metabolism != null) {
             float permanent = metabolism.volume - TemporaryBodyEffects.TemporaryVolume(metabolism);
-            string permanentText = permanent >= 0.05f ? $" · {permanent:0.0} permanent" : "";
+            string permanentText = permanent >= 0.05f ? $" · {permanent:0.0} juices" : "";
             Text(0f, contentWidth, $"Metabolism {metabolism.volume:0.0} / {Capacity(metabolism.GetMaxVolume())}{permanentText}", labelColor);
             y += lineHeight;
         }
 
         if (mine != null) {
             float distance = KoboldGenes.GeneticDistance(mine, g);
-            float factor = KoboldGenes.CrossMutationFactor(distance);
-            // Red = too close to be worth much, green = a lot of variation in the children.
-            Color color = distance < 0.15f ? new Color(1f, 0.5f, 0.5f) : distance >= 0.4f ? new Color(0.49f, 0.99f, 0.49f) : Color.white;
-            Text(0f, contentWidth, $"Difference to you {distance:P0} · child mutation x{factor:0.00}", color);
+            float mutantChance = KoboldGenes.MutantChance(distance);
+            // Grey = same line (hardly ever a mutant), green = good chance of mutants.
+            Color color = mutantChance < 0.02f ? dimColor : mutantChance >= 0.08f ? new Color(0.49f, 0.99f, 0.49f) : Color.white;
+            Text(0f, contentWidth, $"Difference to you {distance:P0} · mutant chance {mutantChance:P0}", color);
             y += lineHeight;
         }
         return y + pad - groupGap;
@@ -272,8 +265,8 @@ public class GeneInspectorOverlay : MonoBehaviour {
                 GUI.DrawTexture(new Rect(pad + 2f, y + lineHeight * 0.5f - 3f, 6f, 6f), Texture2D.whiteTexture,
                     ScaleMode.StretchToFill, true, 0f, dot, 0f, 3f);
             }
-            DrawText(14f, y, colTrend - 14f, ReagentName(reagent.id), Color.white, paint);
-            DrawText(colTrend, y, colDom - colTrend, $"{reagent.volume:0.0}", labelColor, paint);
+            DrawText(14f, y, colJuice - 14f, ReagentName(reagent.id), Color.white, paint);
+            DrawText(colJuice, y, colMutated - colJuice, $"{reagent.volume:0.0}", labelColor, paint);
             y += lineHeight;
         }
     }
@@ -320,21 +313,6 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
     private static string Capacity(float max) => max >= 100000f ? "∞" : $"{max:0.0}";
 
-    private void DrawDominance(float x, float centerY, byte dominance) {
-        float barY = centerY - domBarHeight * 0.5f;
-        Rect back = new Rect(x + colDom, barY, domBarWidth, domBarHeight);
-        Color fill = dominance >= 150 ? new Color(0.49f, 0.99f, 0.49f) : dominance <= 106 ? new Color(1f, 0.5f, 0.5f) : Color.white;
-        GUI.DrawTexture(back, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.6f), 0f, 0f);
-        GUI.DrawTexture(new Rect(back.x, back.y, domBarWidth * dominance / 255f, domBarHeight), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, fill, 0f, 0f);
-        // Tick at neutral.
-        float neutralX = back.x + domBarWidth * KoboldGenes.DefaultDominance / 255f;
-        GUI.DrawTexture(new Rect(neutralX - 0.5f, back.y - 2f, 1f, domBarHeight + 4f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, 0.7f), 0f, 0f);
-
-        GUI.contentColor = dimColor;
-        GUI.Label(new Rect(x + colDomNumber, centerY - lineHeight * 0.5f, 30f, lineHeight), dominance.ToString(), textStyle);
-        GUI.contentColor = Color.white;
-    }
-
     // Bred value (what is inherited), plus in purple what fruits etc. currently add on top of it.
     private static string Value(float shown, float boost, float displayScale) {
         string bred = $"{(shown - boost) * displayScale:0.00}";
@@ -344,15 +322,20 @@ public class GeneInspectorOverlay : MonoBehaviour {
         return $"{bred} <color=#C8A0FF>{(boost > 0f ? "+" : "")}{boost * displayScale:0.0}</color>";
     }
 
-    // Trend as a number (-1..1). Blue up, orange down (neither is good or bad by itself), grey = hardly any trend;
-    // bold from 0.5 on.
-    private static string TrendText(float trend) {
-        string number = $"{(trend >= 0f ? "+" : "")}{trend:0.00}";
-        if (Mathf.Abs(trend) < 0.1f) {
-            return $"<color=#777777>{number}</color>";
+    // The breeding juice a trait is under right now, with its strength: green inherit, blue boost, orange shrink.
+    private static string JuiceText(KoboldGenes.JuiceMark mark, float strength) {
+        string percent = $"{Mathf.RoundToInt(strength * 100f)}%";
+        switch (mark) {
+            case KoboldGenes.JuiceMark.Inherit: return $"<color=#7DFC7D>inherit {percent}</color>";
+            case KoboldGenes.JuiceMark.Boost: return $"<color=#8FD8FF>boost ▲ {percent}</color>";
+            case KoboldGenes.JuiceMark.Shrink: return $"<color=#FFB070>shrink ▼ {percent}</color>";
+            default: return "";
         }
-        string text = $"<color={(trend > 0f ? "#8FD8FF" : "#FFB070")}>{number}</color>";
-        return Mathf.Abs(trend) >= 0.5f ? $"<b>{text}</b>" : text;
+    }
+
+    private static string SpeciesName(byte species) {
+        var infos = GameManager.GetPlayerDatabase().GetValidPrefabReferenceInfos();
+        return species < infos.Count ? infos[species].GetKey() : $"#{species}";
     }
 
     private static string DickName(short dickEquip) {

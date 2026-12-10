@@ -43,6 +43,7 @@ public class ScriptableReagent : ScriptableObject {
     }
 
     private void OnValidate() {
-        consumptionEvent.OnValidate();
+        // Null when the asset references a consumption class that no longer exists.
+        consumptionEvent?.OnValidate();
     }
 }

@@ -1469,72 +1469,100 @@ MonoBehaviour:
     m_Localized: "\xA1Listo!"
     m_Metadata:
       m_Items: []
-  - m_Id: 774374598442397696
-    m_Localized: Dick Dominance Tonic
+  - m_Id: 775335216267833344
+    m_Localized: Ball Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374600166256640
-    m_Localized: Dick Recessive Tonic
+  - m_Id: 775335215454138368
+    m_Localized: Dick Shrink Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374601072226304
-    m_Localized: Dick Growth Tonic
+  - m_Id: 775335215860985856
+    m_Localized: Ball Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374601764286464
-    m_Localized: Dick Shrink Tonic
+  - m_Id: 775335215055679488
+    m_Localized: Dick Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374602494095360
-    m_Localized: Breast Dominance Tonic
+  - m_Id: 775335218331430912
+    m_Localized: Stomach Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374603177766912
-    m_Localized: Breast Recessive Tonic
+  - m_Id: 775335217505153024
+    m_Localized: Size Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374603861438464
-    m_Localized: Breast Growth Tonic
+  - m_Id: 775335217916194816
+    m_Localized: Size Shrink Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374604536721408
-    m_Localized: Breast Shrink Tonic
+  - m_Id: 775335217077334016
+    m_Localized: Size Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374605228781568
-    m_Localized: Ball Dominance Tonic
+  - m_Id: 775335219971403776
+    m_Localized: Metabolism Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374605937618944
-    m_Localized: Ball Recessive Tonic
+  - m_Id: 775335219119960064
+    m_Localized: Stomach Shrink Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374606638067712
-    m_Localized: Ball Growth Tonic
+  - m_Id: 775335219543584768
+    m_Localized: Metabolism Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374607346905088
-    m_Localized: Ball Shrink Tonic
+  - m_Id: 775335218725695488
+    m_Localized: Stomach Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374608076713984
-    m_Localized: Size Dominance Tonic
+  - m_Id: 775335214657220608
+    m_Localized: Dick Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374608785551360
-    m_Localized: Size Recessive Tonic
+  - m_Id: 775335213843525632
+    m_Localized: Breast Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374609511165952
-    m_Localized: Size Growth Tonic
+  - m_Id: 775335214254567424
+    m_Localized: Breast Shrink Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374610236780544
-    m_Localized: Size Shrink Tonic
+  - m_Id: 775335213185019904
+    m_Localized: Breast Inherit Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 774374610924646400
-    m_Localized: Calming Tonic
+  - m_Id: 775335216683069440
+    m_Localized: Ball Shrink Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335220361474048
+    m_Localized: Metabolism Shrink Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335220751544320
+    m_Localized: Energy Inherit Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335221284220928
+    m_Localized: Energy Boost Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335221678485504
+    m_Localized: Energy Shrink Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222089527296
+    m_Localized: Color Inherit Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222471208960
+    m_Localized: Dick Type Inherit Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 775335222844502016
+    m_Localized: Species Inherit Juice
     m_Metadata:
       m_Items: []
   references:

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32869a6bcc471024096a008764badf8f, type: 3}
+  m_Name: DickShrinkJuiceReaction
+  m_EditorClassIdentifier: 
+  reactions: []
+  reactants:
+  - reactant: {fileID: 11400000, guid: f539e21c41ff9d946b810e3ea28aa4f1, type: 2}
+    coefficient: 1
+  - reactant: {fileID: 11400000, guid: 0df9b29ce4962d140b59d12b5c018a67, type: 2}
+    coefficient: 1
+  products:
+  - reactant: {fileID: 11400000, guid: 716b15f371cb9a7459e227a09bf840a4, type: 2}
+    coefficient: 2
+  notInsideKobolds: 1
+  references:
+    version: 2
+    RefIds: []

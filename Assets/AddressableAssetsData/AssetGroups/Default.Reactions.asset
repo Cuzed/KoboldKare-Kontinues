@@ -131,104 +131,146 @@ MonoBehaviour:
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: aecd915d12e74894aab75c140d8fe426
-    m_Address: Reaction/DickDominanceTonic
+  - m_GUID: 5789782f12948594fb3d6266dbb9bc1c
+    m_Address: Reaction/BallBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: ab469621347b4f54f9febfe0dc928617
-    m_Address: Reaction/DickRecessiveTonic
+  - m_GUID: 184b379e84c0aa4448599d05559b23f5
+    m_Address: Reaction/DickShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: c2305ceadb8ad214586473458ede8fef
-    m_Address: Reaction/DickGrowthTonic
+  - m_GUID: 135029d59a825cd48aa229cfefde6a07
+    m_Address: Reaction/BallInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 61feb3f546310ff42bd41ef25cbf60fc
-    m_Address: Reaction/DickShrinkTonic
+  - m_GUID: 1a50de74e194e8e41a2d7563f8e5e30c
+    m_Address: Reaction/DickBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 46b9f0fa520d72f4f9ec6030975c27af
-    m_Address: Reaction/BreastDominanceTonic
+  - m_GUID: 56516a36ca9ffc44b891951b86d528f4
+    m_Address: Reaction/StomachInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 08f1083f29563494a88503f478169468
-    m_Address: Reaction/BreastRecessiveTonic
+  - m_GUID: 3d1c51e655a6e9343b5bfadddc06d524
+    m_Address: Reaction/SizeBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: bb26f3c20ba730d46ade7537de38fb87
-    m_Address: Reaction/BreastGrowthTonic
+  - m_GUID: 85471056f5468524ba1ff179d509b8dd
+    m_Address: Reaction/SizeShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: f4fce95136dc3664a96ba2d922abd008
-    m_Address: Reaction/BreastShrinkTonic
+  - m_GUID: 2d871bbf9195776439341a5e3c6ac934
+    m_Address: Reaction/SizeInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 69a9f92ee84da9d46984ef16529ced99
-    m_Address: Reaction/BallDominanceTonic
+  - m_GUID: f561f3e243001fc4dbe4eb39abe8faf5
+    m_Address: Reaction/MetabolismBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 11955819c45f5ab4e8a695284d16f6ba
-    m_Address: Reaction/BallRecessiveTonic
+  - m_GUID: f3f0f8d314cc7e142a2a39900b4274b9
+    m_Address: Reaction/StomachShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: d4424dce372313a4a8a71af19d161e7c
-    m_Address: Reaction/BallGrowthTonic
+  - m_GUID: 31f796e732f806a4995a1926dbba07c9
+    m_Address: Reaction/MetabolismInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 5608fd6a16bf37048bec77e6b6dbced8
-    m_Address: Reaction/BallShrinkTonic
+  - m_GUID: 50c59358742a67f4ba564f1755d55bd8
+    m_Address: Reaction/StomachBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 88f945c5e87b1ea429d52a19d2688767
-    m_Address: Reaction/SizeDominanceTonic
+  - m_GUID: f2e5e5de3e8c65c4fabad6643840195c
+    m_Address: Reaction/DickInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 1eae458b6dd7e8f42af71ca00a4cdb42
-    m_Address: Reaction/SizeRecessiveTonic
+  - m_GUID: d8d2da0ff971b9548909e979598bfe85
+    m_Address: Reaction/BreastBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: c76f7881f917e6948b65735e954ed2ec
-    m_Address: Reaction/SizeGrowthTonic
+  - m_GUID: 150f3d7820891be4f9d684baf032b3b3
+    m_Address: Reaction/BreastShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 631cbf1b8fd23e848aa1664481300791
-    m_Address: Reaction/SizeShrinkTonic
+  - m_GUID: 8d30f692098674f448b758f4804e9f33
+    m_Address: Reaction/BreastInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 6c795089fbc5faa408d844a81148b2f3
-    m_Address: Reaction/CalmingTonic
+  - m_GUID: 5227fb907f7feed4cad53e1da887a0b1
+    m_Address: Reaction/BallShrinkJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: 637c5a8d812e6cb4d916d50a1ea66812
+    m_Address: Reaction/MetabolismShrinkJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: bf9ce4d39b8fa9944bde37f72bc95496
+    m_Address: Reaction/EnergyInheritJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: e7c88cdf8aa91c545a410fda57d81177
+    m_Address: Reaction/EnergyBoostJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: 6baba7f7aef8adb48bb33d8794129393
+    m_Address: Reaction/EnergyShrinkJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: 1d802f41131159d4788d3642dc62f602
+    m_Address: Reaction/ColorInheritJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: 6551d8d5a5091274b9adb273127e7da4
+    m_Address: Reaction/DickTypeInheritJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reaction
+    - default
+  - m_GUID: c1ed8838c29c09a48b6562eff006efce
+    m_Address: Reaction/SpeciesInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction

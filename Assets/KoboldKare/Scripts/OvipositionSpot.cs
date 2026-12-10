@@ -28,12 +28,33 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         return useSprite;
     }
     
-    private bool KoboldReadyToLayEgg(Kobold k){
-        if (ReagentDatabase.TryGetAsset("Egg", out var egg)) {
-            return k.bellyContainer.GetVolumeOf(egg) > 5f && k.GetEnergy() >= 1f;
-        }
+    // KoboldKare Kontinues: breeders lay many small eggs (up to breederEggVolume each) as soon as there is egg mass.
+    // Everyone else lays one big egg: they wait until all cum in the belly has turned into egg mass.
+    private const float breederEggVolume = 10f;
+    private const float minEggVolume = 5f;
+    private const float cumLeftThreshold = 0.5f;
 
-        return false;
+    private bool KoboldReadyToLayEgg(Kobold k){
+        if (!ReagentDatabase.TryGetAsset("Egg", out var egg)) {
+            return false;
+        }
+        if (k.bellyContainer.GetVolumeOf(egg) <= minEggVolume || k.GetEnergy() < 1f) {
+            return false;
+        }
+        KoboldGenes genes = k.GetGenes();
+        if (genes != null && genes.breeder) {
+            return true;
+        }
+        return !ReagentDatabase.TryGetAsset("Cum", out var cum) || k.bellyContainer.GetVolumeOf(cum) < cumLeftThreshold;
+    }
+
+    // How much egg mass goes into the next egg. A breeder's leftover too small for an egg of its own goes along.
+    private static float EggVolumeToLay(Kobold k, float available) {
+        KoboldGenes genes = k.GetGenes();
+        if (genes == null || !genes.breeder || available - breederEggVolume <= minEggVolume) {
+            return available;
+        }
+        return breederEggVolume;
     }
     
     public override bool CanUse(Kobold k) {
@@ -115,8 +136,9 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
 
         float eggVolume = 0f;
         if (ReagentDatabase.TryGetAsset("Egg", out var egg)) {
-            eggVolume = k.bellyContainer.GetVolumeOf(egg);
-            k.bellyContainer.OverrideReagent(egg, 0f);
+            float available = k.bellyContainer.GetVolumeOf(egg);
+            eggVolume = EggVolumeToLay(k, available);
+            k.bellyContainer.OverrideReagent(egg, available - eggVolume);
         }
 
         if (targetPenetrable == null) {

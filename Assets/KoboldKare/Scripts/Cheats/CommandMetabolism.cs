@@ -31,7 +31,10 @@ public class CommandMetabolism : Command {
             float temporary = TemporaryBodyEffects.TemporaryVolume(k.metabolizedContents);
             float total = k.metabolizedContents.volume;
             var g = k.GetGenes();
-            output.AppendLine($"You: metabolism {total:0.0}/{k.metabolizedContents.GetMaxVolume():0.0} ({temporary:0.0} temporary, {total - temporary:0.0} permanent).");
+            output.AppendLine($"You: metabolism {total:0.0}/{k.metabolizedContents.GetMaxVolume():0.0} ({temporary:0.0} temporary, {total - temporary:0.0} permanent breeding juices).");
+            if (g != null && g.juiceMarks != 0) {
+                output.AppendLine($"Your breeding juices: {g.MarksText()}");
+            }
             if (g != null && g.HasBoosts()) {
                 output.AppendLine($"Your boosts: breast {g.breastBoost:+0.0;-0.0;0}, dick size {g.dickBoost:+0.0;-0.0;0}, dick shape {g.thicknessBoost * GeneInspectorOverlay.ThicknessDisplayScale:+0.0;-0.0;0}, balls {g.ballBoost:+0.0;-0.0;0}, size {g.sizeBoost:+0.0;-0.0;0}");
             }
