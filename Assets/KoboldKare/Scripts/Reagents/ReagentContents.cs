@@ -134,7 +134,7 @@ public class ReagentContents : IEnumerable<Reagent> {
     // KoboldKare Kontinues: digestion tuning, adjustable with /digestion and remembered between sessions.
     // Fixed part: units per minute for a reagent with a 60 s half-life (cum); faster/slower reagents scale with it.
     // Half-life factor: the original half-life is stretched by this, so it only adds speed for big amounts.
-    public const float defaultDigestionFixedPerMinute = 5f;
+    public const float defaultDigestionFixedPerMinute = 10f;
     public const float defaultDigestionHalfLifeFactor = 2f;
     public static float DigestionFixedPerMinute {
         get => PlayerPrefs.GetFloat("KontinuesDigestionFixedPerMinute", defaultDigestionFixedPerMinute);
