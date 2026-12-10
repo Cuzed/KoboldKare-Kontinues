@@ -139,7 +139,7 @@ public class BucketWeapon : GenericWeapon {
 
     // KoboldKare Kontinues: feeding by hand (bucket and trough). Looking at another kobold up close, it pours feedVolume
     // straight into its mouth instead of throwing, so nothing is lost or shared with things nearby.
-    private const float feedReach = 2.5f;
+    private const float feedReach = 4.5f;
     private const float feedVolume = 10f;
 
     private bool TryFeedLookedAtKobold() {
