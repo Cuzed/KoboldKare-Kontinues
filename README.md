@@ -29,8 +29,9 @@ blended, so nothing waters down: stomach, metabolism, energy and everything else
 
 ### Mutants
 
-The more different the parents are, the more likely a mutant: from 0 % for identical parents up to 20 % for
-completely different ones. A mutant is a copy like any other child, but:
+The more different the parents are, the more likely a mutant: 0.4 × the difference shown in the gene view,
+at most **25 %**. Identical parents: 0 %, 25 % different: 10 %, 50 % different: 20 %, from about 63 %
+different: 25 %. A mutant is a copy like any other child, but:
 
 - its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
   at least one of the two always does,

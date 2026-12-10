@@ -151,7 +151,8 @@ public class KoboldGenes {
     public static bool logMixes = true;              // [Breeding] lines in Player.log (off during /breedtest)
     public static float noise = 0.03f;              // normal variation of every number, as a share of the value
     public static float hueNoise = 2f;               // normal hue variation (of 256)
-    public static float maxMutantChance = 0.2f;      // mutant chance for completely different parents (0 for clones)
+    public static float mutantChancePerDistance = 0.4f; // mutant chance = this x genetic distance (0 for clones) ...
+    public static float maxMutantChance = 0.25f;     // ... but never more than this
     public static float boostShare = 0.25f;          // boost juice: my value + this share of the partner's value
     public static float dickTypeMutationChance = 0.7f;
     public static float speciesMutationChance = 0.5f;
@@ -437,8 +438,9 @@ public class KoboldGenes {
         // 4. Maybe a mutant: the more different the parents, the likelier.
         float distance = GeneticDistance(a, b);
         float mutantChance = MutantChance(distance);
+        log.Append($"; difference {distance:P0}, mutant chance {mutantChance:P0}");
         if (Random.Range(0f, 1f) < mutantChance) {
-            log.Append($"; MUTANT ({mutantChance:P0} chance):");
+            log.Append("; MUTANT:");
             c.Mutate(locked, log);
         }
 
@@ -468,7 +470,7 @@ public class KoboldGenes {
     }
 
     public static float MutantChance(float distance) {
-        return maxMutantChance * Mathf.Clamp01(distance);
+        return Mathf.Min(mutantChancePerDistance * Mathf.Clamp01(distance), maxMutantChance);
     }
 
     // Changes the dick type and/or species, maybe the colour, and one or two body traits. Juiced traits stay.
