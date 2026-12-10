@@ -163,6 +163,7 @@ with its amount.
 ## Other changes
 
 - Idle kobolds no longer turn back to their old facing direction.
+- Opened star doors stay open after loading a save (the original game brought them back on every reload).
 - All git-sourced Unity packages are embedded in `Packages/`, so the project opens without fetching them.
 
 ## Commands

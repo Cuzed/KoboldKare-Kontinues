@@ -202,6 +202,23 @@ public static class SaveManager {
         }
     }
 
+    // KoboldKare Kontinues: the star doors are part of the map (StarDoorCasino, ...), so loading a save never removed
+    // them: they came back after every reload. A door that isn't in the save was opened, so remove it again.
+    private static void RemoveOpenedStarDoors(JSONArray savedObjects) {
+        var savedIDs = new HashSet<int>();
+        for (int i = 0; i < savedObjects.Count; i++) {
+            savedIDs.Add(savedObjects[i]["viewID"].AsInt);
+        }
+        if (savedIDs.Count == 0) {
+            return;
+        }
+        foreach (StarDoor door in Object.FindObjectsOfType<StarDoor>()) {
+            if (!savedIDs.Contains(door.photonView.ViewID) && door.photonView.IsMine) {
+                PhotonNetwork.Destroy(door.gameObject);
+            }
+        }
+    }
+
     private static IEnumerator LoadRoutine(string filename) {
         loading = true;
         try {
@@ -292,6 +309,8 @@ public static class SaveManager {
                     //throw;
                 }
             }
+
+            RemoveOpenedStarDoors(array);
         } finally {
             MainMenu.ShowMenuStatic(MainMenu.MainMenuMode.None);
             loading = false;
