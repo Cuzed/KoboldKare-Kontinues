@@ -56,7 +56,7 @@ whatever its parents are.
   Each egg is its own child, so more children per mating (and more chances for a mutant).
 - **Everyone else** lays eggs as in the original game: an egg takes all the egg mass there is at that moment.
 - Each egg costs 1 energy, as before. Egg size doesn't change the child.
-- The gene view shows *Breeder* or *no breeder*. Kobolds from older saves get it once by chance.
+- The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
 ### Only bred values are permanent
 
@@ -136,7 +136,7 @@ and the choice is remembered. You don't need the scanner any more.
   - **Value:** the bred value, with any temporary boost in purple.
   - **Juice:** the breeding juice the kobold carries for it (inherit, boost ▲, shrink ▼) and its strength in percent (absorbed amount / 40).
   - **★ mutated** if it mutated when this kobold was born.
-- In grey: brightness, saturation, dick shape, fat, grab count and whether it is a breeder.
+- In grey: brightness, saturation, dick shape and grab count; fat in yellow; *Breeder* in pink for breeders.
 - Belly contents, metabolism fill and how much of it is taken by juices.
 - When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
 
