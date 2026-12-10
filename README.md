@@ -58,6 +58,12 @@ whatever its parents are.
 - Each egg costs 1 energy, as before. Egg size doesn't change the child.
 - The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
+### Own cum makes no eggs
+
+A kobold's own cum in its own belly (for example from cumming while laying eggs) is digested for energy only.
+It doesn't make egg mass and doesn't make the kobold the father, so eggs always come from a partner.
+The father is still whoever came in last (as in the original game).
+
 ### Only bred values are permanent
 
 Fruits, mushrooms and growth serum still work instantly, but their effect is now a **temporary boost** on

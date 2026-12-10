@@ -127,33 +127,36 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
     [PunRPC]
     public void AddMixRPC(BitBuffer incomingReagentsData, int geneViewID, byte injectType) {
         ReagentContents incomingReagents = incomingReagentsData.ReadReagentContents();
-        PhotonView view = PhotonNetwork.GetPhotonView(geneViewID);
+        TakeGenesFrom(PhotonNetwork.GetPhotonView(geneViewID), incomingReagents);
+        GetContents().AddMix(incomingReagents, this);
+        OnReagentContentsChanged((InjectType)injectType);
+        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentsData.Length);
+    }
+
+    private void TakeGenesFrom(PhotonView view, ReagentContents incomingReagents) {
         // FIXME: Not smart enough to decide which source of genes to use. We prioritize kobolds, but this would be incorrect in the case that a kobold is vomiting cum on another. (The genes should be sourced from the stomach instead).
         if (view != null && view.TryGetComponent(out Kobold kobold)) {
+            // KoboldKare Kontinues: a kobold's own cum in its own belly (e.g. cumming while laying eggs) doesn't make
+            // it the father; it is counted so that it only gives energy (see CumConsumption).
+            if (kobold.bellyContainer == this) {
+                if (ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+                    kobold.AddOwnCum(incomingReagents.GetVolumeOf(cum));
+                }
+                return;
+            }
             SetGenes(kobold.GetGenes());
         } else if (view!=null && view.TryGetComponent(out GeneHolder geneHolder)) {
             if (geneHolder.GetGenes() != null) {
                 SetGenes(geneHolder.GetGenes());
             }
         }
-        GetContents().AddMix(incomingReagents, this);
-        OnReagentContentsChanged((InjectType)injectType);
-        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentsData.Length);
     }
 
     [PunRPC]
     public void ForceMixRPC(BitBuffer incomingReagentData, int geneViewID, byte injectType) {
         ReagentContents incomingReagents = incomingReagentData.ReadReagentContents();
         
-        PhotonView view = PhotonNetwork.GetPhotonView(geneViewID);
-        // FIXME: Not smart enough to decide which source of genes to use. We prioritize kobolds, but this would be incorrect in the case that a kobold is vomiting cum on another. (The genes should be sourced from the stomach instead).
-        if (view != null && view.TryGetComponent(out Kobold kobold)) {
-            SetGenes(kobold.GetGenes());
-        } else if (view!=null && view.TryGetComponent(out GeneHolder geneHolder)) {
-            if (geneHolder.GetGenes() != null) {
-                SetGenes(geneHolder.GetGenes());
-            }
-        }
+        TakeGenesFrom(PhotonNetwork.GetPhotonView(geneViewID), incomingReagents);
         maxVolume = Mathf.Max(GetContents().volume + incomingReagents.volume, maxVolume);
         
         if (TryGetComponent(out Kobold kob)) {

@@ -47,6 +47,27 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     
 
     public GenericReagentContainer bellyContainer { get; private set; }
+
+    // KoboldKare Kontinues: how much of the cum in the belly is this kobold's own (e.g. from cumming while laying
+    // eggs). Own cum doesn't change the father and is digested for energy only, without making egg mass.
+    private float ownCumInBelly;
+
+    public void AddOwnCum(float volume) {
+        ownCumInBelly += Mathf.Max(volume, 0f);
+    }
+
+    // Share (0..1) of the cum just digested that was this kobold's own. remaining = cum still in the belly.
+    public float TakeOwnCumShare(float processed, float remaining) {
+        float total = processed + remaining;
+        if (total <= 0f || ownCumInBelly <= 0f) {
+            ownCumInBelly = 0f;
+            return 0f;
+        }
+        ownCumInBelly = Mathf.Min(ownCumInBelly, total);
+        float share = ownCumInBelly / total;
+        ownCumInBelly -= processed * share;
+        return share;
+    }
     [FormerlySerializedAs("belly")] [SerializeField]
     private Inflatable bellyInflater;
     private Grabber grabber => GetComponent<Grabber>();
