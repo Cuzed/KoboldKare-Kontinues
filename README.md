@@ -140,9 +140,9 @@ Notes:
   the house 500).
 - Containers from older saves are enlarged when the save loads.
 - The bucket still throws 10 units per shot, so you can dose in steps of 10.
-- **Feeding by hand:** look at another kobold up close (within 2 m) and use the bucket: instead of throwing,
-  it pours one portion (10 units) straight into its mouth. Nothing is lost or shared with things nearby,
-  so 4 clicks give a full 40-unit breeding juice.
+- **Feeding by hand:** look at another kobold up close (within 2 m) and use the bucket or trough: instead of throwing,
+  it pours what it would throw (bucket 10 units, trough 15) straight into its mouth. Nothing is lost or shared,
+  so 4 bucket clicks give a full 40-unit breeding juice.
 - Food shown in a bucket or trough (e.g. a cake) has a fixed size that depends on the container, not on how
   full it is: in the bucket it is as small as the smallest cake of the original game, in the trough a bit bigger.
 

@@ -137,8 +137,8 @@ public class BucketWeapon : GenericWeapon {
         bucketSlosh.Play(audioSource);
     }
 
-    // KoboldKare Kontinues: feeding by hand. Looking at another kobold up close, the bucket pours one portion
-    // (projectileVolume) straight into its mouth instead of throwing, so nothing is lost or shared with others.
+    // KoboldKare Kontinues: feeding by hand (bucket and trough). Looking at another kobold up close, it pours what it
+    // would throw (bucket 10, trough 3 x 5) straight into its mouth instead, so nothing is lost or shared.
     private const float feedReach = 2f;
 
     private bool TryFeedLookedAtKobold() {
@@ -150,7 +150,7 @@ public class BucketWeapon : GenericWeapon {
             return false;
         }
         BitBuffer buffer = new BitBuffer(4);
-        buffer.AddReagentContents(container.Spill(projectileVolume));
+        buffer.AddReagentContents(container.Spill(projectileVolume * projectileCount));
         target.bellyContainer.photonView.RPC(nameof(GenericReagentContainer.AddMixRPC), RpcTarget.All, buffer,
             container.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
         audioSource.enabled = true;
