@@ -58,11 +58,19 @@ whatever its parents are.
 - Each egg costs 1 energy, as before. Egg size doesn't change the child.
 - The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
-### Own cum makes no eggs
+### Every egg knows its father
 
-A kobold's own cum in its own belly (for example from cumming while laying eggs) is digested for energy only.
-It doesn't make egg mass and doesn't make the kobold the father, so eggs always come from a partner.
-The father is still whoever came in last (as in the original game).
+The original game only remembered whoever came in last: all cum and egg mass in the belly counted as theirs.
+Now the belly keeps track of every partner:
+
+- Each partner's cum turns into egg mass of their own as it is digested.
+- Eggs are laid oldest egg mass first. A breeder's small eggs follow the order the partners came in;
+  a big egg's father is the partner who gave most of its egg mass.
+- This is saved with the kobold. Egg mass of unknown origin (older saves, `/sculpt ... impregnate`) uses
+  the last partner, as before.
+
+**Own cum makes no eggs.** A kobold's own cum in its own belly (for example from cumming while laying eggs)
+is digested for energy only. It doesn't make egg mass and doesn't make the kobold the father.
 
 ### Only bred values are permanent
 

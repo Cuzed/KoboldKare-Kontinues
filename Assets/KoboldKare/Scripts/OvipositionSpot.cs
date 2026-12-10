@@ -125,9 +125,12 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         }
 
         float eggVolume = 0f;
+        // KoboldKare Kontinues: the father is whoever this egg mass came from (see BellyFathers).
+        KoboldGenes father = k.bellyContainer.GetGenes();
         if (ReagentDatabase.TryGetAsset("Egg", out var egg)) {
             float available = k.bellyContainer.GetVolumeOf(egg);
             eggVolume = EggVolumeToLay(k, available);
+            father = k.fathers.TakeEgg(eggVolume, available, father);
             k.bellyContainer.OverrideReagent(egg, available - eggVolume);
         }
 
@@ -137,7 +140,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         }
 
         CatmullSpline path = targetPenetrable.GetPath();
-        KoboldGenes mixedGenes = KoboldGenes.Mix(k.GetComponent<Kobold>().GetGenes(),k.bellyContainer.GetGenes());
+        KoboldGenes mixedGenes = KoboldGenes.Mix(k.GetComponent<Kobold>().GetGenes(), father);
         BitBuffer spawnData = new BitBuffer(16);
         spawnData.AddKoboldGenes(mixedGenes);
         Penetrator d = PhotonNetwork.Instantiate(eggPrefab.photonName,path.GetPositionFromT(0f), Quaternion.LookRotation(path.GetVelocityFromT(0f).normalized,Vector3.up), 0, new object[]{spawnData}).GetComponentInChildren<Penetrator>();

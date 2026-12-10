@@ -68,6 +68,11 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         ownCumInBelly -= processed * share;
         return share;
     }
+
+    public float OwnCumInBelly => ownCumInBelly;
+
+    // KoboldKare Kontinues: whose cum and egg mass is in the belly, so each egg gets the right father.
+    public readonly BellyFathers fathers = new BellyFathers();
     [FormerlySerializedAs("belly")] [SerializeField]
     private Inflatable bellyInflater;
     private Grabber grabber => GetComponent<Grabber>();
@@ -725,6 +730,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         node["arousal"] = arousal;
         metabolizedContents.Save(node, "metabolizedContents");
         consumedReagents.Save(node, "consumedReagents");
+        fathers.Save(node, "bellyFathers");
         bool isPlayerControlled = (Kobold)PhotonNetwork.LocalPlayer.TagObject == this;
         node["isPlayerControlled"] = isPlayerControlled;
     }
@@ -735,6 +741,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         arousal = node["arousal"];
         metabolizedContents.Load(node, "metabolizedContents");
         consumedReagents.Load(node, "consumedReagents");
+        fathers.Load(node, "bellyFathers");
         bool isPlayerControlled = node["isPlayerControlled"];
         if (isPlayerControlled) {
             PhotonNetwork.LocalPlayer.TagObject = this;

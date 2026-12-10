@@ -145,11 +145,21 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
                 return;
             }
             SetGenes(kobold.GetGenes());
+            BookCum(view.ViewID, kobold.GetGenes(), incomingReagents);
         } else if (view!=null && view.TryGetComponent(out GeneHolder geneHolder)) {
             if (geneHolder.GetGenes() != null) {
                 SetGenes(geneHolder.GetGenes());
+                BookCum(-1, geneHolder.GetGenes(), incomingReagents);
             }
         }
+    }
+
+    // KoboldKare Kontinues: if this is a kobold's belly, remember whose cum came in (see BellyFathers).
+    private void BookCum(int sourceId, KoboldGenes father, ReagentContents incomingReagents) {
+        if (!TryGetComponent(out Kobold owner) || owner.bellyContainer != this || !ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+            return;
+        }
+        owner.fathers.AddCum(sourceId, father, incomingReagents.GetVolumeOf(cum));
     }
 
     [PunRPC]
