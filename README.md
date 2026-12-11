@@ -53,7 +53,8 @@ any other child, but:
 | extreme | 10 % | up to 4x, or down to a quarter |
 
 The gene view marks what mutated, coloured by how strong it was: **★ mutated** (gold, noticeable),
-**★★ strong** (orange) or **★★★ extreme** (magenta). Kobolds that mutated before this existed show ★ mutated. Use breeding juices to take a mutant's new trait into
+**★★ strong** (orange) or **★★★ extreme** (magenta), with ▲ if it grew and ▼ if it shrank. Kobolds that
+mutated before this existed show ★ mutated (and no arrow before the arrows existed). Use breeding juices to take a mutant's new trait into
 your line.
 
 ### Breeders

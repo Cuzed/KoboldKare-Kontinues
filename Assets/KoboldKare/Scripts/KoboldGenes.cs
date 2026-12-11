@@ -44,6 +44,7 @@ public static class KoboldGenesBitBufferExtension {
         buffer.AddULong(genes.juiceStrengths);
         buffer.AddUShort(genes.mutations);
         buffer.AddUShort(genes.mutationTiers);
+        buffer.AddUShort(genes.mutationsDown);
         buffer.AddBool(genes.breeder);
         buffer.AddUShort(HalfPrecision.Quantize(genes.breastBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.dickBoost));
@@ -76,6 +77,7 @@ public static class KoboldGenesBitBufferExtension {
             juiceStrengths = buffer.ReadULong(),
             mutations = buffer.ReadUShort(),
             mutationTiers = buffer.ReadUShort(),
+            mutationsDown = buffer.ReadUShort(),
             breeder = buffer.ReadBool(),
             breastBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             dickBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
@@ -124,6 +126,8 @@ public class KoboldGenes {
     public ushort mutations;
     // 2 bits per body trait: how strong its mutation was (0 unknown/none, 1 noticeable, 2 strong, 3 extreme).
     public ushort mutationTiers;
+    // 1 bit per body trait: its mutation shrank it (only meaningful where a tier is stored).
+    public ushort mutationsDown;
     // Breeder: lays many small eggs (one per bit of egg mass) instead of one big egg once all cum is digested.
     // Not inherited: every kobold (random or bred) is a breeder by a 50/50 coin flip.
     public bool breeder;
@@ -150,6 +154,14 @@ public class KoboldGenes {
     // 0 = unknown (older kobolds, colour, dick type, species), 1 noticeable, 2 strong, 3 extreme.
     public int GetMutationTier(Trait trait) {
         return (int)trait < BodyTraitCount ? (mutationTiers >> ((int)trait * 2)) & 3 : 0;
+    }
+
+    // +1 grew, -1 shrank, 0 unknown (older kobolds, colour, dick type, species).
+    public int GetMutationDirection(Trait trait) {
+        if (GetMutationTier(trait) == 0) {
+            return 0;
+        }
+        return (mutationsDown & (1 << (int)trait)) != 0 ? -1 : 1;
     }
 
     public bool IsMutated(Trait trait) {
@@ -370,6 +382,7 @@ public class KoboldGenes {
         juiceStrengths = 0;
         mutations = 0;
         mutationTiers = 0;
+        mutationsDown = 0;
         breeder = Random.Range(0f, 1f) < 0.5f;
         if (string.IsNullOrEmpty(koboldName) && GameManager.GetPlayerDatabase().TryGetRandom(out var info)) {
             koboldName = info.GetKey();
@@ -393,6 +406,7 @@ public class KoboldGenes {
             single.juiceStrengths = 0;
             single.mutations = 0;
             single.mutationTiers = 0;
+            single.mutationsDown = 0;
             single.breeder = Random.Range(0f, 1f) < 0.5f;
             return single;
         }
@@ -409,6 +423,7 @@ public class KoboldGenes {
         c.juiceStrengths = 0;
         c.mutations = 0;
         c.mutationTiers = 0;
+        c.mutationsDown = 0;
         log.Append($"[Breeding] copy of {(fromA ? "A" : "B")}");
 
         // 2. Juices. A juiced trait is decided by the drinker, whichever parent the rest comes from.
@@ -573,6 +588,7 @@ public class KoboldGenes {
         // Growing works from the typical value at least, so a tiny value can still jump; shrinking divides.
         float newValue = up ? value + amount * Mathf.Max(value, traitTypical[(int)trait] * 0.5f) : value / (1f + amount);
         SetBodyValue(trait, newValue);
+        mutationsDown = (ushort)(up ? mutationsDown & ~(1 << (int)trait) : mutationsDown | (1 << (int)trait));
         MarkMutated(trait);
         log.Append($" {traitNames[(int)trait]} {tier} {(up ? "up" : "down")} {value:0.0}->{GetBodyValue(trait):0.0}");
     }
@@ -683,6 +699,7 @@ public class KoboldGenes {
         rootNode["species"] = GetPlayerName(species);
         rootNode["mutations"] = (int)mutations;
         rootNode["mutationTiers"] = (int)mutationTiers;
+        rootNode["mutationsDown"] = (int)mutationsDown;
         rootNode["breeder"] = breeder;
         rootNode["breastBoost"] = breastBoost;
         rootNode["dickBoost"] = dickBoost;
@@ -721,6 +738,7 @@ public class KoboldGenes {
         juiceStrengths = 0;
         mutations = (ushort)rootNode["mutations"].AsInt;
         mutationTiers = (ushort)rootNode["mutationTiers"].AsInt;
+        mutationsDown = (ushort)rootNode["mutationsDown"].AsInt;
         // Saves from before breeders existed: decided once by chance, then saved.
         breeder = rootNode.HasKey("breeder") ? rootNode["breeder"].AsBool : Random.Range(0f, 1f) < 0.5f;
         // Saves from before boosts existed: everything counts as bred.
