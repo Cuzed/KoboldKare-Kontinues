@@ -102,8 +102,21 @@ public class FluidStream : CatmullDeformer, IPunObservable, ISavable {
     }
 
     
+    // KoboldKare Kontinues: the longer a stream is held, the stronger it flows (like tipping a watering can further).
+    private const float startFlowPerSecond = 4f;
+    private const float maxFlowPerSecond = 20f;
+    private const float flowRampSeconds = 5f;
+    private float fireStartTime;
+
+    private float FlowPerSecond() {
+        return Mathf.Lerp(startFlowPerSecond, maxFlowPerSecond, (Time.time - fireStartTime) / flowRampSeconds);
+    }
+
     public void OnFire(GenericReagentContainer source) {
         container = source;
+        if (!firing) {
+            fireStartTime = Time.time;
+        }
         firing = true;
         if (!particleCoroutineRunning) {
             particleCoroutineRunning = true;
@@ -253,7 +266,7 @@ public class FluidStream : CatmullDeformer, IPunObservable, ISavable {
                 Color reagentColor = container.GetColor();
                 splatter.SetVector4("Color",
                     new Vector4(reagentColor.r, reagentColor.g, reagentColor.b, 1f));
-                ReagentContents spill = container.Spill(Time.deltaTime * 4f);
+                ReagentContents spill = container.Spill(Time.deltaTime * FlowPerSecond());
                 // Add it back if we don't own the object we're spilling from.
                 if (!photonView.IsMine) {
                     container.AddMix(spill, GenericReagentContainer.InjectType.Metabolize);

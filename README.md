@@ -150,6 +150,9 @@ Notes:
   and use the bucket or trough: instead of throwing,
   it pours 10 units straight into its mouth. Nothing is lost or shared with things nearby,
   so 4 clicks give a full 40-unit breeding juice.
+- **Streams speed up the longer they run:** the watering can (and every other stream, e.g. grinder, blender,
+  milking table, shower) starts at 4 units per second as before and reaches 20 per second after 5 seconds.
+  A short click still pours a fine trickle.
 - Food shown in a bucket or trough (e.g. a cake) has a fixed size that depends on the container, not on how
   full it is: in the bucket it is as small as the smallest cake of the original game, in the trough a bit bigger.
 
