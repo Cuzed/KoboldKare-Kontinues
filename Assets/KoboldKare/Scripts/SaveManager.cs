@@ -203,17 +203,23 @@ public static class SaveManager {
     }
 
     // KoboldKare Kontinues: the star doors are part of the map (StarDoorCasino, ...), so loading a save never removed
-    // them: they came back after every reload. A door that isn't in the save was opened, so remove it again.
+    // them: they came back after every reload. A door whose view ID isn't saved under its own name was opened, so
+    // remove it again. This runs before the saved objects are spawned: an opened door's ID can be reused by a new
+    // object (e.g. Ice), and the door still holding it would break the load.
     private static void RemoveOpenedStarDoors(JSONArray savedObjects) {
-        var savedIDs = new HashSet<int>();
+        var savedNames = new Dictionary<int, string>();
         for (int i = 0; i < savedObjects.Count; i++) {
-            savedIDs.Add(savedObjects[i]["viewID"].AsInt);
+            savedNames[savedObjects[i]["viewID"].AsInt] = savedObjects[i]["name"];
         }
-        if (savedIDs.Count == 0) {
+        if (savedNames.Count == 0) {
             return;
         }
         foreach (StarDoor door in Object.FindObjectsOfType<StarDoor>()) {
-            if (!savedIDs.Contains(door.photonView.ViewID) && door.photonView.IsMine) {
+            if (!door.photonView.IsMine) {
+                continue;
+            }
+            if (!savedNames.TryGetValue(door.photonView.ViewID, out string savedName) ||
+                savedName != PrefabifyGameObjectName(door.gameObject)) {
                 PhotonNetwork.Destroy(door.gameObject);
             }
         }
@@ -245,6 +251,7 @@ public static class SaveManager {
             }
 
             JSONArray array = rootNode["objects"].AsArray;
+            RemoveOpenedStarDoors(array);
             for (int i = 0; i < array.Count; i++) {
                 JSONNode objectNode = array[i];
                 int viewID = objectNode["viewID"];
@@ -310,7 +317,6 @@ public static class SaveManager {
                 }
             }
 
-            RemoveOpenedStarDoors(array);
         } finally {
             MainMenu.ShowMenuStatic(MainMenu.MainMenuMode.None);
             loading = false;
