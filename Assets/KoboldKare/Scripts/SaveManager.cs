@@ -214,14 +214,26 @@ public static class SaveManager {
         if (savedNames.Count == 0) {
             return;
         }
-        foreach (StarDoor door in Object.FindObjectsOfType<StarDoor>()) {
-            if (!door.photonView.IsMine) {
+        foreach (StarDoor door in Object.FindObjectsOfType<StarDoor>(true)) {
+            PhotonView view = door.photonView;
+            if (view == null) {
                 continue;
             }
-            if (!savedNames.TryGetValue(door.photonView.ViewID, out string savedName) ||
-                savedName != PrefabifyGameObjectName(door.gameObject)) {
-                PhotonNetwork.Destroy(door.gameObject);
+            if (!savedNames.TryGetValue(view.ViewID, out string savedName) ||
+                savedName != PrefabifyGameObjectName(view.gameObject)) {
+                Debug.Log($"[SaveManager] Removing opened star door {view.gameObject.name} (view ID {view.ViewID}).");
+                RemoveNow(view);
             }
+        }
+    }
+
+    // Frees the view ID right away (PhotonNetwork.Destroy refuses objects we don't own).
+    private static void RemoveNow(PhotonView view) {
+        if (view.IsMine) {
+            PhotonNetwork.Destroy(view.gameObject);
+        } else {
+            PhotonNetwork.LocalCleanPhotonView(view);
+            Object.Destroy(view.gameObject);
         }
     }
 
@@ -258,6 +270,17 @@ public static class SaveManager {
                 string prefabName = objectNode["name"];
                 PhotonView view = PhotonNetwork.GetPhotonView(viewID);
                 if (!((DefaultPool)PhotonNetwork.PrefabPool).ResourceCache.ContainsKey(prefabName)) continue;
+                // KoboldKare Kontinues: a map object (e.g. an opened star door) may still hold the ID the saved
+                // object needs. An opened star door goes; anything else is reported and the saved object skipped,
+                // instead of breaking the whole load.
+                if (view != null) {
+                    Debug.LogWarning($"[SaveManager] View ID {viewID} for {prefabName} is held by {view.gameObject.name}.", view);
+                    if (view.GetComponentInChildren<StarDoor>(true) != null || view.GetComponentInParent<StarDoor>() != null) {
+                        RemoveNow(view);
+                    } else {
+                        continue;
+                    }
+                }
                 PhotonNetwork.RaiseEvent(NetworkManager.CustomInstantiationEvent, new object[] { prefabName, viewID },
                     new RaiseEventOptions
                         { Receivers = ReceiverGroup.Others, CachingOption = EventCaching.AddToRoomCache },
@@ -283,6 +306,11 @@ public static class SaveManager {
 
                 if (view == null) {
                     Debug.LogError($"Failed to find view id {viewID} with name {prefabName}...Skipping");
+                    continue;
+                }
+                // KoboldKare Kontinues: don't load saved data into a different object that holds the same ID.
+                if (PrefabifyGameObjectName(view.gameObject) != prefabName) {
+                    Debug.LogWarning($"[SaveManager] View ID {viewID} is {view.gameObject.name}, not {prefabName}...Skipping");
                     continue;
                 }
 
