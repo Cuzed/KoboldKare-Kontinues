@@ -202,6 +202,28 @@ public static class SaveManager {
         }
     }
 
+    // KoboldKare Kontinues: star doors are part of the map, so they came back after every reload. A door whose view ID
+    // isn't saved under its own name was opened: remove it before the saved objects spawn, since a new object may have
+    // taken its ID. Photon only frees IDs of spawned objects right away, so map doors are freed by hand.
+    private static void RemoveOpenedStarDoors(JSONArray savedObjects) {
+        var savedNames = new Dictionary<int, string>();
+        foreach (JSONNode node in savedObjects.Children) {
+            savedNames[node["viewID"].AsInt] = node["name"];
+        }
+        foreach (StarDoor door in Object.FindObjectsOfType<StarDoor>(true)) {
+            PhotonView view = door.photonView;
+            if (savedNames.TryGetValue(view.ViewID, out string name) && name == PrefabifyGameObjectName(view.gameObject)) {
+                continue;
+            }
+            if (view.IsMine) {
+                PhotonNetwork.Destroy(view.gameObject); // also removes it for other players
+            } else {
+                Object.Destroy(view.gameObject);
+            }
+            PhotonNetwork.LocalCleanPhotonView(view);
+        }
+    }
+
     private static IEnumerator LoadRoutine(string filename) {
         loading = true;
         try {
@@ -228,6 +250,7 @@ public static class SaveManager {
             }
 
             JSONArray array = rootNode["objects"].AsArray;
+            RemoveOpenedStarDoors(array);
             for (int i = 0; i < array.Count; i++) {
                 JSONNode objectNode = array[i];
                 int viewID = objectNode["viewID"];
