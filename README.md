@@ -63,7 +63,8 @@ whatever its parents are.
   Each egg is its own child, so more children per mating (and more chances for a mutant).
 - **Everyone else** lays eggs as in the original game: an egg takes all the egg mass there is at that moment.
 - Each egg costs 1 energy, as before. Egg size doesn't change the child.
-- Laying an egg stimulates only a quarter as much as before, so kobolds rarely cum (and lose energy) on the nest.
+- A kobold on a nest gets only 5 % stimulation: eggs often get stuck and slide back and forth, which made
+  kobolds keep cumming (and losing energy) while laying.
 - The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
 ### Every egg knows its father

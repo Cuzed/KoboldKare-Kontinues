@@ -235,16 +235,14 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     }
 
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
-    // KoboldKare Kontinues: laying an egg stimulates much less, so kobolds don't keep cumming on the nest.
-    private const float eggLayingStimulationFactor = 0.25f;
-    private float layingEggUntil;
-    public void MarkLayingEgg() {
-        layingEggUntil = Time.time + 0.5f;
-    }
+    // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
+    // which made kobolds keep cumming (and losing energy) while laying.
+    private const float nestStimulationFactor = 0.05f;
 
     public void AddStimulation(float s) {
-        if (Time.time < layingEggUntil) {
-            s *= eggLayingStimulationFactor;
+        if (GetComponent<CharacterControllerAnimator>().TryGetAnimationStationSet(out IAnimationStationSet set) &&
+            set is OvipositionSpot) {
+            s *= nestStimulationFactor;
         }
         stimulation += s;
         if (photonView.IsMine && stimulation >= stimulationMax && TryConsumeEnergy(1)) {
