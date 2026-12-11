@@ -158,6 +158,7 @@ public class KoboldGenes {
 
     // --- Breeding tuning (KoboldKare Kontinues) ---
     public static bool logMixes = true;              // [Breeding] lines in Player.log (off during /breedtest)
+    public static float dickSwitchChance = 0.2f;     // normal child: with a dick born without, or without one gets the partner's
     public static float noise = 0.03f;              // normal variation of every number, as a share of the value
     public static float hueNoise = 2f;               // normal hue variation (of 256)
     public static float mutantChancePerDistance = 0.4f; // mutant chance = this x genetic distance (0 for clones) ...
@@ -455,6 +456,8 @@ public class KoboldGenes {
         if (Random.Range(0f, 1f) < mutantChance) {
             log.Append("; MUTANT:");
             c.Mutate(locked, log);
+        } else if (!locked[(int)Trait.DickType]) {
+            c.RollDick(fromA ? b : a, log);
         }
 
         // Breeder is not inherited: a coin flip for every child.
@@ -487,13 +490,30 @@ public class KoboldGenes {
     }
 
     // Changes the dick type and/or species, maybe the colour, and one or two body traits. Juiced traits stay.
+    // Normal (non-mutant) children: with a dick there's a chance to be born without one; without, the same chance to
+    // get the partner's dick. If neither parent has one, the child has none either.
+    private void RollDick(KoboldGenes partner, System.Text.StringBuilder log) {
+        if (Random.Range(0f, 1f) >= dickSwitchChance) {
+            return;
+        }
+        if (dickEquip != CommandDick.unEquipID) {
+            dickEquip = CommandDick.unEquipID;
+            log.Append("; born without dick");
+        } else if (partner.dickEquip != CommandDick.unEquipID) {
+            dickEquip = partner.dickEquip;
+            log.Append("; got the partner's dick");
+        }
+    }
+
     private void Mutate(bool[] locked, System.Text.StringBuilder log) {
         int speciesCount = GameManager.GetPlayerDatabase().GetValidPrefabReferenceInfos().Count;
         int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
-        bool canDick = !locked[(int)Trait.DickType] && dickCount > 0;
+        bool hasDick = dickEquip != CommandDick.unEquipID;
+        bool canDick = !locked[(int)Trait.DickType] && (hasDick ? dickCount > 1 : dickCount > 0);
         bool canSpecies = !locked[(int)Trait.Species] && speciesCount > 1;
 
-        bool newDick = canDick && Random.Range(0f, 1f) < dickTypeMutationChance;
+        // Mutants always have a dick: one without always gets one.
+        bool newDick = canDick && (!hasDick || Random.Range(0f, 1f) < dickTypeMutationChance);
         bool newSpecies = canSpecies && Random.Range(0f, 1f) < speciesMutationChance;
         // At least one of the two always changes.
         if (!newDick && !newSpecies) {
@@ -504,9 +524,9 @@ public class KoboldGenes {
             }
         }
         if (newDick) {
-            // Any dick type or none (0 = none, 1..count = dick types), but not the current one.
-            short pick = (short)Random.Range(0, dickCount);
-            dickEquip = pick >= dickEquip ? (short)(pick + 1) : pick;
+            // A real dick type (1..count; 0 would be none), but not the current one.
+            short pick = (short)Random.Range(1, hasDick ? dickCount : dickCount + 1);
+            dickEquip = hasDick && pick >= dickEquip ? (short)(pick + 1) : pick;
             MarkMutated(Trait.DickType);
             log.Append($" dick type -> {dickEquip}");
         }

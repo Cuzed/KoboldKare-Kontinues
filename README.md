@@ -26,6 +26,10 @@ blended, so nothing waters down: stomach, metabolism, energy and everything else
 
 - **Same line (A + A):** you get A again.
 - **Cross (A + B):** you get A or B, and sometimes a **mutant**.
+- **Dick or not:** a child copied from a parent with a dick is born without one in 20 % of cases; a child
+  copied from a parent without one gets the partner's dick in 20 % of cases. If neither parent has one, neither
+  does the child.
+  Mutants skip this roll.
 
 ### Mutants
 
@@ -33,6 +37,7 @@ The more different the parents are, the more likely a mutant: 0.4 × the differe
 at most **25 %**. Identical parents: 0 %, 25 % different: 10 %, 50 % different: 20 %, from about 63 %
 different: 25 %. A mutant is a copy like any other child, but:
 
+- it always has a dick: a mutant copied from a parent without one always gets one (never "none");
 - its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
   at least one of the two always does,
 - its **colour** changes in about 30 % of mutants (new hue, brightness and saturation),
