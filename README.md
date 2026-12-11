@@ -36,14 +36,14 @@ different: 25 %. A mutant is a copy like any other child, but:
 - its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
   at least one of the two always does,
 - its **colour** changes in about 30 % of mutants (new hue, brightness and saturation),
-- at least one body trait (breast, dick size, balls, size, stomach, metabolism, energy) moves a lot, up or down,
+- at least one body trait (breast, dick size, balls, size, stomach, metabolism, energy) moves a lot: up in 65 %, down in 35 % of cases,
   sometimes a second one too:
 
 | Strength | Chance | Change |
 |---|---|---|
-| noticeable | 65 % | 25–50 % |
+| noticeable | 60 % | 25–50 % |
 | strong | 30 % | 50–100 % |
-| extreme | 5 % | up to 4x, or down to a quarter |
+| extreme | 10 % | up to 4x, or down to a quarter |
 
 The gene view marks what mutated, coloured by how strong it was: **★ mutated** (gold, noticeable),
 **★★ strong** (orange) or **★★★ extreme** (magenta). Kobolds that mutated before this existed show ★ mutated. Use breeding juices to take a mutant's new trait into

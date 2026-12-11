@@ -170,7 +170,8 @@ public class KoboldGenes {
     public static float minHueJump = 40f;            // a colour mutation moves the hue at least this far
     // Mutation strength tiers for body traits: chance, then change range (+0.5 = 50% bigger, or 1/1.5 smaller).
     public static float strongChance = 0.3f;
-    public static float extremeChance = 0.05f;
+    public static float extremeChance = 0.1f;       // the rest (60 %) is noticeable
+    public static float growChance = 0.65f;          // a body mutation grows the trait, otherwise it shrinks
     public static Vector2 noticeableRange = new Vector2(0.25f, 0.5f);
     public static Vector2 strongRange = new Vector2(0.5f, 1f);
     public static Vector2 extremeRange = new Vector2(1f, 3f);
@@ -548,7 +549,7 @@ public class KoboldGenes {
         mutationTiers = (ushort)((mutationTiers & ~(3 << ((int)trait * 2))) | (tierLevel << ((int)trait * 2)));
         float amount = Random.Range(range.x, range.y);
         float value = GetBodyValue(trait);
-        bool up = Random.Range(0f, 1f) < 0.5f;
+        bool up = Random.Range(0f, 1f) < growChance;
         // Growing works from the typical value at least, so a tiny value can still jump; shrinking divides.
         float newValue = up ? value + amount * Mathf.Max(value, traitTypical[(int)trait] * 0.5f) : value / (1f + amount);
         SetBodyValue(trait, newValue);
