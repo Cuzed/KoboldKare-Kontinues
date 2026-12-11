@@ -142,7 +142,7 @@ Notes:
 
 ## Containers
 
-- Every vessel holds **5x** as much: bucket 100, watering can 150, trough 300, bathtub 400 (the bathtub in
+- Every vessel holds much more: bucket 100, watering can 600, trough 1200, bathtub 400 (the bathtub in
   the house 500).
 - Containers from older saves are enlarged when the save loads.
 - The bucket still throws 10 units per shot, so you can dose in steps of 10.
