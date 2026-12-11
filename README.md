@@ -35,13 +35,15 @@ blended, so nothing waters down: stomach, metabolism, energy and everything else
 
 The more different the parents are, the more likely a mutant: 0.4 × the difference shown in the gene view,
 at most **25 %**. Identical parents: 0 %, 25 % different: 10 %, 50 % different: 20 %, from about 63 %
-different: 25 %. A mutant is a copy like any other child, but:
+different: 25 %. The difference counts breast, dick size, balls, size, colour, dick type and species; stomach,
+metabolism and energy are left out of mutations entirely (they never mutate either). A mutant is a copy like
+any other child, but:
 
 - it always has a dick: a mutant copied from a parent without one always gets one (never "none");
 - its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
   at least one of the two always does,
 - its **colour** changes in about 30 % of mutants (new hue, brightness and saturation),
-- at least one body trait (breast, dick size, balls, size, stomach, metabolism, energy) moves a lot: up in 65 %, down in 35 % of cases,
+- at least one body trait (breast, dick size, balls, size) moves a lot: up in 65 %, down in 35 % of cases,
   sometimes a second one too:
 
 | Strength | Chance | Change |

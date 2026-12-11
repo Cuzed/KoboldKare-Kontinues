@@ -548,7 +548,7 @@ public class KoboldGenes {
 
         var candidates = new List<Trait>();
         for (int i = 0; i < BodyTraitCount; i++) {
-            if (!locked[i]) {
+            if (!locked[i] && IsMutationTrait((Trait)i)) {
                 candidates.Add((Trait)i);
             }
         }
@@ -582,6 +582,12 @@ public class KoboldGenes {
     }
 
     // How different two kobolds are, 0 (identical) to 1 (very different). Every trait counts equally.
+    // KoboldKare Kontinues: stomach, metabolism and energy are left out of mutations: they neither mutate nor count
+    // towards the difference (and so the mutant chance). They are only changed by breeding juices.
+    private static bool IsMutationTrait(Trait trait) {
+        return trait != Trait.Stomach && trait != Trait.Metabolism && trait != Trait.Energy;
+    }
+
     public static float GeneticDistance(KoboldGenes a, KoboldGenes b) {
         if (a == null || b == null) {
             return 0f;
@@ -589,7 +595,12 @@ public class KoboldGenes {
         a = a.WithoutBoosts();
         b = b.WithoutBoosts();
         float sum = 0f;
+        int counted = 3; // colour, dick type, species
         for (int i = 0; i < BodyTraitCount; i++) {
+            if (!IsMutationTrait((Trait)i)) {
+                continue;
+            }
+            counted++;
             float x = a.GetBodyValue((Trait)i);
             float y = b.GetBodyValue((Trait)i);
             // Half again as big (or small) counts as fully different.
@@ -599,7 +610,7 @@ public class KoboldGenes {
         sum += Mathf.Clamp01(Mathf.Min(hueDiff, 256 - hueDiff) / 96f);
         sum += a.dickEquip == b.dickEquip ? 0f : 1f;
         sum += a.species == b.species ? 0f : 1f;
-        return sum / TraitCount;
+        return sum / counted;
     }
 
     private static float Noise(float standardDeviation) {
