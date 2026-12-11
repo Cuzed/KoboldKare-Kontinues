@@ -235,7 +235,17 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     }
 
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
+    // KoboldKare Kontinues: laying an egg stimulates much less, so kobolds don't keep cumming on the nest.
+    private const float eggLayingStimulationFactor = 0.25f;
+    private float layingEggUntil;
+    public void MarkLayingEgg() {
+        layingEggUntil = Time.time + 0.5f;
+    }
+
     public void AddStimulation(float s) {
+        if (Time.time < layingEggUntil) {
+            s *= eggLayingStimulationFactor;
+        }
         stimulation += s;
         if (photonView.IsMine && stimulation >= stimulationMax && TryConsumeEnergy(1)) {
             photonView.RPC(nameof(Cum), RpcTarget.All);

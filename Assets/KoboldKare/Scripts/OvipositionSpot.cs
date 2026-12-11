@@ -171,6 +171,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             Vector3 tangent = p.GetVelocityFromT(0f).normalized;
             pushAmount += Time.deltaTime*0.15f;
             body.transform.position = position - tangent * pushAmount;
+            k.MarkLayingEgg();
             yield return null;
         }
         body.isKinematic = false;
