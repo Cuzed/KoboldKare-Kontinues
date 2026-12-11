@@ -29,7 +29,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
     private const float colValue = 92f;
     private const float colJuice = 200f;     // juice column; also the amount column of reagent lists
     private const float colMutated = 285f;
-    private const float contentWidth = 338f;
+    private const float contentWidth = 378f;
 
     private static readonly Color labelColor = new Color(0.8f, 0.8f, 0.8f);
     private static readonly Color dimColor = new Color(0.55f, 0.55f, 0.55f);
@@ -174,7 +174,12 @@ public class GeneInspectorOverlay : MonoBehaviour {
             Text(colValue, colJuice - colValue, value, Color.white);
             Text(colJuice, colMutated - colJuice, JuiceText(g.GetMark(trait), g.GetStrength(trait)), Color.white);
             if (g.IsMutated(trait)) {
-                Text(colMutated, contentWidth - colMutated, "<b>★ mutated</b>", new Color(1f, 0.85f, 0.3f));
+                // Colour by how strong the mutation was: noticeable gold, strong orange, extreme magenta.
+                switch (g.GetMutationTier(trait)) {
+                    case 2: Text(colMutated, contentWidth - colMutated, "<b>★★ strong</b>", new Color(1f, 0.55f, 0.2f)); break;
+                    case 3: Text(colMutated, contentWidth - colMutated, "<b>★★★ extreme</b>", new Color(1f, 0.3f, 0.85f)); break;
+                    default: Text(colMutated, contentWidth - colMutated, "<b>★ mutated</b>", new Color(1f, 0.85f, 0.3f)); break;
+                }
             }
             y += lineHeight;
         }

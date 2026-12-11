@@ -45,7 +45,8 @@ different: 25 %. A mutant is a copy like any other child, but:
 | strong | 30 % | 50–100 % |
 | extreme | 5 % | up to 4x, or down to a quarter |
 
-The gene view marks what mutated with **★ mutated**. Use breeding juices to take a mutant's new trait into
+The gene view marks what mutated, coloured by how strong it was: **★ mutated** (gold, noticeable),
+**★★ strong** (orange) or **★★★ extreme** (magenta). Kobolds that mutated before this existed show ★ mutated. Use breeding juices to take a mutant's new trait into
 your line.
 
 ### Breeders
@@ -157,7 +158,7 @@ and the choice is remembered. You don't need the scanner any more.
 - One row per trait (breast, dick size, balls, size, stomach, metabolism, energy, colour, dick type, species):
   - **Value:** the bred value, with any temporary boost in purple.
   - **Juice:** the breeding juice the kobold carries for it (inherit, boost ▲, shrink ▼) and its strength in percent (absorbed amount / 40).
-  - **★ mutated** if it mutated when this kobold was born.
+  - **★ mutated** / **★★ strong** / **★★★ extreme** if it mutated when this kobold was born (gold / orange / magenta).
 - In grey: brightness, saturation, dick shape and grab count; fat in yellow; *Breeder* in pink for breeders.
 - Belly contents, metabolism fill and how much of it is taken by juices.
 - When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
