@@ -187,6 +187,7 @@ with its amount.
     Price: twice what the food sells for (cake 1000 / 6000, banana split 800 / 4800, popsicle 400 / 2400).
   - **Every breeding juice:** a bucket of 40 units (one full dose) for 400.
   - Prices are well above what the contents sell for, so buying to resell doesn't pay.
+- Every shop item shows its name above the price, made readable from its prefab name (e.g. "LV Nipple Patches").
 - Each random slot shows something no other slot shows, as long as there are enough allowed items to go around;
   with too few, the doubles spread evenly.
 - **Shop menu (F4):** lists everything the random shop slots can sell, grouped by mod, with a checkbox per mod

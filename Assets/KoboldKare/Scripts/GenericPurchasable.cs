@@ -221,13 +221,8 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         }
         floater.SetBounds(encapsulate);
         display.SetActive(inStock);
-        if (targetPrefab.TryGetComponent(out ShopPrice shopPrice)) {
-            currentPrice = shopPrice.price;
-            floater.SetText(currentPrice.ToString(), shopPrice.label);
-        } else {
-            currentPrice = price;
-            floater.SetText(price.ToString());
-        }
+        currentPrice = targetPrefab.TryGetComponent(out ShopPrice shopPrice) ? shopPrice.price : price;
+        floater.SetText(currentPrice.ToString(), ShopPrice.DisplayName(targetPrefab));
     }
     public virtual void OnDestroy() {
         ShopFilter.changed -= OnShopFilterChanged;

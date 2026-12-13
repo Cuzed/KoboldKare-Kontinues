@@ -332,151 +332,181 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: fda71f279fa9c594781fa2e6df3b71e8
     m_Address: Prefab/ShopCakeTrough
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 5bb2bb92c6d130d4294f11b737a8adce
     m_Address: Prefab/ShopBananaSplit
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 4f0f2618fab9b974bba73faff179c40e
     m_Address: Prefab/ShopBananaSplitTrough
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 206f87401a18f26408def66ceec5609e
     m_Address: Prefab/ShopPineapplePopsicle
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 3e9916f3577c3814b9edbd000960d805
     m_Address: Prefab/ShopPineapplePopsicleTrough
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: cf22ea9000661a144803f5f429f27e6d
     m_Address: Prefab/ShopBallBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: a40192d0168202640847f6b258940c20
     m_Address: Prefab/ShopBallInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 5f392af76c584c242a3b3a26ac14dffb
     m_Address: Prefab/ShopBallShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: b7a6349782cf9d045a169612717b8394
     m_Address: Prefab/ShopBreastBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 253e462482d03d44b8d842d15443f0b9
     m_Address: Prefab/ShopBreastInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 1edb783b30b505a49b1a75cf22b4152d
     m_Address: Prefab/ShopBreastShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 4307a42a9d792324fbbb6448b7de2418
     m_Address: Prefab/ShopColorInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 799a4defe68f46b46a075aa9ec5a7f61
     m_Address: Prefab/ShopDickBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 24997f9536a2c744cb5def6ac264cda8
     m_Address: Prefab/ShopDickInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 0675e59fa62bb9f4ab723620502d9d8b
     m_Address: Prefab/ShopDickShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 43ac88cb1e5581044ab2c3e2b58e7c59
     m_Address: Prefab/ShopDickTypeInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 567d12fdc5cfcbe43a65b1a531fad664
     m_Address: Prefab/ShopEnergyBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: fd0b704b3fa46d140baf9e4e9f1c6ddf
     m_Address: Prefab/ShopEnergyInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 655b9fd6ec5fcd249a80a4747dc3a60f
     m_Address: Prefab/ShopEnergyShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 8cae8d09b1fefbb43b81a03b96835f0c
     m_Address: Prefab/ShopMetabolismBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: ff711b09e76435b48bbb9f4d689ff3a2
     m_Address: Prefab/ShopMetabolismInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 88f0e8c2d8359214a8295edb554bc09c
     m_Address: Prefab/ShopMetabolismShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 3a2339667621c6d41a6fb39bcaaa9a45
     m_Address: Prefab/ShopSizeBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: b4a88c5e5f90cf548a00c4b7ff486298
     m_Address: Prefab/ShopSizeInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 9cf7adfb0f0030442a404d6912edcb4d
     m_Address: Prefab/ShopSizeShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 74f308318e87bdf4389e51073a7d5ac5
     m_Address: Prefab/ShopSpeciesInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 379a54d32a5cffa46a198acfbd26362a
     m_Address: Prefab/ShopStomachBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 563d963bac2f7c049b6d61b5b898f3da
     m_Address: Prefab/ShopStomachInheritJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   - m_GUID: 10bf90e4af06b3546b0bdc3baf69dba0
     m_Address: Prefab/ShopStomachShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Cosmetic
+    - EquipmentStoreItem
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: bae434cba05d81d4b9cb5c181a2fbf2c, type: 2}
   m_SchemaSet:
