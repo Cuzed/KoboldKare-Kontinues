@@ -2,6 +2,7 @@ using System.CodeDom;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using KoboldKare;
 using Photon.Pun;
 using SimpleJSON;
@@ -57,9 +58,9 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         ShopFilter.changed += OnShopFilterChanged;
     }
 
-    // KoboldKare Kontinues: random slots (spawn from a database) only pick what the shop menu (F4) allows, and
-    // preferably nothing another slot already shows. If every allowed item is shown already, a double is fine; if
-    // nothing is allowed, they pick from everything as before rather than stay empty.
+    // KoboldKare Kontinues: random slots (spawn from a database) only pick what the shop menu (F4) allows, and among
+    // that what the other slots show least: nothing twice while there are enough items, and with too few items the
+    // doubles spread evenly. If nothing is allowed, they pick from everything as before rather than stay empty.
     private static readonly List<GenericPurchasable> slots = new List<GenericPurchasable>();
 
     private string PickSpawn() {
@@ -67,19 +68,23 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
             return null;
         }
         PrefabDatabase optional = spawn.GetOptionalDatabase();
-        if (optional != null) {
-            var database = PrefabDatabaseDatabase.GetDatabase(optional.name);
-            if (database) {
-                var shownElsewhere = new HashSet<string>();
-                foreach (var slot in slots) {
-                    if (slot != this && slot.inStock) {
-                        shownElsewhere.Add(slot.purchasablePhotonName);
-                    }
+        var database = optional != null ? PrefabDatabaseDatabase.GetDatabase(optional.name) : null;
+        if (database) {
+            var shownElsewhere = new Dictionary<string, int>();
+            foreach (var slot in slots) {
+                if (slot != this && slot.inStock) {
+                    shownElsewhere.TryGetValue(slot.purchasablePhotonName, out int count);
+                    shownElsewhere[slot.purchasablePhotonName] = count + 1;
                 }
-                if (database.TryGetRandom(i => ShopFilter.IsAllowed(i) && !shownElsewhere.Contains(i.GetKey()), out var info)
-                    || database.TryGetRandom(ShopFilter.IsAllowed, out info)) {
-                    return info.GetKey();
-                }
+            }
+            int TimesShown(PrefabDatabase.PrefabReferenceInfo info) {
+                return shownElsewhere.TryGetValue(info.GetKey(), out int count) ? count : 0;
+            }
+            var allowed = database.GetValidPrefabReferenceInfos().FindAll(ShopFilter.IsAllowed);
+            if (allowed.Count > 0) {
+                int fewest = allowed.Min(TimesShown);
+                var leastShown = allowed.FindAll(info => TimesShown(info) == fewest);
+                return leastShown[Random.Range(0, leastShown.Count)].GetKey();
             }
         }
         return spawn.photonName;
