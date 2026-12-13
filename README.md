@@ -179,6 +179,19 @@ and the choice is remembered. You don't need the scanner any more.
 **Looking at a container** (bucket, fruit, trough, ... within 5 m): its fill level and every ingredient
 with its amount.
 
+## Shop
+
+- The random equipment slots of the shop (on any map, e.g. also MainMap++) can now sell **filled buckets**: cake,
+  banana split, pineapple popsicle and every breeding juice, 40 units each, at their own price (food 200 to 400,
+  juices 400). That is well above what the contents sell for, so buying to resell doesn't pay. The price and
+  name float above the item.
+- **Shop menu (F4):** lists everything the random shop slots can sell, grouped by mod, with a checkbox per mod
+  and per item. Unchecked items no longer show up; a slot showing one picks something else right away. The
+  choice is remembered for every save. If everything of a kind is unchecked, slots pick from everything again
+  rather than stay empty. The mouse is free while the menu is open; F4 or Esc closes it.
+- The buckets are created with `ShopBucketSetup` (menu *KoboldKare Kontinues > Create Shop Buckets*, or
+  batchmode `-executeMethod ShopBucketSetup.CreateAll`).
+
 ## Other changes
 
 - Idle kobolds no longer turn back to their old facing direction.

@@ -15,6 +15,8 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
     public PhotonGameObjectReference spawn;
     [SerializeField]
     private float price;
+    // KoboldKare Kontinues: the price of what is shown right now; items with a ShopPrice set their own.
+    private float currentPrice;
 
     [SerializeField]
     private Sprite displaySprite;
@@ -47,8 +49,45 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         source.maxDistance = 25f;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, GameManager.instance.volumeCurve);
         source.outputAudioMixerGroup = GameManager.instance.soundEffectGroup;
-        if (spawn != null && !string.IsNullOrEmpty(spawn.photonName)) {
-            SwapTo(spawn.photonName);
+        string pick = PickSpawn();
+        if (!string.IsNullOrEmpty(pick)) {
+            SwapTo(pick);
+        }
+        ShopFilter.changed += OnShopFilterChanged;
+    }
+
+    // KoboldKare Kontinues: random slots (spawn from a database) only pick what the shop menu (F4) allows. If nothing
+    // is allowed, they pick from everything as before rather than stay empty.
+    private string PickSpawn() {
+        if (spawn == null) {
+            return null;
+        }
+        PrefabDatabase optional = spawn.GetOptionalDatabase();
+        if (optional != null) {
+            var database = PrefabDatabaseDatabase.GetDatabase(optional.name);
+            if (database && database.TryGetRandom(ShopFilter.IsAllowed, out var info)) {
+                return info.GetKey();
+            }
+        }
+        return spawn.photonName;
+    }
+
+    private bool ShowsBlockedItem() {
+        PrefabDatabase optional = spawn?.GetOptionalDatabase();
+        if (optional == null || string.IsNullOrEmpty(purchasablePhotonName)) {
+            return false;
+        }
+        var database = PrefabDatabaseDatabase.GetDatabase(optional.name);
+        var info = database ? database.GetValidPrefabReferenceInfos().Find(i => i.GetKey() == purchasablePhotonName) : null;
+        return info != null && !ShopFilter.IsAllowed(info);
+    }
+
+    private void OnShopFilterChanged() {
+        if (PhotonNetwork.IsMasterClient && inStock && ShowsBlockedItem()) {
+            string pick = PickSpawn();
+            if (!string.IsNullOrEmpty(pick)) {
+                SwapTo(pick);
+            }
         }
     }
     public override Sprite GetSprite(Kobold k) {
@@ -148,12 +187,19 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         }
         floater.SetBounds(encapsulate);
         display.SetActive(inStock);
-        floater.SetText(price.ToString());
+        if (targetPrefab.TryGetComponent(out ShopPrice shopPrice)) {
+            currentPrice = shopPrice.price;
+            floater.SetText(string.IsNullOrEmpty(shopPrice.label) ? currentPrice.ToString() : $"{shopPrice.label}\n{currentPrice}");
+        } else {
+            currentPrice = price;
+            floater.SetText(price.ToString());
+        }
     }
     public virtual void OnDestroy() {
+        ShopFilter.changed -= OnShopFilterChanged;
     }
     public virtual void OnRestock(object nothing) {
-        SwapTo(spawn.photonName);
+        SwapTo(PickSpawn());
         if (!display.activeInHierarchy) {
             display.SetActive(true);
             floater.gameObject.SetActive(true);
@@ -162,10 +208,10 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
     public override void LocalUse(Kobold k) {
         //base.LocalUse(k);
         photonView.RPC("RPCUse", RpcTarget.All);
-        k.GetComponent<MoneyHolder>().ChargeMoney(price);
+        k.GetComponent<MoneyHolder>().ChargeMoney(currentPrice);
     }
     public override bool CanUse(Kobold k) {
-        return (display != null && display.activeInHierarchy) && (k == null || k.GetComponent<MoneyHolder>().HasMoney(price));
+        return (display != null && display.activeInHierarchy) && (k == null || k.GetComponent<MoneyHolder>().HasMoney(currentPrice));
     }
     [PunRPC]
     public override void Use() {
@@ -200,8 +246,10 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         display.SetActive(node["inStock"]);
         if (node.HasKey("purchasable")) {
             SwapTo(node["purchasable"]);
-        } else {
-            SwapTo(spawn.photonName);
+        }
+        // Older saves, or the item has been blocked in the shop menu since: pick again.
+        if (!node.HasKey("purchasable") || ShowsBlockedItem()) {
+            SwapTo(PickSpawn());
         }
     }
 

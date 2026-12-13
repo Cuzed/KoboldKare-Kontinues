@@ -36,6 +36,11 @@ public class PrefabDatabase : ScriptableObject {
             return key;
         }
 
+        // KoboldKare Kontinues: the mod this entry comes from, null for the base game (used by the shop menu).
+        public string GetModTitle() {
+            return stub?.title;
+        }
+
         public int CompareTo(PrefabReferenceInfo y) {
             if (stub == null && y.stub == null) return 0;
             if (stub == null) return -1;
@@ -68,6 +73,18 @@ public class PrefabDatabase : ScriptableObject {
         public void Load(JSONNode n) {
             key = n["key"];
         }
+    }
+
+    // KoboldKare Kontinues: a random valid entry that passes the filter (e.g. the shop filter); false if none does.
+    public bool TryGetRandom(Predicate<PrefabReferenceInfo> allowed, out PrefabReferenceInfo info) {
+        var candidates = new List<PrefabReferenceInfo>();
+        foreach (var pair in prefabReferenceInfos) {
+            if (pair.Value[^1].IsValid() && allowed(pair.Value[^1])) {
+                candidates.Add(pair.Value[^1]);
+            }
+        }
+        info = candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
+        return info != null;
     }
 
     public bool TryGetRandom(out PrefabReferenceInfo info) {
