@@ -85,6 +85,22 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         return spawn.photonName;
     }
 
+    // KoboldKare Kontinues: the reroll button of the shop menu (F4). Random slots that have something on offer pick
+    // again; sold-out ones keep waiting for their restock. Only the host decides what the shop shows.
+    public static void RerollAll() {
+        if (!PhotonNetwork.IsMasterClient) {
+            return;
+        }
+        foreach (var slot in slots) {
+            if (slot.inStock && slot.spawn?.GetOptionalDatabase() != null) {
+                string pick = slot.PickSpawn();
+                if (!string.IsNullOrEmpty(pick)) {
+                    slot.SwapTo(pick);
+                }
+            }
+        }
+    }
+
     private bool ShowsBlockedItem() {
         PrefabDatabase optional = spawn?.GetOptionalDatabase();
         if (optional == null || string.IsNullOrEmpty(purchasablePhotonName)) {

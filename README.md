@@ -192,6 +192,8 @@ with its amount.
   and per item. Unchecked items no longer show up; a slot showing one picks something else right away. The
   choice is remembered for every save. If everything of a kind is unchecked, slots pick from everything again
   rather than stay empty. The mouse is free while the menu is open; F4 or Esc closes it.
+- The **Reroll shop** button at the top of the F4 menu makes every random slot that has something on offer pick
+  again, for free (sold-out slots keep waiting for their restock). In multiplayer only the host can reroll.
 - The shop items are created with `ShopBucketSetup` (menu *KoboldKare Kontinues > Create Shop Buckets*, or
   batchmode `-executeMethod ShopBucketSetup.CreateAll`).
 

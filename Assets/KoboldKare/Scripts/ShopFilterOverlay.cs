@@ -85,6 +85,9 @@ public class ShopFilterOverlay : MonoBehaviour {
         GUILayout.BeginArea(new Rect(area.x + 10f, area.y + 8f, width - 20f, height - 16f));
         GUILayout.Label("<b>Shop</b>  ·  unchecked items no longer show up in the shop  ·  F4 / Esc to close",
             new GUIStyle(GUI.skin.label) { richText = true });
+        if (GUILayout.Button("Reroll shop (all random slots that have something on offer)")) {
+            GenericPurchasable.RerollAll();
+        }
         scroll = GUILayout.BeginScrollView(scroll);
         foreach (var pair in itemsByMod) {
             string mod = pair.Key;
