@@ -237,7 +237,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
     // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
     // which made kobolds keep cumming (and losing energy) while laying.
-    private const float nestStimulationFactor = 0.05f;
+    private const float nestStimulationFactor = 0.1f;
 
     public void AddStimulation(float s) {
         if (GetComponent<CharacterControllerAnimator>().TryGetAnimationStationSet(out IAnimationStationSet set) &&
