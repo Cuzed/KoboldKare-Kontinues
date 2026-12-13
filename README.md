@@ -181,7 +181,7 @@ with its amount.
 
 ## Shop
 
-- The random equipment slots of the shop (on any map, e.g. also MainMap++) can now sell filled containers, each
+- The random cosmetic slots of the shop (on any map, e.g. also MainMap++) can now sell filled containers, each
   at its own price, with name, amount and price floating above it:
   - **Food in bulk:** cake, banana split and pineapple popsicle, as a bucket of 100 or a trough of 600 units.
     Price: twice what the food sells for (cake 1000 / 6000, banana split 800 / 4800, popsicle 400 / 2400).
