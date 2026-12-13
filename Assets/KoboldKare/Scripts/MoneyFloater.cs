@@ -12,7 +12,19 @@ public class MoneyFloater : MonoBehaviour {
         transform.localScale = Vector3.one * target.size.magnitude;
     }
     public void SetText(string newText) {
-        text.text = newText;
+        SetText(newText, null);
+    }
+
+    // KoboldKare Kontinues: a name above the price. The text box is made for short prices and shrinks the font until
+    // everything fits, which made names tiny and wrapped them; with a name it gets a wider, taller box without
+    // wrapping, and the name a smaller line of its own.
+    private Vector2? priceOnlySize;
+    public void SetText(string newText, string label) {
+        priceOnlySize ??= text.rectTransform.sizeDelta;
+        bool hasLabel = !string.IsNullOrEmpty(label);
+        text.rectTransform.sizeDelta = hasLabel ? priceOnlySize.Value * 2f : priceOnlySize.Value;
+        text.enableWordWrapping = !hasLabel;
+        text.text = hasLabel ? $"<size=60%>{label}</size>\n{newText}" : newText;
     }
     void OnEnable() {
         nextUpdate = 64;

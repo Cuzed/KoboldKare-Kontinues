@@ -182,11 +182,12 @@ with its amount.
 ## Shop
 
 - The random cosmetic slots of the shop (on any map, e.g. also MainMap++) can now sell filled containers, each
-  at its own price, with name, amount and price floating above it:
+  at its own price, with name and amount above the price:
   - **Food in bulk:** cake, banana split and pineapple popsicle, as a bucket of 100 or a trough of 600 units.
     Price: twice what the food sells for (cake 1000 / 6000, banana split 800 / 4800, popsicle 400 / 2400).
   - **Every breeding juice:** a bucket of 40 units (one full dose) for 400.
   - Prices are well above what the contents sell for, so buying to resell doesn't pay.
+- Each random slot shows something no other slot shows, as long as there are enough allowed items to go around.
 - **Shop menu (F4):** lists everything the random shop slots can sell, grouped by mod, with a checkbox per mod
   and per item. Unchecked items no longer show up; a slot showing one picks something else right away. The
   choice is remembered for every save. If everything of a kind is unchecked, slots pick from everything again

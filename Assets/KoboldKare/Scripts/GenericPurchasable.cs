@@ -49,6 +49,7 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         source.maxDistance = 25f;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, GameManager.instance.volumeCurve);
         source.outputAudioMixerGroup = GameManager.instance.soundEffectGroup;
+        slots.Add(this);
         string pick = PickSpawn();
         if (!string.IsNullOrEmpty(pick)) {
             SwapTo(pick);
@@ -56,8 +57,11 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         ShopFilter.changed += OnShopFilterChanged;
     }
 
-    // KoboldKare Kontinues: random slots (spawn from a database) only pick what the shop menu (F4) allows. If nothing
-    // is allowed, they pick from everything as before rather than stay empty.
+    // KoboldKare Kontinues: random slots (spawn from a database) only pick what the shop menu (F4) allows, and
+    // preferably nothing another slot already shows. If every allowed item is shown already, a double is fine; if
+    // nothing is allowed, they pick from everything as before rather than stay empty.
+    private static readonly List<GenericPurchasable> slots = new List<GenericPurchasable>();
+
     private string PickSpawn() {
         if (spawn == null) {
             return null;
@@ -65,8 +69,17 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         PrefabDatabase optional = spawn.GetOptionalDatabase();
         if (optional != null) {
             var database = PrefabDatabaseDatabase.GetDatabase(optional.name);
-            if (database && database.TryGetRandom(ShopFilter.IsAllowed, out var info)) {
-                return info.GetKey();
+            if (database) {
+                var shownElsewhere = new HashSet<string>();
+                foreach (var slot in slots) {
+                    if (slot != this && slot.inStock) {
+                        shownElsewhere.Add(slot.purchasablePhotonName);
+                    }
+                }
+                if (database.TryGetRandom(i => ShopFilter.IsAllowed(i) && !shownElsewhere.Contains(i.GetKey()), out var info)
+                    || database.TryGetRandom(ShopFilter.IsAllowed, out info)) {
+                    return info.GetKey();
+                }
             }
         }
         return spawn.photonName;
@@ -189,7 +202,7 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
         display.SetActive(inStock);
         if (targetPrefab.TryGetComponent(out ShopPrice shopPrice)) {
             currentPrice = shopPrice.price;
-            floater.SetText(string.IsNullOrEmpty(shopPrice.label) ? currentPrice.ToString() : $"{shopPrice.label}\n{currentPrice}");
+            floater.SetText(currentPrice.ToString(), shopPrice.label);
         } else {
             currentPrice = price;
             floater.SetText(price.ToString());
@@ -197,6 +210,7 @@ public class GenericPurchasable : GenericUsable, IPunObservable, ISavable {
     }
     public virtual void OnDestroy() {
         ShopFilter.changed -= OnShopFilterChanged;
+        slots.Remove(this);
     }
     public virtual void OnRestock(object nothing) {
         SwapTo(PickSpawn());
