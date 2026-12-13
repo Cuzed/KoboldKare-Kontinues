@@ -8,8 +8,9 @@ using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
 
 // KoboldKare Kontinues: creates the filled shop containers as variants of the bucket and trough, and registers them
-// with Addressables under both shop labels (EquipmentStoreItem and Cosmetic), so every kind of random shop slot can
-// sell them on any map:
+// with Addressables under the EquipmentStoreItem label, so the random equipment shop slots (the main shop on
+// MainMap++) sell them on any map. Only one label: the game loads a prefab into the database of the first label
+// only, so a second one (e.g. Cosmetic) would keep them out of the equipment slots, so other labels are removed. The items:
 // - food (cake, banana split, popsicle) in bulk: a bucket of 100 and a trough of 600 units,
 // - every breeding juice: a bucket of 40 units (one full dose).
 // Each sets its own price (ShopPrice), twice what its contents sell for (juices a bit more), so reselling doesn't
@@ -65,8 +66,10 @@ public static class ShopBucketSetup {
 
             var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(prefabPath), group, false, false);
             entry.address = "Prefab/" + name;
+            foreach (string label in new List<string>(entry.labels)) {
+                entry.SetLabel(label, false, false, false);
+            }
             entry.SetLabel("EquipmentStoreItem", true, true, false);
-            entry.SetLabel("Cosmetic", true, true, false);
             settings.SetDirty(AddressableAssetSettings.ModificationEvent.EntryMoved, entry, true);
         }
 
