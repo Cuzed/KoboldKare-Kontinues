@@ -98,7 +98,8 @@ public class Plant : GeneHolder, IPunInstantiateMagicCallback, IPunObservable, I
         base.SetGenes(newGenes);
     }
 
-    void SwitchTo(ScriptablePlant newPlant) {
+    // spawnProduce: spawn what this stage produces (fruit, a kobold). Not when loading a save: that was already spawned and saved.
+    void SwitchTo(ScriptablePlant newPlant, bool spawnProduce = true) {
         if (plant == newPlant) {
             return;
         }
@@ -117,7 +118,7 @@ public class Plant : GeneHolder, IPunInstantiateMagicCallback, IPunObservable, I
             }
         }
 
-        if (PhotonNetwork.IsMasterClient) {
+        if (spawnProduce && PhotonNetwork.IsMasterClient) {
             foreach (var produce in newPlant.produces) {
                 int spawnCount = Random.Range(produce.minProduce, produce.maxProduce);
                 for(int i=0;i<spawnCount;i++) {
@@ -201,8 +202,13 @@ public class Plant : GeneHolder, IPunInstantiateMagicCallback, IPunObservable, I
     }
 
     public void Load(JSONNode node) {
+        // KoboldKare Kontinues: genes first. SwitchTo needs them (e.g. a plant that grows kobolds reads their species);
+        // without, loading failed and left the plant without genes, which then broke saving.
+        KoboldGenes loadedGenes = new KoboldGenes();
+        loadedGenes.Load(node, "genes");
+        SetGenes(loadedGenes);
         if (PlantDatabase.TryGetAsset((short)node["plantID"].AsInt, out var match)) {
-            SwitchTo(match);
+            SwitchTo(match, spawnProduce: false);
         } else {
             Debug.LogError("Failed to find plant with ID " + (short)node["plantID"].AsInt + " while loading plant.");
         }
@@ -210,9 +216,6 @@ public class Plant : GeneHolder, IPunInstantiateMagicCallback, IPunObservable, I
         float y = node.GetValueOrDefault("position.y", 0f);
         float z = node.GetValueOrDefault("position.z", 0f);
         transform.position = new Vector3(x,y,z);
-        KoboldGenes loadedGenes = new KoboldGenes();
-        loadedGenes.Load(node, "genes");
-        SetGenes(loadedGenes);
         
         if (!node.GetValueOrDefault("growing", false)) return;
         foreach(Renderer renderer in display.GetComponentsInChildren<Renderer>()) {

@@ -183,6 +183,8 @@ with its amount.
 
 - Idle kobolds no longer turn back to their old facing direction.
 - Opened star doors stay open after loading a save (the original game brought them back on every reload).
+- Plants load correctly: a plant that had just grown a kobold broke loading and then saving, and plants no
+  longer spawn their fruit or kobold a second time when a save loads.
 - All git-sourced Unity packages are embedded in `Packages/`, so the project opens without fetching them.
 
 ## Commands
