@@ -37,9 +37,7 @@ public static class BreedingJuiceSetup {
         AddBodyTrait(juices, KoboldGenes.Trait.Dick, "Dick", "Schwanz", "EggplantJuice", new Color(0.55f, 0.25f, 0.65f));
         AddBodyTrait(juices, KoboldGenes.Trait.Balls, "Ball", "Eier", "PineappleJuice", new Color(0.95f, 0.8f, 0.25f));
         AddBodyTrait(juices, KoboldGenes.Trait.Size, "Size", "Größen", "GrowthSerum", new Color(0.35f, 0.75f, 0.9f));
-        AddBodyTrait(juices, KoboldGenes.Trait.Stomach, "Stomach", "Magen", "Pie", new Color(0.85f, 0.55f, 0.3f));
-        AddBodyTrait(juices, KoboldGenes.Trait.Metabolism, "Metabolism", "Stoffwechsel", "Yogurt", new Color(0.9f, 0.9f, 0.8f));
-        AddBodyTrait(juices, KoboldGenes.Trait.Energy, "Energy", "Energie", "Cake", new Color(0.5f, 0.95f, 0.45f));
+        // No juices for stomach, metabolism and energy: only traits you can see get juices.
         // Only inheritable.
         juices.Add(MakeJuice("ColorInheritJuice", "Color Inherit Juice", "Farb-Erbsaft", new Color(1f, 0.35f, 0.35f),
             KoboldGenes.Trait.Color, KoboldGenes.JuiceMark.Inherit, "Cum", "Love"));

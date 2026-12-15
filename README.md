@@ -115,12 +115,11 @@ one for a small step.
 | Dick size | Eggplant juice | inherit, boost, shrink |
 | Balls | Pineapple juice | inherit, boost, shrink |
 | Size | Growth serum | inherit, boost, shrink |
-| Stomach | Pie | inherit, boost, shrink |
-| Metabolism | Yogurt | inherit, boost, shrink |
-| Energy | Cake | inherit, boost, shrink |
 | Colour | Love | inherit only (cum + love) |
 | Dick type (and shape) | Dick mushroom juice | inherit only |
 | Species | Ice | inherit only (cum + ice) |
+
+Only traits you can see have juices: there are none for stomach, metabolism and energy.
 
 Notes:
 
