@@ -1536,10 +1536,6 @@ MonoBehaviour:
     m_Localized: Dick Boost Juice
     m_Metadata:
       m_Items: []
-  - m_Id: 775335218331430912
-    m_Localized: Stomach Inherit Juice
-    m_Metadata:
-      m_Items: []
   - m_Id: 775335217505153024
     m_Localized: Size Boost Juice
     m_Metadata:
@@ -1550,22 +1546,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 775335217077334016
     m_Localized: Size Inherit Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219971403776
-    m_Localized: Metabolism Boost Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219119960064
-    m_Localized: Stomach Shrink Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219543584768
-    m_Localized: Metabolism Inherit Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335218725695488
-    m_Localized: Stomach Boost Juice
     m_Metadata:
       m_Items: []
   - m_Id: 775335214657220608
@@ -1586,22 +1566,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 775335216683069440
     m_Localized: Ball Shrink Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335220361474048
-    m_Localized: Metabolism Shrink Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335220751544320
-    m_Localized: Energy Inherit Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335221284220928
-    m_Localized: Energy Boost Juice
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335221678485504
-    m_Localized: Energy Shrink Juice
     m_Metadata:
       m_Items: []
   - m_Id: 775335222089527296

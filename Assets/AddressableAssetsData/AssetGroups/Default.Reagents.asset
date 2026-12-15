@@ -245,12 +245,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Reagent
     - default
-  - m_GUID: cca1c6869e0a16f44b2d68d4cfb66f97
-    m_Address: Reagent/StomachInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
   - m_GUID: 2d1d12cc0b6d6484088a060709ece5b8
     m_Address: Reagent/SizeBoostJuice
     m_ReadOnly: 0
@@ -265,30 +259,6 @@ MonoBehaviour:
     - default
   - m_GUID: acd7896c5ac306247a1f9e25270eda5e
     m_Address: Reagent/SizeInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: e93836229ecc2a4419abd4f66dbd67c2
-    m_Address: Reagent/MetabolismBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: 06a020745deba0748aae6d2aace247da
-    m_Address: Reagent/StomachShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: d0bb6ac3cc845254ba840e931d495629
-    m_Address: Reagent/MetabolismInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: 2ceb6da6dc06b104cb805006428b1f62
-    m_Address: Reagent/StomachBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reagent
@@ -319,30 +289,6 @@ MonoBehaviour:
     - default
   - m_GUID: 2beac88de604b1b4e9d5b46faf17506e
     m_Address: Reagent/BallShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: 113cd19d7cfb74447a3e793c4e6dc844
-    m_Address: Reagent/MetabolismShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: ee017d480da38664089a90e27c6d0ba0
-    m_Address: Reagent/EnergyInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: a68d244a6961a4f468e0ced39e77a250
-    m_Address: Reagent/EnergyBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reagent
-    - default
-  - m_GUID: c1459ab39474b2f41a008548b4aa35f8
-    m_Address: Reagent/EnergyShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reagent

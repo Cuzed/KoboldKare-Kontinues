@@ -1439,42 +1439,6 @@ MonoBehaviour:
     m_Key: KONTINUES_REAGENT_SIZESHRINKJUICE
     m_Metadata:
       m_Items: []
-  - m_Id: 775335218331430912
-    m_Key: KONTINUES_REAGENT_STOMACHINHERITJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335218725695488
-    m_Key: KONTINUES_REAGENT_STOMACHBOOSTJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219119960064
-    m_Key: KONTINUES_REAGENT_STOMACHSHRINKJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219543584768
-    m_Key: KONTINUES_REAGENT_METABOLISMINHERITJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335219971403776
-    m_Key: KONTINUES_REAGENT_METABOLISMBOOSTJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335220361474048
-    m_Key: KONTINUES_REAGENT_METABOLISMSHRINKJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335220751544320
-    m_Key: KONTINUES_REAGENT_ENERGYINHERITJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335221284220928
-    m_Key: KONTINUES_REAGENT_ENERGYBOOSTJUICE
-    m_Metadata:
-      m_Items: []
-  - m_Id: 775335221678485504
-    m_Key: KONTINUES_REAGENT_ENERGYSHRINKJUICE
-    m_Metadata:
-      m_Items: []
   - m_Id: 775335222089527296
     m_Key: KONTINUES_REAGENT_COLORINHERITJUICE
     m_Metadata:

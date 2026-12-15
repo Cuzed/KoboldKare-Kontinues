@@ -412,36 +412,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - EquipmentStoreItem
-  - m_GUID: 567d12fdc5cfcbe43a65b1a531fad664
-    m_Address: Prefab/ShopEnergyBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: fd0b704b3fa46d140baf9e4e9f1c6ddf
-    m_Address: Prefab/ShopEnergyInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 655b9fd6ec5fcd249a80a4747dc3a60f
-    m_Address: Prefab/ShopEnergyShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 8cae8d09b1fefbb43b81a03b96835f0c
-    m_Address: Prefab/ShopMetabolismBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: ff711b09e76435b48bbb9f4d689ff3a2
-    m_Address: Prefab/ShopMetabolismInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 88f0e8c2d8359214a8295edb554bc09c
-    m_Address: Prefab/ShopMetabolismShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
   - m_GUID: 3a2339667621c6d41a6fb39bcaaa9a45
     m_Address: Prefab/ShopSizeBoostJuice
     m_ReadOnly: 0
@@ -459,21 +429,6 @@ MonoBehaviour:
     - EquipmentStoreItem
   - m_GUID: 74f308318e87bdf4389e51073a7d5ac5
     m_Address: Prefab/ShopSpeciesInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 379a54d32a5cffa46a198acfbd26362a
-    m_Address: Prefab/ShopStomachBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 563d963bac2f7c049b6d61b5b898f3da
-    m_Address: Prefab/ShopStomachInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EquipmentStoreItem
-  - m_GUID: 10bf90e4af06b3546b0bdc3baf69dba0
-    m_Address: Prefab/ShopStomachShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - EquipmentStoreItem

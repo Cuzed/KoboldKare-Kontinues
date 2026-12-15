@@ -155,12 +155,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Reaction
     - default
-  - m_GUID: 56516a36ca9ffc44b891951b86d528f4
-    m_Address: Reaction/StomachInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
   - m_GUID: 3d1c51e655a6e9343b5bfadddc06d524
     m_Address: Reaction/SizeBoostJuice
     m_ReadOnly: 0
@@ -175,30 +169,6 @@ MonoBehaviour:
     - default
   - m_GUID: 2d871bbf9195776439341a5e3c6ac934
     m_Address: Reaction/SizeInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: f561f3e243001fc4dbe4eb39abe8faf5
-    m_Address: Reaction/MetabolismBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: f3f0f8d314cc7e142a2a39900b4274b9
-    m_Address: Reaction/StomachShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: 31f796e732f806a4995a1926dbba07c9
-    m_Address: Reaction/MetabolismInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: 50c59358742a67f4ba564f1755d55bd8
-    m_Address: Reaction/StomachBoostJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
@@ -229,30 +199,6 @@ MonoBehaviour:
     - default
   - m_GUID: 5227fb907f7feed4cad53e1da887a0b1
     m_Address: Reaction/BallShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: 637c5a8d812e6cb4d916d50a1ea66812
-    m_Address: Reaction/MetabolismShrinkJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: bf9ce4d39b8fa9944bde37f72bc95496
-    m_Address: Reaction/EnergyInheritJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: e7c88cdf8aa91c545a410fda57d81177
-    m_Address: Reaction/EnergyBoostJuice
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Reaction
-    - default
-  - m_GUID: 6baba7f7aef8adb48bb33d8794129393
-    m_Address: Reaction/EnergyShrinkJuice
     m_ReadOnly: 0
     m_SerializedLabels:
     - Reaction
