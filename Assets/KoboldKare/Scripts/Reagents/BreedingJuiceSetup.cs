@@ -25,7 +25,7 @@ public static class BreedingJuiceSetup {
         public string german;
         public Color color;
         public Color emission;
-        public BreedingJuiceConsumption effect;
+        public ReagentConsumptionEvent effect;
         public string[] ingredients;  // reagent asset names in reagentFolder or juiceFolder
     }
 
@@ -45,6 +45,11 @@ public static class BreedingJuiceSetup {
             KoboldGenes.Trait.DickType, KoboldGenes.JuiceMark.Inherit, "Cum", "MushroomDickJuice"));
         juices.Add(MakeJuice("SpeciesInheritJuice", "Species Inherit Juice", "Rassen-Erbsaft", new Color(0.75f, 0.9f, 1f),
             KoboldGenes.Trait.Species, KoboldGenes.JuiceMark.Inherit, "Cum", "Ice"));
+        // Dick shape: changes the drinker itself, for good (DickShapeConsumption), 1 point per 10 units.
+        juices.Add(MakeJuice("DickStretchJuice", "Dick Stretch Juice", "Schwanz-Strecksaft", new Color(0.75f, 0.55f, 0.95f),
+            new DickShapeConsumption { pointsPerUnit = 0.1f }, "ScrambledEgg", "MushroomDickJuice"));
+        juices.Add(MakeJuice("DickSquashJuice", "Dick Squash Juice", "Schwanz-Stauchsaft", new Color(0.35f, 0.2f, 0.4f),
+            new DickShapeConsumption { pointsPerUnit = -0.1f }, "DickStretchJuice", "MushroomJuice"));
 
         EnsureFolder(juiceFolder);
         EnsureFolder(reactionFolder);
@@ -90,6 +95,11 @@ public static class BreedingJuiceSetup {
 
     private static Juice MakeJuice(string asset, string english, string german, Color color,
             KoboldGenes.Trait trait, KoboldGenes.JuiceMark mark, string first, string second) {
+        return MakeJuice(asset, english, german, color, new BreedingJuiceConsumption { trait = trait, mark = mark }, first, second);
+    }
+
+    private static Juice MakeJuice(string asset, string english, string german, Color color,
+            ReagentConsumptionEvent effect, string first, string second) {
         color.a = 1f;
         Color emission = color * 0.3f;
         emission.a = 1f;
@@ -99,7 +109,7 @@ public static class BreedingJuiceSetup {
             german = german,
             color = color,
             emission = emission,
-            effect = new BreedingJuiceConsumption { trait = trait, mark = mark },
+            effect = effect,
             ingredients = new[] { first, second },
         };
     }

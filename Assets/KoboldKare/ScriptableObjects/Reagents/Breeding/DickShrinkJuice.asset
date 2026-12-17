@@ -29,11 +29,11 @@ MonoBehaviour:
   calories: 0.05
   display: {fileID: 0}
   consumptionEvent:
-    rid: 917463645175414789
+    rid: 917463694116651013
   references:
     version: 2
     RefIds:
-    - rid: 917463645175414789
+    - rid: 917463694116651013
       type: {class: BreedingJuiceConsumption, ns: , asm: Assembly-CSharp}
       data:
         trait: 1

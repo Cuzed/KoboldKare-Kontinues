@@ -104,7 +104,7 @@ inside a kobold, so cum in a belly stays cum.
 |---|---|---|
 | **Inherit** juice | Cum + ingredient | always comes from the drinker |
 | **Boost** juice | Scrambled egg + ingredient | drinker's value + 25 % of the partner's value |
-| **Shrink** juice | Boost juice + mushroom juice | drinker's value − up to 50 %: the smaller the partner's value, the more |
+| **Shrink** juice | Boost juice + Mushroom | drinker's value − up to 50 %: the smaller the partner's value, the more |
 
 So the partner decides how big the step is: boost with a well-endowed partner for a big step, with a small
 one for a small step.
@@ -116,7 +116,7 @@ one for a small step.
 | Balls | Pineapple juice | inherit, boost, shrink |
 | Size | Growth serum | inherit, boost, shrink |
 | Colour | Love | inherit only (cum + love) |
-| Dick type (and shape) | Dick mushroom juice | inherit only |
+| Dick type (and shape) | Dick-shrink | inherit only (see below for changing the shape) |
 | Species | Ice | inherit only (cum + ice) |
 
 Only traits you can see have juices: there are none for stomach, metabolism and energy.
@@ -130,6 +130,17 @@ Notes:
   A juiced kobold is a breeding tool for life. Its children start without juices.
 - If both parents carry a juice for the same trait, chance decides whose counts.
 - A trait set by a juice doesn't mutate.
+
+### Dick shape juices
+
+These two change the **drinker itself, for good**, and so its children too: the bred dick shape (the value
+shown as "Dick shape" in the gene view, 0 to 20) moves **1 point per 10 units**. Small values are short and
+thick, big values long and thin. The juice is used up and doesn't stay in the metabolism.
+
+| Juice | Recipe | Effect on the drinker |
+|---|---|---|
+| **Dick Stretch Juice** | Scrambled egg + Dick-shrink | +1 per 10 units: longer and thinner |
+| **Dick Squash Juice** | Dick Stretch Juice + Mushroom | −1 per 10 units: shorter and thicker |
 
 ## Energy, fat and metabolism
 
@@ -188,7 +199,7 @@ with its amount.
   at its own price, with name and amount above the price:
   - **Food in bulk:** cake, banana split and pineapple popsicle, as a bucket of 100 or a trough of 600 units.
     Price: twice what the food sells for (cake 1000 / 6000, banana split 800 / 4800, popsicle 400 / 2400).
-  - **Every breeding juice:** a bucket of 40 units (one full dose) for 400.
+  - **Every breeding juice:** a bucket of 40 units (one full dose; for the dick shape juices 4 points) for 400.
   - Prices are well above what the contents sell for, so buying to resell doesn't pay.
 - Every shop item shows its name above the price, made readable from its prefab name (e.g. "LV Nipple Patches").
 - Each random slot shows something no other slot shows, as long as there are enough allowed items to go around;

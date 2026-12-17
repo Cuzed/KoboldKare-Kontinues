@@ -432,6 +432,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - EquipmentStoreItem
+  - m_GUID: ed0f6370f73ab8e4a9b09ae3df6b2fdf
+    m_Address: Prefab/ShopDickSquashJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EquipmentStoreItem
+  - m_GUID: 50ec94165c0f57546b23dba8ae4e1de5
+    m_Address: Prefab/ShopDickStretchJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EquipmentStoreItem
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: bae434cba05d81d4b9cb5c181a2fbf2c, type: 2}
   m_SchemaSet:

@@ -311,6 +311,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Reagent
     - default
+  - m_GUID: ad5d73291d488e44fad302e9dbecb982
+    m_Address: Reagent/DickStretchJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reagent
+    - default
+  - m_GUID: 616bbfe6146f1484cadfd113d635c71d
+    m_Address: Reagent/DickSquashJuice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reagent
+    - default
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: bae434cba05d81d4b9cb5c181a2fbf2c, type: 2}
   m_SchemaSet:
