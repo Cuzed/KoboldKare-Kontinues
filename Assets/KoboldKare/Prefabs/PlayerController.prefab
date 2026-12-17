@@ -6914,7 +6914,7 @@ MonoBehaviour:
   - {fileID: 2312310267650196712}
   - {fileID: 2438955338086997588}
   - {fileID: 5398790269032684426}
-  volumeToPixels: 1
+  volumeToPixels: 3
   smoothing: 10
 --- !u!1 &5903853685115301627
 GameObject:

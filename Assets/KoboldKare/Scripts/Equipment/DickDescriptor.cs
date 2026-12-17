@@ -99,8 +99,10 @@ public class DickDescriptor : MonoBehaviour {
         public bool shouldDisableVagina = true;
 
         // KoboldKare Kontinues: pulses of the current orgasm, for the HUD cum bar. cumPulsesLeft 0 = not cumming.
+        // cumQueued counts orgasms waiting for the current one to finish.
         [System.NonSerialized] public int cumPulses;
         [System.NonSerialized] public int cumPulsesLeft;
+        [System.NonSerialized] public int cumQueued;
 
         public void Destroy() {
             GameObject.Destroy(dick.gameObject);
@@ -150,12 +152,12 @@ public class DickDescriptor : MonoBehaviour {
         }
     }
     public IEnumerator CumRoutine(DickSet set) {
-        // Waiting for another dick of this descriptor to finish still counts as a full load.
-        set.cumPulses = 1;
-        set.cumPulsesLeft = 1;
+        // Cumming again before the last orgasm is done waits for it; the cum bar shows a full load meanwhile.
+        set.cumQueued++;
         if (cumming) {
             yield return new WaitUntil(() => !cumming);
         }
+        set.cumQueued--;
 
         cumming = true;
         float ballSize = attachedKobold.GetGenes().ballSize;

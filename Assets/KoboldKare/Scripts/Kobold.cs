@@ -198,9 +198,15 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         float arousal = Mathf.Clamp01(stimulation / stimulationMax);
         foreach (var dickSet in activeDicks) {
             capacity += genes.ballSize;
-            load += dickSet.cumPulsesLeft > 0
-                ? genes.ballSize * dickSet.cumPulsesLeft / dickSet.cumPulses
-                : genes.ballSize * arousal;
+            float fill;
+            if (dickSet.cumPulsesLeft > 0 && dickSet.cumPulses > 0) {
+                fill = Mathf.Clamp01((float)dickSet.cumPulsesLeft / dickSet.cumPulses);
+            } else if (dickSet.cumQueued > 0) {
+                fill = 1f;
+            } else {
+                fill = arousal;
+            }
+            load += genes.ballSize * fill;
         }
         return load;
     }

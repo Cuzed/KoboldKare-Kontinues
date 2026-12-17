@@ -56,6 +56,7 @@ public static class CumBarSetup {
             SerializedObject so = new SerializedObject(display);
             so.FindProperty("fill").objectReferenceValue = fill;
             so.FindProperty("background").objectReferenceValue = background;
+            so.FindProperty("volumeToPixels").floatValue = 3f;
             SerializedProperty hide = so.FindProperty("hideWithoutDick");
             hide.arraySize = bar.transform.childCount;
             for (int i = 0; i < bar.transform.childCount; i++) {

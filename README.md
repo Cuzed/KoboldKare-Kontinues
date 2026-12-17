@@ -144,7 +144,7 @@ Notes:
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,
-  which is the ball size (per dick), so it grows with the balls. It fills with arousal and empties pulse by pulse
+  which is the ball size (per dick, 3 pixels per unit), so it grows with the balls. It fills with arousal and empties pulse by pulse
   while the kobold cums; after cumming it stays empty until arousal builds up again. Hidden without a dick.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
