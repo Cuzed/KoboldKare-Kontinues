@@ -98,6 +98,10 @@ public class DickDescriptor : MonoBehaviour {
 
         public bool shouldDisableVagina = true;
 
+        // KoboldKare Kontinues: pulses of the current orgasm, for the HUD cum bar. cumPulsesLeft 0 = not cumming.
+        [System.NonSerialized] public int cumPulses;
+        [System.NonSerialized] public int cumPulsesLeft;
+
         public void Destroy() {
             GameObject.Destroy(dick.gameObject);
         }
@@ -146,6 +150,9 @@ public class DickDescriptor : MonoBehaviour {
         }
     }
     public IEnumerator CumRoutine(DickSet set) {
+        // Waiting for another dick of this descriptor to finish still counts as a full load.
+        set.cumPulses = 1;
+        set.cumPulsesLeft = 1;
         if (cumming) {
             yield return new WaitUntil(() => !cumming);
         }
@@ -155,6 +162,8 @@ public class DickDescriptor : MonoBehaviour {
         // (1-1/(x/maxInput+1)) * maxPossibleResult
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
+        set.cumPulses = pulses;
+        set.cumPulsesLeft = pulses;
         float pulseDuration = 0.8f;
         for (int i = 0; i < pulses; i++) {
             GameManager.instance.SpawnAudioClipInWorld(set.cumSoundPack, set.dick.transform.position);
@@ -189,6 +198,7 @@ public class DickDescriptor : MonoBehaviour {
                     }
                 }
             }
+            set.cumPulsesLeft = pulses - i - 1;
 
             if (!set.dick.TryGetPenetrable(out Penetrable pennedHole) || !set.inside || pennedHole.GetComponentInParent<GenericReagentContainer>() == null) {
                 if (set.overpenetrated) {

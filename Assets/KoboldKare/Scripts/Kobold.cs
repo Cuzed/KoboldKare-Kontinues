@@ -184,7 +184,27 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     public float stimulationMax = 10f;
     [HideInInspector]
     public float stimulationMin = -20f;
-    
+
+    // KoboldKare Kontinues: the cum load for the HUD cum bar. Capacity is what one orgasm gives (the ball size, per dick).
+    // The load fills with arousal and empties pulse by pulse while cumming. Cumming resets arousal to stimulationMin,
+    // so the bar stays empty for a while afterwards.
+    public float GetCumLoad(out float capacity) {
+        capacity = 0f;
+        float load = 0f;
+        KoboldGenes genes = GetGenes();
+        if (genes == null) {
+            return 0f;
+        }
+        float arousal = Mathf.Clamp01(stimulation / stimulationMax);
+        foreach (var dickSet in activeDicks) {
+            capacity += genes.ballSize;
+            load += dickSet.cumPulsesLeft > 0
+                ? genes.ballSize * dickSet.cumPulsesLeft / dickSet.cumPulses
+                : genes.ballSize * arousal;
+        }
+        return load;
+    }
+
     private float lastPumpTime = 0f;
     public bool grabbed { get; private set; }
     private List<Vector3> savedJointAnchors = new List<Vector3>();

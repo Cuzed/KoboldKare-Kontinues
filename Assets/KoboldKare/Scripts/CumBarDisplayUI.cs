@@ -1,0 +1,66 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// KoboldKare Kontinues: HUD bar under the metabolism bar that shows the cum load (Kobold.GetCumLoad).
+// Like the belly and metabolism bars it is 1 pixel per unit, so the frame grows with the balls. It fills with arousal
+// and empties pulse by pulse while the kobold cums. Hidden (and taken out of the layout) without a dick.
+// Created in the player prefab by CumBarSetup.
+public class CumBarDisplayUI : MonoBehaviour {
+    [SerializeField] private RectTransform fill;
+    [SerializeField] private RectTransform background;
+    [SerializeField] private GameObject[] hideWithoutDick;
+    [SerializeField] private float volumeToPixels = 1f;
+    [SerializeField] private float smoothing = 10f;
+    private const float maxPixels = 3000f;
+
+    private Kobold kobold;
+    private LayoutElement layoutElement;
+    private bool colorSet;
+    private bool? shown;
+
+    private void Awake() {
+        layoutElement = GetComponent<LayoutElement>();
+    }
+
+    private void OnEnable() {
+        kobold = GetComponentInParent<Kobold>();
+    }
+
+    private void Update() {
+        if (kobold == null) {
+            kobold = GetComponentInParent<Kobold>();
+            if (kobold == null) {
+                return;
+            }
+        }
+        if (!colorSet && ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+            Color color = cum.GetColor();
+            color.a = 1f;
+            fill.GetComponent<Image>().color = color;
+            colorSet = true;
+        }
+
+        float load = kobold.GetCumLoad(out float capacity);
+        SetShown(capacity > 0f);
+        float t = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
+        SetWidth(fill, Mathf.Min(load * volumeToPixels, maxPixels), t);
+        SetWidth(background, Mathf.Min(capacity * volumeToPixels, maxPixels), t);
+    }
+
+    private void SetShown(bool show) {
+        if (shown == show) {
+            return;
+        }
+        shown = show;
+        foreach (GameObject obj in hideWithoutDick) {
+            obj.SetActive(show);
+        }
+        if (layoutElement != null) {
+            layoutElement.ignoreLayout = !show;
+        }
+    }
+
+    private static void SetWidth(RectTransform rect, float width, float t) {
+        rect.sizeDelta = new Vector2(Mathf.Lerp(rect.sizeDelta.x, width, t), rect.sizeDelta.y);
+    }
+}
