@@ -39,12 +39,13 @@ different: 25 %. The difference counts breast, dick size, balls, size, colour, d
 metabolism and energy are left out of mutations entirely (they never mutate either). A mutant is a copy like
 any other child, but:
 
-- it always has a dick: a mutant copied from a parent without one always gets one (never "none");
-- its **dick type** (about 70 %) and/or **species** (about 50 %, only with other species installed) changes;
-  at least one of the two always does,
+- in **half of the mutants** the **dick type** (about 70 %) and/or **species** (about 50 %, only with other
+  species installed) changes, at least one of the two; such a mutant always has a dick (one copied from a
+  parent without one gets one). The other half keeps dick type and species and only mutates the rest below,
 - its **colour** changes in about 30 % of mutants (new hue, brightness and saturation),
 - at least one body trait (breast, dick size, balls, size) moves a lot: up in 65 %, down in 35 % of cases,
-  sometimes a second one too:
+  sometimes a second one too. A trait with a **boost or shrink juice** is **3x as likely** to be the one, and
+  leans the juice's way: a shrink juiced trait mutates down in 65 %, up in 35 %:
 
 | Strength | Chance | Change |
 |---|---|---|
@@ -129,7 +130,8 @@ Notes:
 - Juices stay in the metabolism **for good**, so a kobold needs a bigger metabolism (yogurt) to carry several.
   A juiced kobold is a breeding tool for life. Its children start without juices.
 - If both parents carry a juice for the same trait, chance decides whose counts.
-- A trait set by a juice doesn't mutate.
+- A trait set by an **inherit** juice doesn't mutate. Boost and shrink juiced traits do, and mutations prefer
+  them (see Mutants).
 
 ### Dick shape juices
 

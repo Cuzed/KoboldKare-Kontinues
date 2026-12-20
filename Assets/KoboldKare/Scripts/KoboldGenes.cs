@@ -185,7 +185,9 @@ public class KoboldGenes {
     // Mutation strength tiers for body traits: chance, then change range (+0.5 = 50% bigger, or 1/1.5 smaller).
     public static float strongChance = 0.3f;
     public static float extremeChance = 0.1f;       // the rest (60 %) is noticeable
-    public static float growChance = 0.65f;          // a body mutation grows the trait, otherwise it shrinks
+    public static float growChance = 0.65f;          // a body mutation grows the trait, otherwise it shrinks (flipped for shrink juice)
+    public static float typeMutationChance = 0.5f;   // share of mutants whose dick type and/or species changes
+    public static int juicedMutationWeight = 3;      // a boost/shrink juiced trait is this much likelier to be the mutated one
     public static Vector2 noticeableRange = new Vector2(0.25f, 0.5f);
     public static Vector2 strongRange = new Vector2(0.5f, 1f);
     public static Vector2 extremeRange = new Vector2(1f, 3f);
@@ -432,7 +434,10 @@ public class KoboldGenes {
 
         // 2. Juices. A juiced trait is decided by the drinker, whichever parent the rest comes from.
         //    If both parents are juiced for the same trait, chance decides whose juice counts.
+        // Inherited traits are locked (an exact copy, never mutated). Boost/shrink juiced traits are not: mutations
+        // prefer them and lean the juice's way (steered).
         var locked = new bool[TraitCount];
+        var steered = new JuiceMark[TraitCount];
         for (int i = 0; i < TraitCount; i++) {
             Trait trait = (Trait)i;
             JuiceMark markA = a.GetMark(trait);
@@ -453,10 +458,11 @@ public class KoboldGenes {
                     continue;
                 }
                 c.CopyTrait(drinker, trait);
+                locked[i] = true;
             } else {
                 c.SetBodyValue(trait, Juiced(mark, drinker.GetBodyValue(trait), partner.GetBodyValue(trait), strength));
+                steered[i] = mark;
             }
-            locked[i] = true;
             log.Append($"; {traitNames[i]}: {mark} {strength:P0} from {who}");
         }
 
@@ -474,7 +480,7 @@ public class KoboldGenes {
         log.Append($"; difference {distance:P0}, mutant chance {mutantChance:P0}");
         if (Random.Range(0f, 1f) < mutantChance) {
             log.Append("; MUTANT:");
-            c.Mutate(locked, log);
+            c.Mutate(locked, steered, log);
         } else if (!locked[(int)Trait.DickType]) {
             c.RollDick(fromA ? b : a, log);
         }
@@ -508,7 +514,6 @@ public class KoboldGenes {
         return Mathf.Min(mutantChancePerDistance * Mathf.Clamp01(distance), maxMutantChance);
     }
 
-    // Changes the dick type and/or species, maybe the colour, and one or two body traits. Juiced traits stay.
     // Normal (non-mutant) children: with a dick there's a chance to be born without one; without, the same chance to
     // get the partner's dick. If neither parent has one, the child has none either.
     private void RollDick(KoboldGenes partner, System.Text.StringBuilder log) {
@@ -524,14 +529,58 @@ public class KoboldGenes {
         }
     }
 
-    private void Mutate(bool[] locked, System.Text.StringBuilder log) {
+    // Half of the mutants (typeMutationChance) change the dick type and/or species; every mutant maybe the colour and
+    // one or two body traits. Inherited traits (locked) stay. Boost/shrink juiced traits (steered) are likelier to be
+    // the mutated body trait and lean the juice's way.
+    private void Mutate(bool[] locked, JuiceMark[] steered, System.Text.StringBuilder log) {
+        if (Random.Range(0f, 1f) < typeMutationChance) {
+            MutateType(locked, log);
+        }
+
+        if (!locked[(int)Trait.Color] && Random.Range(0f, 1f) < colorMutationChance) {
+            float jump = Random.Range(minHueJump, 256f - minHueJump);
+            hue = (byte)Mathf.RoundToInt(Mathf.Repeat(hue + jump, 256f));
+            brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+            saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+            MarkMutated(Trait.Color);
+            log.Append($" color -> hue {hue}");
+        }
+
+        var candidates = new List<Trait>();
+        var weights = new List<int>();
+        int totalWeight = 0;
+        for (int i = 0; i < BodyTraitCount; i++) {
+            if (!locked[i] && IsMutationTrait((Trait)i)) {
+                int weight = steered[i] != JuiceMark.None ? juicedMutationWeight : 1;
+                candidates.Add((Trait)i);
+                weights.Add(weight);
+                totalWeight += weight;
+            }
+        }
+        int count = Random.Range(0f, 1f) < secondTraitChance ? 2 : 1;
+        for (int n = 0; n < count && candidates.Count > 0; n++) {
+            int roll = Random.Range(0, totalWeight);
+            int index = 0;
+            while (roll >= weights[index]) {
+                roll -= weights[index];
+                index++;
+            }
+            Trait trait = candidates[index];
+            totalWeight -= weights[index];
+            candidates.RemoveAt(index);
+            weights.RemoveAt(index);
+            MutateBody(trait, steered[(int)trait], log);
+        }
+    }
+
+    // A new dick type and/or species, at least one of the two. A mutant without a dick always gets one here.
+    private void MutateType(bool[] locked, System.Text.StringBuilder log) {
         int speciesCount = GameManager.GetPlayerDatabase().GetValidPrefabReferenceInfos().Count;
         int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
         bool hasDick = dickEquip != CommandDick.unEquipID;
         bool canDick = !locked[(int)Trait.DickType] && (hasDick ? dickCount > 1 : dickCount > 0);
         bool canSpecies = !locked[(int)Trait.Species] && speciesCount > 1;
 
-        // Mutants always have a dick: one without always gets one.
         bool newDick = canDick && (!hasDick || Random.Range(0f, 1f) < dickTypeMutationChance);
         bool newSpecies = canSpecies && Random.Range(0f, 1f) < speciesMutationChance;
         // At least one of the two always changes.
@@ -555,32 +604,10 @@ public class KoboldGenes {
             MarkMutated(Trait.Species);
             log.Append($" species -> {species}");
         }
-
-        if (!locked[(int)Trait.Color] && Random.Range(0f, 1f) < colorMutationChance) {
-            float jump = Random.Range(minHueJump, 256f - minHueJump);
-            hue = (byte)Mathf.RoundToInt(Mathf.Repeat(hue + jump, 256f));
-            brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
-            saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
-            MarkMutated(Trait.Color);
-            log.Append($" color -> hue {hue}");
-        }
-
-        var candidates = new List<Trait>();
-        for (int i = 0; i < BodyTraitCount; i++) {
-            if (!locked[i] && IsMutationTrait((Trait)i)) {
-                candidates.Add((Trait)i);
-            }
-        }
-        int count = Random.Range(0f, 1f) < secondTraitChance ? 2 : 1;
-        for (int n = 0; n < count && candidates.Count > 0; n++) {
-            int index = Random.Range(0, candidates.Count);
-            Trait trait = candidates[index];
-            candidates.RemoveAt(index);
-            MutateBody(trait, log);
-        }
     }
 
-    private void MutateBody(Trait trait, System.Text.StringBuilder log) {
+    // Grows in growChance of the cases, shrinks otherwise; a shrink juice flips that.
+    private void MutateBody(Trait trait, JuiceMark juice, System.Text.StringBuilder log) {
         float roll = Random.Range(0f, 1f);
         Vector2 range = roll < extremeChance ? extremeRange : roll < extremeChance + strongChance ? strongRange : noticeableRange;
         string tier = roll < extremeChance ? "extreme" : roll < extremeChance + strongChance ? "strong" : "noticeable";
@@ -588,7 +615,7 @@ public class KoboldGenes {
         mutationTiers = (ushort)((mutationTiers & ~(3 << ((int)trait * 2))) | (tierLevel << ((int)trait * 2)));
         float amount = Random.Range(range.x, range.y);
         float value = GetBodyValue(trait);
-        bool up = Random.Range(0f, 1f) < growChance;
+        bool up = Random.Range(0f, 1f) < (juice == JuiceMark.Shrink ? 1f - growChance : growChance);
         // Growing works from the typical value at least, so a tiny value can still jump; shrinking divides.
         float newValue = up ? value + amount * Mathf.Max(value, traitTypical[(int)trait] * 0.5f) : value / (1f + amount);
         SetBodyValue(trait, newValue);
