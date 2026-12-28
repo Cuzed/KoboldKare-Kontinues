@@ -52,6 +52,7 @@ public static class KoboldGenesBitBufferExtension {
         buffer.AddUShort(HalfPrecision.Quantize(genes.thicknessBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.ballBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.sizeBoost));
+        buffer.AddByte((byte)genes.keyword);
     }
     public static KoboldGenes ReadKoboldGenes(this BitBuffer buffer) {
         if (!buffer.ReadBool()) {
@@ -85,7 +86,8 @@ public static class KoboldGenesBitBufferExtension {
             dickBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             thicknessBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             ballBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
-            sizeBoost = HalfPrecision.Dequantize(buffer.ReadUShort())
+            sizeBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
+            keyword = (KoboldKeyword)buffer.ReadByte()
         };
     }
 }
@@ -134,6 +136,12 @@ public class KoboldGenes {
     // Breeder: lays many small eggs (one per bit of egg mass) instead of one big egg once all cum is digested.
     // Not inherited: every kobold (random or bred) is a breeder by a 50/50 coin flip.
     public bool breeder;
+    // Keyword: rare trait only a mutation gives, passed on only between clones (see KoboldKeywords).
+    public KoboldKeyword keyword;
+    // Bit in `mutations` (after the traits): the keyword came from this kobold's own mutation.
+    private const int keywordMutationBit = 15;
+
+    public bool HasNewKeyword => (mutations & (1 << keywordMutationBit)) != 0;
 
     public JuiceMark GetMark(Trait trait) {
         return (JuiceMark)((juiceMarks >> ((int)trait * 2)) & 3u);
@@ -388,6 +396,7 @@ public class KoboldGenes {
         mutationsDown = 0;
         mutationsUp = 0;
         breeder = Random.Range(0f, 1f) < 0.5f;
+        keyword = KoboldKeyword.None;
         if (string.IsNullOrEmpty(koboldName) && GameManager.GetPlayerDatabase().TryGetRandom(out var info)) {
             koboldName = info.GetKey();
         }
@@ -413,6 +422,7 @@ public class KoboldGenes {
             single.mutationsDown = 0;
             single.mutationsUp = 0;
             single.breeder = Random.Range(0f, 1f) < 0.5f;
+            single.keyword = KoboldKeyword.None;
             return single;
         }
 
@@ -474,13 +484,26 @@ public class KoboldGenes {
         c.dickThickness = Mathf.Max(c.dickThickness * (1f + Noise(noise)), 0.01f);
         c.hue = (byte)Mathf.RoundToInt(Mathf.Repeat(c.hue + Noise(hueNoise), 256f));
 
-        // 4. Maybe a mutant: the more different the parents, the likelier.
+        // 4. The keyword stays only between clones (copied parent has it, parents nearly identical).
+        if (c.keyword != KoboldKeyword.None) {
+            float cloneDistance = GeneticDistance(a, b, false);
+            if (cloneDistance >= KoboldKeywords.cloneDistance) {
+                c.keyword = KoboldKeyword.None;
+            }
+            log.Append($"; keyword {KoboldKeywords.Name((fromA ? a : b).keyword)} {(c.keyword != KoboldKeyword.None ? "kept" : "lost")} (clone difference {cloneDistance:P0})");
+        }
+
+        // 5. Maybe a mutant: the more different the parents, the likelier. Some mutations are a keyword instead.
         float distance = GeneticDistance(a, b);
         float mutantChance = MutantChance(distance);
         log.Append($"; difference {distance:P0}, mutant chance {mutantChance:P0}");
         if (Random.Range(0f, 1f) < mutantChance) {
             log.Append("; MUTANT:");
-            c.Mutate(locked, steered, log);
+            if (Random.Range(0f, 1f) < KoboldKeywords.keywordChance) {
+                c.MutateKeyword(KoboldKeywords.Random(), log);
+            } else {
+                c.Mutate(locked, steered, log);
+            }
         } else if (!locked[(int)Trait.DickType]) {
             c.RollDick(fromA ? b : a, log);
         }
@@ -538,12 +561,7 @@ public class KoboldGenes {
         }
 
         if (!locked[(int)Trait.Color] && Random.Range(0f, 1f) < colorMutationChance) {
-            float jump = Random.Range(minHueJump, 256f - minHueJump);
-            hue = (byte)Mathf.RoundToInt(Mathf.Repeat(hue + jump, 256f));
-            brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
-            saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
-            MarkMutated(Trait.Color);
-            log.Append($" color -> hue {hue}");
+            MutateColor(log);
         }
 
         var candidates = new List<Trait>();
@@ -606,16 +624,63 @@ public class KoboldGenes {
         }
     }
 
+    // A new hue at least minHueJump away, with new brightness and saturation.
+    private void MutateColor(System.Text.StringBuilder log) {
+        float jump = Random.Range(minHueJump, 256f - minHueJump);
+        hue = (byte)Mathf.RoundToInt(Mathf.Repeat(hue + jump, 256f));
+        brightness = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+        saturation = (byte)Mathf.RoundToInt((float)NextGaussian(128f, 35f, 0f, 255f));
+        MarkMutated(Trait.Color);
+        log.Append($" color -> hue {hue}");
+    }
+
+    // A keyword mutation: the keyword decides what changes (see KoboldKeywords.Definition). Replaces an older keyword.
+    private void MutateKeyword(KoboldKeyword newKeyword, System.Text.StringBuilder log) {
+        KoboldKeywords.Definition d = KoboldKeywords.Get(newKeyword);
+        keyword = newKeyword;
+        mutations |= (ushort)(1 << keywordMutationBit);
+        log.Append($" keyword {d.name}");
+        bool hasDick = dickEquip != CommandDick.unEquipID;
+        if (d.dick == KoboldKeywords.DickRule.Ensure && !hasDick) {
+            int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
+            if (dickCount > 0) {
+                dickEquip = (short)Random.Range(1, dickCount + 1);
+                MarkMutated(Trait.DickType);
+                log.Append($" dick type -> {dickEquip}");
+            }
+        } else if (d.dick == KoboldKeywords.DickRule.Remove && hasDick) {
+            dickEquip = CommandDick.unEquipID;
+            MarkMutated(Trait.DickType);
+            log.Append(" dick removed");
+        }
+        if (d.boostTrait.HasValue) {
+            Trait trait = d.boostTrait.Value;
+            MutateBodyFixed(trait, d.boostTier, true, log);
+            if (GetBodyValue(trait) < d.minimum) {
+                SetBodyValue(trait, d.minimum);
+                log.Append($" (raised to minimum {d.minimum:0})");
+            }
+        }
+        if (d.newColor) {
+            MutateColor(log);
+        }
+    }
+
     // Grows in growChance of the cases, shrinks otherwise; a shrink juice flips that.
     private void MutateBody(Trait trait, JuiceMark juice, System.Text.StringBuilder log) {
         float roll = Random.Range(0f, 1f);
-        Vector2 range = roll < extremeChance ? extremeRange : roll < extremeChance + strongChance ? strongRange : noticeableRange;
-        string tier = roll < extremeChance ? "extreme" : roll < extremeChance + strongChance ? "strong" : "noticeable";
         int tierLevel = roll < extremeChance ? 3 : roll < extremeChance + strongChance ? 2 : 1;
+        bool up = Random.Range(0f, 1f) < (juice == JuiceMark.Shrink ? 1f - growChance : growChance);
+        MutateBodyFixed(trait, tierLevel, up, log);
+    }
+
+    // tierLevel: 1 noticeable, 2 strong, 3 extreme.
+    private void MutateBodyFixed(Trait trait, int tierLevel, bool up, System.Text.StringBuilder log) {
+        Vector2 range = tierLevel >= 3 ? extremeRange : tierLevel == 2 ? strongRange : noticeableRange;
+        string tier = tierLevel >= 3 ? "extreme" : tierLevel == 2 ? "strong" : "noticeable";
         mutationTiers = (ushort)((mutationTiers & ~(3 << ((int)trait * 2))) | (tierLevel << ((int)trait * 2)));
         float amount = Random.Range(range.x, range.y);
         float value = GetBodyValue(trait);
-        bool up = Random.Range(0f, 1f) < (juice == JuiceMark.Shrink ? 1f - growChance : growChance);
         // Growing works from the typical value at least, so a tiny value can still jump; shrinking divides.
         float newValue = up ? value + amount * Mathf.Max(value, traitTypical[(int)trait] * 0.5f) : value / (1f + amount);
         SetBodyValue(trait, newValue);
@@ -637,14 +702,15 @@ public class KoboldGenes {
         return trait != Trait.Stomach && trait != Trait.Metabolism && trait != Trait.Energy;
     }
 
-    public static float GeneticDistance(KoboldGenes a, KoboldGenes b) {
+    // countDickType false: for the keyword clone check, where a dick more or less doesn't matter.
+    public static float GeneticDistance(KoboldGenes a, KoboldGenes b, bool countDickType = true) {
         if (a == null || b == null) {
             return 0f;
         }
         a = a.WithoutBoosts();
         b = b.WithoutBoosts();
         float sum = 0f;
-        int counted = 3; // colour, dick type, species
+        int counted = countDickType ? 3 : 2; // colour, dick type, species
         for (int i = 0; i < BodyTraitCount; i++) {
             if (!IsMutationTrait((Trait)i)) {
                 continue;
@@ -657,7 +723,9 @@ public class KoboldGenes {
         }
         int hueDiff = Mathf.Abs(a.hue - b.hue);
         sum += Mathf.Clamp01(Mathf.Min(hueDiff, 256 - hueDiff) / 96f);
-        sum += a.dickEquip == b.dickEquip ? 0f : 1f;
+        if (countDickType) {
+            sum += a.dickEquip == b.dickEquip ? 0f : 1f;
+        }
         sum += a.species == b.species ? 0f : 1f;
         return sum / counted;
     }
@@ -735,6 +803,7 @@ public class KoboldGenes {
         rootNode["mutationsDown"] = (int)mutationsDown;
         rootNode["mutationsUp"] = (int)mutationsUp;
         rootNode["breeder"] = breeder;
+        rootNode["keyword"] = keyword.ToString();
         rootNode["breastBoost"] = breastBoost;
         rootNode["dickBoost"] = dickBoost;
         rootNode["thicknessBoost"] = thicknessBoost;
@@ -776,6 +845,8 @@ public class KoboldGenes {
         mutationsUp = (ushort)rootNode["mutationsUp"].AsInt;
         // Saves from before breeders existed: decided once by chance, then saved.
         breeder = rootNode.HasKey("breeder") ? rootNode["breeder"].AsBool : Random.Range(0f, 1f) < 0.5f;
+        // Saved by name, so the order of keywords can change. Older saves and unknown names: none.
+        KoboldKeywords.TryParse(rootNode["keyword"], out keyword);
         // Saves from before boosts existed: everything counts as bred.
         breastBoost = rootNode["breastBoost"].AsFloat;
         dickBoost = rootNode["dickBoost"].AsFloat;
@@ -802,6 +873,9 @@ public class KoboldGenes {
                 text.Append(text.Length > 0 ? ", " : "").Append(traitNames[i]);
             }
         }
+        if (HasNewKeyword) {
+            text.Append(text.Length > 0 ? ", " : "").Append($"keyword {KoboldKeywords.Name(keyword)}");
+        }
         return text.Length > 0 ? text.ToString() : "none";
     }
 
@@ -824,6 +898,7 @@ public class KoboldGenes {
            dickThickness: {dickThickness}
            species: {species}
            breeder: {breeder}
+           keyword: {KoboldKeywords.Name(keyword)}
            juices: {MarksText()}
            mutated: {MutationsText()}
            temporary boosts (breast/dick size/dick shape/balls/size): {breastBoost:0.00}/{dickBoost:0.00}/{thicknessBoost:0.00}/{ballBoost:0.00}/{sizeBoost:0.00}";

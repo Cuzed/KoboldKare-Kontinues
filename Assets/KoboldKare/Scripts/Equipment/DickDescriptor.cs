@@ -151,7 +151,8 @@ public class DickDescriptor : MonoBehaviour {
             attachedKobold = null;
         }
     }
-    public IEnumerator CumRoutine(DickSet set) {
+    // loadMultiplier: how much more than the ball size this orgasm gives (Hyper keyword).
+    public IEnumerator CumRoutine(DickSet set, float loadMultiplier = 1f) {
         // Cumming again before the last orgasm is done waits for it; the cum bar shows a full load meanwhile.
         set.cumQueued++;
         if (cumming) {
@@ -164,11 +165,23 @@ public class DickDescriptor : MonoBehaviour {
         // (1-1/(x/maxInput+1)) * maxPossibleResult
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
+        float pulseDuration = 0.8f;
+        // KoboldKare Kontinues: keywords. Cannon cums in one stream: many short pulses over the same time, and more.
+        KoboldKeyword keyword = attachedKobold.GetGenes().keyword;
+        int soundEvery = 1;
+        if (keyword == KoboldKeyword.Cannon) {
+            pulses *= KoboldKeywordEffects.cannonStreamFactor;
+            pulseDuration /= KoboldKeywordEffects.cannonStreamFactor;
+            loadMultiplier *= KoboldKeywordEffects.cannonLoadMultiplier;
+            soundEvery = KoboldKeywordEffects.cannonStreamFactor;
+        }
+        float pulseVolume = ballSize * loadMultiplier / pulses;
         set.cumPulses = pulses;
         set.cumPulsesLeft = pulses;
-        float pulseDuration = 0.8f;
         for (int i = 0; i < pulses; i++) {
-            GameManager.instance.SpawnAudioClipInWorld(set.cumSoundPack, set.dick.transform.position);
+            if (i % soundEvery == 0) {
+                GameManager.instance.SpawnAudioClipInWorld(set.cumSoundPack, set.dick.transform.position);
+            }
             float pulseStartTime = Time.time;
             while (Time.time < pulseStartTime+pulseDuration) {
                 float t = ((Time.time - pulseStartTime) / pulseDuration);
@@ -210,7 +223,7 @@ public class DickDescriptor : MonoBehaviour {
                 if (MozzarellaPool.instance.TryInstantiate(out Mozzarella mozzarella)) {
                     ReagentContents alloc = new ReagentContents();
                     if (ReagentDatabase.TryGetAsset("Cum", out var cum)) {
-                        alloc.AddMix(cum.GetReagent(attachedKobold.GetGenes().ballSize / pulses));
+                        alloc.AddMix(cum.GetReagent(pulseVolume));
                     }
                     mozzarella.SetVolumeMultiplier(alloc.volume*2f);
                     Color color = alloc.GetColor();
@@ -251,13 +264,17 @@ public class DickDescriptor : MonoBehaviour {
             if (attachedKobold.photonView.IsMine) {
                 ReagentContents alloc = new ReagentContents();
                 if (ReagentDatabase.TryGetAsset("Cum", out var cum)) {
-                    alloc.AddMix(cum.GetReagent(attachedKobold.GetGenes().ballSize / pulses));
+                    alloc.AddMix(cum.GetReagent(pulseVolume));
                 }
 
                 BitBuffer reagentBuffer = new BitBuffer(4);
                 reagentBuffer.AddReagentContents(alloc);
-                container.photonView.RPC(nameof(GenericReagentContainer.AddMixRPC), RpcTarget.All, reagentBuffer,
+                // Inflator: like the inflator pump, the belly stretches to take it all (the stomach grows for good).
+                string mix = KoboldKeywordEffects.ForcesCumIn(keyword) && container.TryGetComponent(out Kobold _)
+                    ? nameof(GenericReagentContainer.ForceMixRPC) : nameof(GenericReagentContainer.AddMixRPC);
+                container.photonView.RPC(mix, RpcTarget.All, reagentBuffer,
                     attachedKobold.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+                KoboldKeywordEffects.OnCumInto(attachedKobold, container, pulseVolume);
             }
         }
         cumming = false;

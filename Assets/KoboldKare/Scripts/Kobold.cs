@@ -226,7 +226,10 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     public bool grabbed { get; private set; }
     private List<Vector3> savedJointAnchors = new List<Vector3>();
     private float arousal = 0f;
-    
+    public float Arousal => arousal;
+    // KoboldKare Kontinues: live effects of the kobold's keyword (see KoboldKeywordEffects).
+    public KoboldKeywordEffects keywordEffects { get; private set; }
+
     private ReagentContents consumedReagents;
     private ReagentContents addbackReagents;
     private static Collider[] colliders = new Collider[32];
@@ -316,12 +319,20 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                 PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
             }
         }
+        float loadMultiplier = keywordEffects.TakeOrgasmLoadMultiplier();
         foreach(var dickSet in activeDicks) {
             // TODO: This is a really, really terrible way to make a dick cum lol. Clean this up.
-            dickSet.descriptor.StartCoroutine(dickSet.descriptor.CumRoutine(dickSet));
+            dickSet.descriptor.StartCoroutine(dickSet.descriptor.CumRoutine(dickSet, loadMultiplier));
         }
         PumpUpDick(1f);
         stimulation = stimulationMin;
+        keywordEffects.OnOrgasm();
+    }
+
+    // KoboldKare Kontinues: cum from a kobold with a keyword (Aphrodisiac, Nourishing) reached this kobold's belly.
+    [PunRPC]
+    public void KeywordCumReceivedRPC(byte giverKeyword, float volume) {
+        keywordEffects.OnCumReceived((KoboldKeyword)giverKeyword, volume);
     }
 
     public bool TryConsumeEnergy(byte amount) {
@@ -422,9 +433,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                     inflatableDick.SetDickThickness(newGenes.dickThickness);
                 }
             }
-            dickSet.dickSizeInflater.SetSize(0.5f+Mathf.Log(1f + newGenes.dickSize / 20f, 2f), dickSet.descriptor);
             dickSet.ballSizeInflater.SetSize(0.5f+Mathf.Log(1f + newGenes.ballSize / 20f, 2f), dickSet.descriptor);
         }
+        ApplyDickAndBreastSize(newGenes);
         grabber.SetMaxGrabCount(newGenes.grabCount);
         if (ragdoller.ragdolled) {
             sizeInflater.SetSizeInstant(Mathf.Max(Mathf.Log(1f + newGenes.baseSize / 20f, 2f), 0.2f));
@@ -433,11 +444,46 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
 
         fatnessInflater.SetSize(Mathf.Log(1f + newGenes.fatSize / 20f, 2f), this);
-        boobsInflater.SetSize(Mathf.Log(1f + newGenes.breastSize / 20f, 2f), this);
         bellyContainer.maxVolume = newGenes.bellySize;
         metabolizedContents.SetMaxVolume(newGenes.metabolizeCapacitySize);
-        Vector4 hbcs = new Vector4(newGenes.hue/255f, newGenes.brightness/255f, 0.5f, newGenes.saturation/255f);
-        Vector4 chbcs = new Vector4(newGenes.clothingHue/255f, newGenes.brightness/255f, 0.5f, newGenes.saturation/255f);
+        ApplyColor(newGenes);
+
+        energyChanged?.Invoke(energy, newGenes.maxEnergy);
+        base.SetGenes(newGenes);
+    }
+
+    // KoboldKare Kontinues: keyword looks (Swell, Inflatee, Chameleon) changed; apply them to the current genes.
+    public void RefreshKeywordDisplay(bool sizes, bool color) {
+        KoboldGenes genes = GetGenes();
+        if (genes == null) {
+            return;
+        }
+        if (sizes) {
+            ApplyDickAndBreastSize(genes);
+        }
+        if (color) {
+            ApplyColor(genes);
+        }
+    }
+
+    // Bred value plus what the keyword adds for show (see KoboldKeywordEffects).
+    private void ApplyDickAndBreastSize(KoboldGenes genes) {
+        float dickSize = genes.dickSize + (keywordEffects != null ? keywordEffects.dickBonus : 0f);
+        float breastSize = genes.breastSize + (keywordEffects != null ? keywordEffects.breastBonus : 0f);
+        foreach (var dickSet in activeDicks) {
+            dickSet.dickSizeInflater.SetSize(0.5f+Mathf.Log(1f + dickSize / 20f, 2f), dickSet.descriptor);
+        }
+        boobsInflater.SetSize(Mathf.Log(1f + breastSize / 20f, 2f), this);
+    }
+
+    private void ApplyColor(KoboldGenes newGenes) {
+        byte hue = newGenes.hue, brightness = newGenes.brightness, saturation = newGenes.saturation;
+        if (keywordEffects != null) {
+            keywordEffects.GetShownColor(newGenes, out hue, out brightness, out saturation);
+            keywordEffects.MarkColorApplied(hue, brightness, saturation);
+        }
+        Vector4 hbcs = new Vector4(hue/255f, brightness/255f, 0.5f, saturation/255f);
+        Vector4 chbcs = new Vector4(newGenes.clothingHue/255f, brightness/255f, 0.5f, saturation/255f);
         // Set color
         foreach (Renderer r in koboldBodyRenderers) {
             if (r == null) {
@@ -464,9 +510,6 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                 }
             }
         }
-
-        energyChanged?.Invoke(energy, newGenes.maxEnergy);
-        base.SetGenes(newGenes);
     }
     private void Awake() {
         if (initialized) {
@@ -477,6 +520,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         usableColliderComparer = new UsableColliderComparer();
         consumedReagents = new ReagentContents();
         addbackReagents = new ReagentContents();
+        keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
         metabolizedContents = new ReagentContents(20f);

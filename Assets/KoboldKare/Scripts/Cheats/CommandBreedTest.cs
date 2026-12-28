@@ -28,6 +28,8 @@ public class CommandBreedTest : Command {
         KoboldGenes b = partner.GetGenes();
 
         int mutants = 0;
+        int newKeywords = 0;
+        var keywordCounts = new int[KoboldKeywords.Count + 1];
         var mutated = new int[KoboldGenes.TraitCount];
         var sum = new float[KoboldGenes.BodyTraitCount];
         var min = new float[KoboldGenes.BodyTraitCount];
@@ -44,6 +46,12 @@ public class CommandBreedTest : Command {
                 KoboldGenes child = KoboldGenes.Mix(a, b);
                 if (child.mutations != 0) {
                     mutants++;
+                }
+                if (child.keyword != KoboldKeyword.None) {
+                    keywordCounts[(int)child.keyword]++;
+                    if (child.HasNewKeyword) {
+                        newKeywords++;
+                    }
                 }
                 for (int t = 0; t < KoboldGenes.TraitCount; t++) {
                     if (child.IsMutated((KoboldGenes.Trait)t)) {
@@ -72,6 +80,19 @@ public class CommandBreedTest : Command {
                               $"children avg {sum[t] / count:0.0} ({min[t]:0.0}..{max[t]:0.0}), mutated {mutated[t]}x");
         }
         output.AppendLine($"Mutated: color {mutated[(int)KoboldGenes.Trait.Color]}x, dick type {mutated[(int)KoboldGenes.Trait.DickType]}x, species {mutated[(int)KoboldGenes.Trait.Species]}x");
+
+        // Keywords: what the parents have, whether they count as clones, and what the children got.
+        float cloneDistance = KoboldGenes.GeneticDistance(a, b, false);
+        bool clones = cloneDistance < KoboldKeywords.cloneDistance;
+        output.AppendLine($"Keywords: you {KoboldKeywords.Name(a.keyword)}, partner {KoboldKeywords.Name(b.keyword)} · " +
+                          $"clone difference {cloneDistance:P0} ({(clones ? "clones, keywords are passed on" : $"not clones, needs under {KoboldKeywords.cloneDistance:P0}")})");
+        var got = new StringBuilder();
+        for (int i = 1; i < keywordCounts.Length; i++) {
+            if (keywordCounts[i] > 0) {
+                got.Append(got.Length > 0 ? ", " : "").Append($"{KoboldKeywords.Name((KoboldKeyword)i)} {keywordCounts[i]}x");
+            }
+        }
+        output.AppendLine($"Children with keywords: {(got.Length > 0 ? got.ToString() : "none")} ({newKeywords} new by mutation)");
     }
 
     private static Kobold FindTarget(Kobold k) {

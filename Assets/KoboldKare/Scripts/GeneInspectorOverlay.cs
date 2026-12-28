@@ -211,6 +211,10 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += lineHeight;
         Text(0f, contentWidth, $"<color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
+        if (g.keyword != KoboldKeyword.None) {
+            Text(0f, contentWidth, (g.HasNewKeyword ? "★ " : "") + KoboldKeywords.RichText(g.keyword), dimColor);
+            y += lineHeight;
+        }
 
         // What is inside the kobold: belly (cum, eggs, drinks being digested) and the metabolism.
         y += groupGap;

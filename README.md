@@ -58,6 +58,36 @@ The gene view marks what mutated, coloured by how strong it was: **★ mutated**
 mutated before this existed show ★ mutated or no arrow. Use breeding juices to take a mutant's new trait into
 your line.
 
+### Keywords
+
+Keywords are rare traits a kobold can **only get by mutation**: **60 % of mutations** are a keyword instead of
+the usual mutation, all keywords equally likely. The keyword decides what that mutation changes (see the table).
+A kobold has at most one keyword; a new one replaces the old.
+
+- A keyword is passed on **only between clones**: the child must copy the parent with the keyword, and both
+  parents must differ by **less than 8 %** (the gene difference without dick type, so a clone that only got a
+  dick still counts). Otherwise the child has no keyword. Children of clones still roll the normal dick change,
+  so an Inflatee line can get Inflatees with a dick.
+- Minimums apply only at the mutation itself; juices can move the value anywhere later.
+- The gene view shows the keyword below fat and grabs, with ★ if it came from this kobold's own mutation.
+
+| Keyword | At the mutation | In play |
+|---|---|---|
+| **Inflator** | gets a dick, balls extreme up, at least 30 | cumming into a kobold overfills its belly like the inflator pump: the partner's stomach grows for good |
+| **Inflatee** | loses its dick, stomach extreme up, at least 40 | breasts +1 point per 2 units of cum and eggs in the belly (looks only) |
+| **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in one continuous stream, 1.5x the load |
+| **Swell** | gets a dick | dick grows with arousal, at full arousal by half the ball size in points (looks only) |
+| **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
+| **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held |
+| **Echo** | – | when it cums, its partners cum too (if they have energy and aren't recovering) |
+| **Hot** | – | kobolds within 3 m get +0.2 stimulation per second |
+| **Aphrodisiac** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.5 stimulation per unit |
+| **Nourishing** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.1 energy per unit |
+| **Hyper** | gets a dick, balls strongly up | load +10 % per minute since it last came, up to 3x |
+| **Leaker** | gets a dick | while inside, leaks 2 % of its ball size in cum per second into the partner |
+
+Partners are kobolds connected dick-in-hole, either way round.
+
 ### Breeders
 
 Half of all kobolds are **breeders**. It is not inherited: every child is a breeder by a 50/50 coin flip,
@@ -239,8 +269,8 @@ sessions.
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
 | `/foodenergy [multiplier]` | How much energy food and drinks give compared to the original game (default 2). |
 | `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 10 and 2), with example times for cum. |
-| `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), and `genes` to list all genes. |
-| `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges and mutants. Changes nothing. |
+| `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), `keyword <name>` (or `none`; only sets the keyword, without its mutation), and `genes` to list all genes. |
+| `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges, mutants and keywords (incl. whether you count as clones). Changes nothing. |
 | `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. |
 
 ## Building
