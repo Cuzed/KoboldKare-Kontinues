@@ -180,16 +180,19 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     
     [HideInInspector]
     public float stimulation = 0f;
-    // KoboldKare Kontinues: the stimulation needed to cum is the ball size in points (bigger balls hold more and take
-    // longer), no lower limit. Kobolds without a dick keep the original fixed 10.
+    // KoboldKare Kontinues: the stimulation needed to cum grows with the ball size (bigger balls hold more and take
+    // longer), but less than in step: 10 x (balls / 10)^0.785, so balls 10 -> 10, 30 -> 24, 250 -> 125 (half of
+    // the ball size), 3 -> 3.9. No lower limit. Kobolds without a dick keep the original fixed 10.
     private const float stimulationMaxWithoutDick = 10f;
+    private const float stimulationBallExponent = 0.785f;
     public float stimulationMax {
         get {
             KoboldGenes genes = GetGenes();
             if (activeDicks.Count == 0 || genes == null) {
                 return stimulationMaxWithoutDick;
             }
-            return Mathf.Max(genes.ballSize, 0.1f);
+            float balls = Mathf.Max(genes.ballSize, 0.1f);
+            return stimulationMaxWithoutDick * Mathf.Pow(balls / stimulationMaxWithoutDick, stimulationBallExponent);
         }
     }
     [HideInInspector]
