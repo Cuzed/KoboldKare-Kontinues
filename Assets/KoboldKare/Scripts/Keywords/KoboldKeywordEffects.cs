@@ -8,7 +8,7 @@ using UnityEngine;
 // keywords: what a keyword does is in its own file. The game calls in here at these points:
 //   Kobold.Cum                 -> TakeOrgasmLoadMultiplier, OnOrgasm
 //   Kobold.AddStimulation      -> StimulationCap
-//   Kobold.SetGenes            -> dickBonus, breastBonus, GetShownColor
+//   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
 //   DickDescriptor (cumming)   -> StreamFactor, ForcesCumIn, OnCumInto
 //   DickDescriptor (thrusting) -> PenetratorStimulation
 public class KoboldKeywordEffects : MonoBehaviour {
@@ -21,6 +21,7 @@ public class KoboldKeywordEffects : MonoBehaviour {
 
     // Looks as last applied by Kobold.SetGenes (points on top of the bred values).
     public float dickBonus { get; private set; }
+    public float ballBonus { get; private set; }
     public float breastBonus { get; private set; }
     private byte appliedHue, appliedBrightness, appliedSaturation;
 
@@ -53,11 +54,12 @@ public class KoboldKeywordEffects : MonoBehaviour {
         current?.Tick(Time.deltaTime);
 
         float newDick = current?.DickBonus ?? 0f;
+        float newBalls = current?.BallBonus ?? 0f;
         float newBreast = current?.BreastBonus ?? 0f;
-        bool sizesChanged = Mathf.Abs(newDick - dickBonus) > 0.1f || Mathf.Abs(newBreast - breastBonus) > 0.1f ||
-                            (newDick == 0f && dickBonus != 0f) || (newBreast == 0f && breastBonus != 0f);
+        bool sizesChanged = Changed(newDick, dickBonus) || Changed(newBalls, ballBonus) || Changed(newBreast, breastBonus);
         if (sizesChanged) {
             dickBonus = newDick;
+            ballBonus = newBalls;
             breastBonus = newBreast;
         }
         GetShownColor(genes, out byte hue, out byte brightness, out byte saturation);
@@ -65,6 +67,11 @@ public class KoboldKeywordEffects : MonoBehaviour {
         if (sizesChanged || colorChanged) {
             kobold.RefreshKeywordDisplay(sizesChanged, colorChanged);
         }
+    }
+
+    // Worth re-applying: moved a bit, or back to nothing.
+    private static bool Changed(float now, float applied) {
+        return Mathf.Abs(now - applied) > 0.1f || (now == 0f && applied != 0f);
     }
 
     // ---------- Called by the game ----------

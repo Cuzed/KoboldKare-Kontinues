@@ -442,9 +442,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                     inflatableDick.SetDickThickness(newGenes.dickThickness);
                 }
             }
-            dickSet.ballSizeInflater.SetSize(0.5f+Mathf.Log(1f + newGenes.ballSize / 20f, 2f), dickSet.descriptor);
         }
-        ApplyDickAndBreastSize(newGenes);
+        ApplyKeywordSizes(newGenes);
         grabber.SetMaxGrabCount(newGenes.grabCount);
         if (ragdoller.ragdolled) {
             sizeInflater.SetSizeInstant(Mathf.Max(Mathf.Log(1f + newGenes.baseSize / 20f, 2f), 0.2f));
@@ -468,19 +467,21 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             return;
         }
         if (sizes) {
-            ApplyDickAndBreastSize(genes);
+            ApplyKeywordSizes(genes);
         }
         if (color) {
             ApplyColor(genes);
         }
     }
 
-    // Bred value plus what the keyword adds for show (see KoboldKeywordEffects).
-    private void ApplyDickAndBreastSize(KoboldGenes genes) {
-        float dickSize = genes.dickSize + (keywordEffects != null ? keywordEffects.dickBonus : 0f);
-        float breastSize = genes.breastSize + (keywordEffects != null ? keywordEffects.breastBonus : 0f);
+    // Dick, ball and breast size: bred value plus what the keyword adds for show (see KoboldKeywordEffects).
+    private void ApplyKeywordSizes(KoboldGenes genes) {
+        float dickSize = Mathf.Max(genes.dickSize + (keywordEffects != null ? keywordEffects.dickBonus : 0f), 0f);
+        float ballSize = Mathf.Max(genes.ballSize + (keywordEffects != null ? keywordEffects.ballBonus : 0f), 0f);
+        float breastSize = Mathf.Max(genes.breastSize + (keywordEffects != null ? keywordEffects.breastBonus : 0f), 0f);
         foreach (var dickSet in activeDicks) {
             dickSet.dickSizeInflater.SetSize(0.5f+Mathf.Log(1f + dickSize / 20f, 2f), dickSet.descriptor);
+            dickSet.ballSizeInflater.SetSize(0.5f+Mathf.Log(1f + ballSize / 20f, 2f), dickSet.descriptor);
         }
         boobsInflater.SetSize(Mathf.Log(1f + breastSize / 20f, 2f), this);
     }

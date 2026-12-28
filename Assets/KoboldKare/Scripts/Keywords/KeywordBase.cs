@@ -34,8 +34,9 @@ public abstract class KeywordBase {
     // Every frame, on every client. Anything that changes stimulation, energy or the belly: only if IsMine.
     public virtual void Tick(float dt) { }
 
-    // Looks only: points shown on top of the bred dick and breast size (may be negative).
+    // Looks only: points shown on top of the bred dick, ball and breast size (may be negative).
     public virtual float DickBonus => 0f;
+    public virtual float BallBonus => 0f;
     public virtual float BreastBonus => 0f;
 
     // Looks only: a colour to show instead of the bred one.

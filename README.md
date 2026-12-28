@@ -90,7 +90,7 @@ A kobold has at most one keyword; a new one replaces the old.
 | **Overflow** | stomach noticeably up | from 95 % full, cum runs back out of it (2 units per second) in a visible stream |
 | **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
-| **Mirror** | – | during sex it shows its partner's dick and breast size (looks only) |
+| **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size (about 8 seconds), and slowly goes back afterwards (looks only) |
 
 Partners are kobolds connected dick-in-hole, either way round.
 
