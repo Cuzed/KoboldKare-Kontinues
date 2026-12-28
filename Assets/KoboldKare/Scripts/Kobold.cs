@@ -180,13 +180,24 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     
     [HideInInspector]
     public float stimulation = 0f;
-    [HideInInspector]
-    public float stimulationMax = 10f;
+    // KoboldKare Kontinues: the stimulation needed to cum is the ball size in points (bigger balls hold more and take
+    // longer), no lower limit. Kobolds without a dick keep the original fixed 10.
+    private const float stimulationMaxWithoutDick = 10f;
+    public float stimulationMax {
+        get {
+            KoboldGenes genes = GetGenes();
+            if (activeDicks.Count == 0 || genes == null) {
+                return stimulationMaxWithoutDick;
+            }
+            return Mathf.Max(genes.ballSize, 0.1f);
+        }
+    }
     [HideInInspector]
     public float stimulationMin = -20f;
 
     // KoboldKare Kontinues: the cum load for the HUD cum bar. Capacity is what one orgasm gives (the ball size, per dick).
-    // The load fills with arousal and empties pulse by pulse while cumming. Cumming resets arousal to stimulationMin,
+    // The load fills with arousal (with a dick the threshold is the ball size, so the bar fills point by point) and
+    // empties pulse by pulse while cumming. Cumming resets arousal to stimulationMin,
     // so the bar stays empty for a while afterwards.
     public float GetCumLoad(out float capacity) {
         capacity = 0f;

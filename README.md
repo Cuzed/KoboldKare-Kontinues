@@ -159,6 +159,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,
   which is the ball size (per dick, 3 pixels per unit), so it grows with the balls. It fills with arousal and empties pulse by pulse
   while the kobold cums; after cumming it stays empty until arousal builds up again. Hidden without a dick.
+- **Bigger balls take longer to cum:** a kobold with a dick cums at as many stimulation points as its ball size
+  (original game: always 10). Balls 30 take three times as long, tiny balls cum almost at once. The cum bar fills
+  point by point. Kobolds without a dick still cum at 10; the pause after cumming is unchanged.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
 ## Containers
