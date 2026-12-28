@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using PenetrationTech;
 using Photon.Pun;
 using UnityEngine;
@@ -12,9 +11,6 @@ using UnityEngine;
 //   DickDescriptor (cumming)   -> StreamFactor, ForcesCumIn, OnCumInto
 //   DickDescriptor (thrusting) -> PenetratorStimulation
 public class KoboldKeywordEffects : MonoBehaviour {
-    private static readonly List<Kobold> kobolds = new List<Kobold>();
-    public static IReadOnlyList<Kobold> AllKobolds => kobolds;
-
     private Kobold kobold;
     private KeywordBase current;
     private float lastOrgasmTime;
@@ -30,16 +26,6 @@ public class KoboldKeywordEffects : MonoBehaviour {
     private void Awake() {
         kobold = GetComponent<Kobold>();
         lastOrgasmTime = Time.time;
-    }
-
-    private void OnEnable() {
-        if (kobold != null && !kobolds.Contains(kobold)) {
-            kobolds.Add(kobold);
-        }
-    }
-
-    private void OnDisable() {
-        kobolds.Remove(kobold);
     }
 
     private void Update() {
@@ -137,38 +123,15 @@ public class KoboldKeywordEffects : MonoBehaviour {
     // Share of what it needs to cum this kobold may reach right now (Tease partners hold it back).
     public static float StimulationCap(Kobold k) {
         float cap = 1f;
-        foreach (Kobold other in kobolds) {
+        foreach (Kobold other in KoboldContacts.All) {
             KeywordBase keyword = other != null && other != k ? other.keywordEffects?.current : null;
             if (keyword == null || keyword.PartnerStimulationCap >= 1f) {
                 continue;
             }
-            if (IsPenetrating(k, other) || IsPenetrating(other, k)) {
+            if (KoboldContacts.IsPenetrating(k, other) || KoboldContacts.IsPenetrating(other, k)) {
                 cap = Mathf.Min(cap, keyword.PartnerStimulationCap);
             }
         }
         return cap;
-    }
-
-    // ---------- Partners ----------
-
-    // Who `k` is having sex with right now: a dick of one in a hole of the other, either way. A new list.
-    public static List<Kobold> GetPartners(Kobold k) {
-        var partners = new List<Kobold>();
-        foreach (Kobold other in kobolds) {
-            if (other != null && other != k && (IsPenetrating(k, other) || IsPenetrating(other, k))) {
-                partners.Add(other);
-            }
-        }
-        return partners;
-    }
-
-    public static bool IsPenetrating(Kobold a, Kobold b) {
-        foreach (var set in a.activeDicks) {
-            if (set.inside && set.dick != null && set.dick.TryGetPenetrable(out Penetrable hole) &&
-                hole != null && hole.GetComponentInParent<Kobold>() == b) {
-                return true;
-            }
-        }
-        return false;
     }
 }

@@ -1,0 +1,198 @@
+using UnityEngine;
+
+// KoboldKare Kontinues: where cum goes when a kobold's dick cums into another kobold (DickDescriptor -> Kobold.CumInRPC).
+// - What fits into the belly goes in as always (eggs, energy). The hole it came in through is remembered.
+// - Too much for a full belly does not just vanish:
+//     dick in the mouth  -> it runs out of the anus,
+//     dick in the anus   -> it runs out of the mouth,
+//     dick in the vagina -> the vagina holds it (up to the stomach size, more runs out beside the dick) and it gushes
+//                           out once the dick is out.
+//   If the other hole is plugged too, it runs out beside the dick.
+// - Males: everything in the belly runs back out while no dick is inside them (a lot at first, then slower), out of
+//   the holes it came in through. The last bit is digested (see CumConsumption).
+// - Inflator (KoboldKeywordEffects.ForcesCumIn): the belly stretches instead, so nothing is ever too much.
+// Runs on every client: the same RPCs arrive everywhere. Only the owner changes the belly, the streams are looks.
+// Only kobold dicks count as plugging a hole, not toys or machines.
+public class BellyFlow : MonoBehaviour {
+    private const float maleHalfLifeSeconds = 20f;  // a male has half of its cum out after this long
+    private const float maleStopBelow = 0.5f;       // less cum than this just digests
+    private const float leakInterval = 0.25f;       // the belly is changed this often (owner)
+    private const float streamInterval = 0.4f;      // a new stream is shown this often
+    private const float gushDelay = 0.5f;           // the vagina lets go this long after the dick is out ...
+    private const float gushSeconds = 1.5f;         // ... and is empty after about this long
+    private const float smallestStream = 0.05f;
+
+    private Kobold kobold;
+    private float[] cameIn;          // cum in the belly per hole it came through (index into kobold.penetratables)
+    private float vaginaHeld;        // too much cum the vagina is holding back
+    private float gushPerSecond;
+    private float unpluggedTime;
+    private float leakTimer;
+    private float streamTimer;
+
+    private void Awake() {
+        kobold = GetComponent<Kobold>();
+    }
+
+    // ---------- Cum coming in (every client) ----------
+
+    public void ReceiveCum(ReagentContents incoming, int giverViewID, int holeIndex, bool forced) {
+        GenericReagentContainer belly = kobold.bellyContainer;
+        float volume = incoming.volume;
+        if (forced) {
+            belly.ForceMixIn(incoming, giverViewID, GenericReagentContainer.InjectType.Inject);
+            Remember(holeIndex, volume);
+            return;
+        }
+        float fits = Mathf.Clamp(belly.maxVolume - belly.volume, 0f, volume);
+        if (fits > 0f) {
+            belly.MixIn(incoming.Spill(fits), giverViewID, GenericReagentContainer.InjectType.Inject);
+            Remember(holeIndex, fits);
+        }
+        if (volume - fits > 0.001f) {
+            TooMuch(holeIndex, volume - fits);
+        }
+    }
+
+    private void Remember(int holeIndex, float volume) {
+        if (cameIn == null || cameIn.Length != kobold.penetratables.Count) {
+            cameIn = new float[kobold.penetratables.Count];
+        }
+        if (holeIndex >= 0 && holeIndex < cameIn.Length) {
+            cameIn[holeIndex] += volume;
+        }
+    }
+
+    private void TooMuch(int holeIndex, float volume) {
+        if (holeIndex < 0 || holeIndex >= kobold.penetratables.Count) {
+            return;
+        }
+        Kobold.PenetrableSet entered = kobold.penetratables[holeIndex];
+        switch (BellyStream.KindOf(entered)) {
+            case BellyStream.Hole.Vagina:
+                vaginaHeld += volume;
+                float canHold = Mathf.Max(kobold.bellyContainer.maxVolume, 0f);
+                if (vaginaHeld > canHold) {
+                    BellyStream.Show(entered, vaginaHeld - canHold);
+                    vaginaHeld = canHold;
+                }
+                break;
+            case BellyStream.Hole.Mouth:
+                RunOut(BellyStream.Hole.Anus, entered, volume);
+                break;
+            case BellyStream.Hole.Anus:
+                RunOut(BellyStream.Hole.Mouth, entered, volume);
+                break;
+        }
+    }
+
+    // Out of the other end, or beside the dick if that one is plugged (or missing).
+    private void RunOut(BellyStream.Hole otherEnd, Kobold.PenetrableSet entered, float volume) {
+        Kobold.PenetrableSet target = BellyStream.Find(kobold, otherEnd);
+        if (target == null || KoboldContacts.IsPlugged(target.penetratable)) {
+            target = entered;
+        }
+        BellyStream.Show(target, volume);
+    }
+
+    // ---------- Running out over time ----------
+
+    private void Update() {
+        if (kobold.bellyContainer == null || !ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+            return;
+        }
+        float inBelly = kobold.bellyContainer.GetVolumeOf(cum);
+        ForgetWhatIsGone(inBelly);
+        streamTimer -= Time.deltaTime;
+        bool showStream = streamTimer <= 0f;
+        if (showStream) {
+            streamTimer = streamInterval;
+        }
+        UpdateVagina(showStream);
+        UpdateMale(inBelly, showStream);
+    }
+
+    // Digested or run out: the remembered amounts shrink with the belly.
+    private void ForgetWhatIsGone(float inBelly) {
+        if (cameIn == null) {
+            return;
+        }
+        float remembered = 0f;
+        foreach (float v in cameIn) {
+            remembered += v;
+        }
+        if (remembered > inBelly && remembered > 0f) {
+            float keep = inBelly / remembered;
+            for (int i = 0; i < cameIn.Length; i++) {
+                cameIn[i] *= keep;
+            }
+        }
+    }
+
+    private void UpdateVagina(bool showStream) {
+        if (vaginaHeld <= 0f) {
+            return;
+        }
+        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
+        if (vagina == null) {
+            vaginaHeld = 0f;   // no vagina any more (became male)
+            return;
+        }
+        if (KoboldContacts.IsPlugged(vagina.penetratable)) {
+            unpluggedTime = 0f;
+            gushPerSecond = 0f;
+            return;
+        }
+        unpluggedTime += Time.deltaTime;
+        if (unpluggedTime < gushDelay || !showStream) {
+            return;
+        }
+        if (gushPerSecond <= 0f) {
+            gushPerSecond = Mathf.Max(vaginaHeld / gushSeconds, 1f);
+        }
+        float amount = Mathf.Min(vaginaHeld, gushPerSecond * streamInterval);
+        vaginaHeld -= amount;
+        BellyStream.Show(vagina, amount);
+    }
+
+    private void UpdateMale(float inBelly, bool showStream) {
+        KoboldGenes genes = kobold.GetGenes();
+        if (genes == null || genes.sex != KoboldGenes.Sex.Male || inBelly < maleStopBelow || KoboldContacts.IsPenetrated(kobold)) {
+            leakTimer = 0f;
+            return;
+        }
+        leakTimer += Time.deltaTime;
+        if (leakTimer >= leakInterval) {
+            BellyStream.Drain(kobold, inBelly * (1f - Mathf.Pow(0.5f, leakTimer / maleHalfLifeSeconds)));
+            leakTimer = 0f;
+        }
+        if (showStream) {
+            // Thick while there is a lot, thin at the end.
+            float perSecond = inBelly * Mathf.Log(2f) / maleHalfLifeSeconds;
+            ShowWhereItCameIn(inBelly, perSecond * streamInterval);
+        }
+    }
+
+    // Splits a stream over the holes the cum came in through; cum from anywhere else (buckets, drinking) and cum
+    // from a hole that is gone comes out of the anus.
+    private void ShowWhereItCameIn(float inBelly, float volume) {
+        Kobold.PenetrableSet anus = BellyStream.Find(kobold, BellyStream.Hole.Anus);
+        float toAnus = volume;
+        if (cameIn != null && inBelly > 0f) {
+            for (int i = 0; i < cameIn.Length && i < kobold.penetratables.Count; i++) {
+                Kobold.PenetrableSet hole = kobold.penetratables[i];
+                if (cameIn[i] <= 0f || hole == anus || !BellyStream.IsUsable(hole)) {
+                    continue;
+                }
+                float share = volume * Mathf.Min(cameIn[i] / inBelly, 1f);
+                toAnus -= share;
+                if (share >= smallestStream) {
+                    BellyStream.Show(hole, share);
+                }
+            }
+        }
+        if (anus != null && toAnus >= smallestStream) {
+            BellyStream.Show(anus, toAnus);
+        }
+    }
+}

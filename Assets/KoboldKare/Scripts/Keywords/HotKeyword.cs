@@ -10,7 +10,7 @@ public class HotKeyword : KeywordBase {
 
     public override void Tick(float dt) {
         // Runs on every client; each kobold is only stimulated by its own owner.
-        foreach (Kobold other in KoboldKeywordEffects.AllKobolds) {
+        foreach (Kobold other in KoboldContacts.All) {
             if (other != null && other != Self && other.photonView.IsMine &&
                 (other.transform.position - Self.transform.position).sqrMagnitude < radius * radius) {
                 other.AddStimulation(stimulationPerSecond * dt);

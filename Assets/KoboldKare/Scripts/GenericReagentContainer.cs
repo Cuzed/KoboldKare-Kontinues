@@ -126,11 +126,15 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
 
     [PunRPC]
     public void AddMixRPC(BitBuffer incomingReagentsData, int geneViewID, byte injectType) {
-        ReagentContents incomingReagents = incomingReagentsData.ReadReagentContents();
+        MixIn(incomingReagentsData.ReadReagentContents(), geneViewID, (InjectType)injectType);
+        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentsData.Length);
+    }
+
+    // KoboldKare Kontinues: what AddMixRPC does, for code that already runs on every client (BellyFlow).
+    public void MixIn(ReagentContents incomingReagents, int geneViewID, InjectType injectType) {
         TakeGenesFrom(PhotonNetwork.GetPhotonView(geneViewID), incomingReagents);
         GetContents().AddMix(incomingReagents, this);
-        OnReagentContentsChanged((InjectType)injectType);
-        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentsData.Length);
+        OnReagentContentsChanged(injectType);
     }
 
     private void TakeGenesFrom(PhotonView view, ReagentContents incomingReagents) {
@@ -164,8 +168,12 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
 
     [PunRPC]
     public void ForceMixRPC(BitBuffer incomingReagentData, int geneViewID, byte injectType) {
-        ReagentContents incomingReagents = incomingReagentData.ReadReagentContents();
-        
+        ForceMixIn(incomingReagentData.ReadReagentContents(), geneViewID, (InjectType)injectType);
+        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentData.Length);
+    }
+
+    // KoboldKare Kontinues: what ForceMixRPC does, for code that already runs on every client (BellyFlow).
+    public void ForceMixIn(ReagentContents incomingReagents, int geneViewID, InjectType injectType) {
         TakeGenesFrom(PhotonNetwork.GetPhotonView(geneViewID), incomingReagents);
         maxVolume = Mathf.Max(GetContents().volume + incomingReagents.volume, maxVolume);
         
@@ -174,9 +182,8 @@ public class GenericReagentContainer : NoTouchGenericReagentContainer, IValuedGo
         }
 
         GetContents().AddMix(incomingReagents, this);
-        OnReagentContentsChanged((InjectType)injectType);
+        OnReagentContentsChanged(injectType);
         containerInflated?.Invoke(this);
-        PhotonProfiler.LogReceive(sizeof(int) + sizeof(byte) + incomingReagentData.Length);
     }
 
     public ReagentContents Peek() => new(GetContents());

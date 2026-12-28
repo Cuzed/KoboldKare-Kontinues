@@ -266,11 +266,20 @@ public class DickDescriptor : MonoBehaviour {
 
                 BitBuffer reagentBuffer = new BitBuffer(4);
                 reagentBuffer.AddReagentContents(alloc);
-                // Inflator: like the inflator pump, the belly stretches to take it all (the stomach grows for good).
-                string mix = KoboldKeywordEffects.ForcesCumIn(attachedKobold) && container.TryGetComponent(out Kobold _)
-                    ? nameof(GenericReagentContainer.ForceMixRPC) : nameof(GenericReagentContainer.AddMixRPC);
-                container.photonView.RPC(mix, RpcTarget.All, reagentBuffer,
-                    attachedKobold.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+                // Into a kobold: its BellyFlow decides what fits and where too much goes. Inflator: like the inflator
+                // pump, the belly stretches to take it all (the stomach grows for good).
+                bool forced = KoboldKeywordEffects.ForcesCumIn(attachedKobold);
+                int hole = container.TryGetComponent(out Kobold receiver) && receiver.bellyContainer == container
+                    ? KoboldContacts.HoleIndex(receiver, pennedHole) : -1;
+                if (hole >= 0) {
+                    receiver.photonView.RPC(nameof(Kobold.CumInRPC), RpcTarget.All, reagentBuffer,
+                        attachedKobold.photonView.ViewID, hole, forced);
+                } else {
+                    string mix = forced && receiver != null
+                        ? nameof(GenericReagentContainer.ForceMixRPC) : nameof(GenericReagentContainer.AddMixRPC);
+                    container.photonView.RPC(mix, RpcTarget.All, reagentBuffer,
+                        attachedKobold.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+                }
                 KoboldKeywordEffects.OnCumInto(attachedKobold, container, pulseVolume);
             }
         }

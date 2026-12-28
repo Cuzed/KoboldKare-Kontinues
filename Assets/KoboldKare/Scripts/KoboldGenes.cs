@@ -148,7 +148,7 @@ public class KoboldGenes {
     // --- Sex (KoboldKare Kontinues) ---
     // Follows the dick: without one a kobold is female; with one it is male if `male` is set, else futa.
     // Female and futa lay eggs and have a usable vagina. A male has neither: cum in its belly makes no egg mass
-    // (it is digested like a kobold's own cum) and slowly runs back out (see MaleBelly).
+    // (it is digested like a kobold's own cum) and runs back out (see BellyFlow).
     // Not inherited: male or futa is a coin flip for every kobold with a dick (random or bred), like breeder.
     // Default false = futa, so kobolds from before this existed keep laying eggs.
     public enum Sex : byte { Female, Male, Futa }

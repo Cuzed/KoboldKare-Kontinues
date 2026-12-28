@@ -88,7 +88,6 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Leaker** | gets a dick | while inside, leaks 2 % of its ball size in cum per second into the partner |
 | **Tight** | – | whoever is inside it gets twice the stimulation from thrusting |
 | **Tease** | – | its partners can't get past 95 % of what they need to cum until it has come (then they're free while it recovers) |
-| **Overflow** | stomach noticeably up | from 95 % full, cum runs back out of it (2 units per second) in a visible stream |
 | **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
 | **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size (about 8 seconds), and slowly goes back afterwards (looks only) |
@@ -119,7 +118,7 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 |---|---|---|---|---|
 | **Female** | no | yes | yes | becomes egg mass |
 | **Futa** | yes | yes (the original game closed it with a dick) | yes | becomes egg mass |
-| **Male** | yes | no | no | runs back out: a lot at first, then slower (half of it every 20 seconds); the last bit is digested like the kobold's own cum (energy, no eggs) |
+| **Male** | yes | no | no | runs back out once no dick is inside: a lot at first, then slower (half of it every 20 seconds), out of the holes it came in through; the last bit is digested like the kobold's own cum (energy, no eggs) |
 
 - A child without a dick is female. Whether one with a dick is male or futa is **not inherited**: a 50/50
   coin flip for every child, like breeder.
@@ -127,6 +126,21 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 - Kobolds with a dick from before this existed are futas, so they keep laying eggs as before.
 - `/sculpt {self,target} sex {female,male,futa}` (cheat): female removes the dick, male/futa give the first
   dick type if there was none.
+
+### Too much cum
+
+When a kobold cums into another one, what fits into the belly goes in as always. What is too much for a
+full belly no longer just vanishes:
+
+| Dick is in the … | Too much … |
+|---|---|
+| **mouth** | runs out of the anus |
+| **anus** | runs out of the mouth |
+| **vagina** | is held in the vagina (up to the stomach size; more runs out beside the dick) and gushes out about half a second after the dick is out |
+
+If the other end is plugged by a dick too, it runs out beside the dick. An **Inflator** stretches the belly
+instead, so nothing is ever too much. Only kobold dicks count, not toys or machines; cum from buckets, food
+and the like works as before.
 
 ### Every egg knows its father
 

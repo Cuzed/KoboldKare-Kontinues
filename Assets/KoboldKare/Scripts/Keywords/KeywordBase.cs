@@ -64,7 +64,7 @@ public abstract class KeywordBase {
     public virtual float PartnerStimulationCap => 1f;
 
     // ---------- Helpers for subclasses ----------
-    protected List<Kobold> Partners() => KoboldKeywordEffects.GetPartners(Self);
+    protected List<Kobold> Partners() => KoboldContacts.GetPartners(Self);
 
     protected float BellyVolumeOf(string reagentName) {
         if (Self.bellyContainer == null || !ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {

@@ -232,6 +232,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     public float Arousal => arousal;
     // KoboldKare Kontinues: live effects of the kobold's keyword (see KoboldKeywordEffects).
     public KoboldKeywordEffects keywordEffects { get; private set; }
+    public BellyFlow bellyFlow { get; private set; }
 
     private ReagentContents consumedReagents;
     private ReagentContents addbackReagents;
@@ -342,6 +343,20 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     [PunRPC]
     public void KeywordCumReceivedRPC(byte giverKeyword, float volume) {
         keywordEffects.OnCumReceived((KoboldKeyword)giverKeyword, volume);
+    }
+
+    // KoboldKare Kontinues: a kobold's dick came into my hole number `hole` (see BellyFlow).
+    [PunRPC]
+    public void CumInRPC(BitBuffer reagentData, int giverViewID, int hole, bool forced) {
+        bellyFlow.ReceiveCum(reagentData.ReadReagentContents(), giverViewID, hole, forced);
+    }
+
+    private void OnEnable() {
+        KoboldContacts.Register(this);
+    }
+
+    private void OnDisable() {
+        KoboldContacts.Unregister(this);
     }
 
     public bool TryConsumeEnergy(byte amount) {
@@ -543,7 +558,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents = new ReagentContents();
         addbackReagents = new ReagentContents();
         keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
-        gameObject.AddComponent<MaleBelly>();
+        bellyFlow = gameObject.AddComponent<BellyFlow>();
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
         metabolizedContents = new ReagentContents(20f);
