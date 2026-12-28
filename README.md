@@ -85,8 +85,17 @@ A kobold has at most one keyword; a new one replaces the old.
 | **Nourishing** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.1 energy per unit |
 | **Hyper** | gets a dick, balls strongly up | load +10 % per minute since it last came, up to 3x |
 | **Leaker** | gets a dick | while inside, leaks 2 % of its ball size in cum per second into the partner |
+| **Tight** | – | whoever is inside it gets twice the stimulation from thrusting |
+| **Tease** | – | its partners can't get past 95 % of what they need to cum until it has come (then they're free while it recovers) |
+| **Overflow** | stomach noticeably up | from 95 % full, cum runs back out of it (2 units per second) in a visible stream |
+| **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
+| **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
+| **Mirror** | – | during sex it shows its partner's dick and breast size (looks only) |
 
 Partners are kobolds connected dick-in-hole, either way round.
+
+For modders: each keyword is one file in `Assets/KoboldKare/Scripts/Keywords` (a `KeywordBase` subclass with
+its mutation part, numbers and effects); `KoboldKeywords.cs` lists them and explains how to add one.
 
 ### Breeders
 

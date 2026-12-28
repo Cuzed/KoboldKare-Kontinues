@@ -28,6 +28,12 @@ public enum KoboldKeyword : byte {
     Nourishing,
     Hyper,
     Leaker,
+    Tight,
+    Tease,
+    Overflow,
+    Succubus,
+    Throb,
+    Mirror,
 }
 
 public static class KoboldKeywords {
@@ -49,6 +55,12 @@ public static class KoboldKeywords {
         () => new NourishingKeyword(),
         () => new HyperKeyword(),
         () => new LeakerKeyword(),
+        () => new TightKeyword(),
+        () => new TeaseKeyword(),
+        () => new OverflowKeyword(),
+        () => new SuccubusKeyword(),
+        () => new ThrobKeyword(),
+        () => new MirrorKeyword(),
     };
 
     private static Dictionary<KoboldKeyword, Func<KeywordBase>> factories;
