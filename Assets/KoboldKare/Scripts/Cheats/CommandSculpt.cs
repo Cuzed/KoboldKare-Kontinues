@@ -34,6 +34,7 @@ public class CommandSculpt : Command
         "impregnate",
         "keyword",
         "saturation",
+        "sex",
     };
 
     public override string GetArg0() => "/sculpt";
@@ -44,7 +45,8 @@ public class CommandSculpt : Command
         static void Usage() {
             throw new CheatsProcessor.CommandException("Usage: /sculpt {self,target} {dick,balls,boobs,height,fat,foodcapacity,bellycapacity,dickthickness,energy,clothinghue,hue,brightness,saturation,impregnate,grabs,breeder} [set] {modifier} (set is optional)\n" +
                                                        "       /sculpt {self,target} genes (shows all genes)\n" +
-                                                       "       /sculpt {self,target} keyword {name,none} (only sets the keyword, no mutation)");
+                                                       "       /sculpt {self,target} keyword {name,none} (only sets the keyword, no mutation)\n" +
+                                                       "       /sculpt {self,target} sex {female,male,futa} (female removes the dick, male/futa give one if needed)");
         }
 
         if (!CheatsProcessor.GetCheatsEnabled()) {
@@ -58,6 +60,12 @@ public class CommandSculpt : Command
         if (keywordPart && !KoboldKeywords.TryParse(args[3], out newKeyword)) {
             throw new CheatsProcessor.CommandException($"Unknown keyword: {args[3]}. Known: {string.Join(", ", Enum.GetNames(typeof(KoboldKeyword)))}");
         }
+        // sex takes a name too.
+        bool sexPart = args.Length == 4 && args[2].ToLowerInvariant() == "sex";
+        KoboldGenes.Sex newSex = KoboldGenes.Sex.Female;
+        if (sexPart && !Enum.TryParse(args[3], true, out newSex)) {
+            throw new CheatsProcessor.CommandException($"Unknown sex: {args[3]}. Known: female, male, futa");
+        }
         if (!showGenesOnly && args.Length != 4 && args.Length != 5) {
             Usage();
         }
@@ -67,7 +75,7 @@ public class CommandSculpt : Command
         bool set = false;
         var modifier = 0.0f;
 
-        if (showGenesOnly || keywordPart) {
+        if (showGenesOnly || keywordPart || sexPart) {
             // No modifier to parse.
         } else if (args[3].ToLowerInvariant() == "set") {
             if(args.Length != 5) {
@@ -263,6 +271,22 @@ public class CommandSculpt : Command
                 }
                 break;
 
+            case "sex":
+                {
+                    var g = genes.With();
+                    if (newSex == KoboldGenes.Sex.Female) {
+                        g.dickEquip = CommandDick.unEquipID;
+                    } else {
+                        if (!g.HasDick) {
+                            g.dickEquip = 1;   // the first dick type; change it with /dick
+                        }
+                        g.male = newSex == KoboldGenes.Sex.Male;
+                    }
+                    target.SetGenes(g);
+                    output.AppendLine($"Now {g.sex}.");
+                }
+                break;
+
             case "impregnate":
                 {
                     ReagentContents alloc = new ReagentContents();
@@ -301,6 +325,13 @@ public class CommandSculpt : Command
                 }
                 break;
             case 3:
+                if (arguments.Length > 2 && arguments[2].Equals("sex", StringComparison.OrdinalIgnoreCase)) {
+                    foreach (var name in new[] { "female", "male", "futa" }) {
+                        if (name.Contains(text, StringComparison.OrdinalIgnoreCase)) {
+                            yield return new(name);
+                        }
+                    }
+                }
                 if (arguments.Length > 2 && arguments[2].Equals("keyword", StringComparison.OrdinalIgnoreCase)) {
                     foreach (var name in Enum.GetNames(typeof(KoboldKeyword))) {
                         if (name.Contains(text, StringComparison.OrdinalIgnoreCase)) {

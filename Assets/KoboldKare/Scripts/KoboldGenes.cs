@@ -53,6 +53,7 @@ public static class KoboldGenesBitBufferExtension {
         buffer.AddUShort(HalfPrecision.Quantize(genes.ballBoost));
         buffer.AddUShort(HalfPrecision.Quantize(genes.sizeBoost));
         buffer.AddByte((byte)genes.keyword);
+        buffer.AddBool(genes.male);
     }
     public static KoboldGenes ReadKoboldGenes(this BitBuffer buffer) {
         if (!buffer.ReadBool()) {
@@ -87,7 +88,8 @@ public static class KoboldGenesBitBufferExtension {
             thicknessBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             ballBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
             sizeBoost = HalfPrecision.Dequantize(buffer.ReadUShort()),
-            keyword = (KoboldKeyword)buffer.ReadByte()
+            keyword = (KoboldKeyword)buffer.ReadByte(),
+            male = buffer.ReadBool()
         };
     }
 }
@@ -142,6 +144,27 @@ public class KoboldGenes {
     private const int keywordMutationBit = 15;
 
     public bool HasNewKeyword => (mutations & (1 << keywordMutationBit)) != 0;
+
+    // --- Sex (KoboldKare Kontinues) ---
+    // Follows the dick: without one a kobold is female; with one it is male if `male` is set, else futa.
+    // Female and futa lay eggs and have a usable vagina. A male has neither: cum in its belly makes no egg mass
+    // (it is digested like a kobold's own cum) and slowly runs back out (see MaleBelly).
+    // `male` is inherited with the dick (it goes wherever dickEquip goes). Default false = futa, so kobolds from
+    // before this existed keep laying eggs.
+    public enum Sex : byte { Female, Male, Futa }
+    public bool male;
+    public static float maleShareOfDicks = 0.5f;   // random kobolds with a dick, and kobolds getting a dick by mutation
+
+    public bool HasDick => dickEquip != CommandDick.unEquipID;
+    public Sex sex => !HasDick ? Sex.Female : male ? Sex.Male : Sex.Futa;
+
+    // A kobold that gets a dick it didn't have: male or futa by chance.
+    private void GiveDick(short newDick) {
+        if (!HasDick) {
+            male = Random.Range(0f, 1f) < maleShareOfDicks;
+        }
+        dickEquip = newDick;
+    }
 
     public JuiceMark GetMark(Trait trait) {
         return (JuiceMark)((juiceMarks >> ((int)trait * 2)) & 3u);
@@ -243,6 +266,7 @@ public class KoboldGenes {
             case Trait.DickType:
                 dickEquip = from.dickEquip;
                 dickThickness = from.dickThickness;
+                male = from.male;   // the sex goes with the dick
                 break;
             case Trait.Species:
                 species = from.species;
@@ -373,6 +397,7 @@ public class KoboldGenes {
         if (Random.Range(0f,1f) > 0.4f) {
             breastSize = (float)NextGaussian(2.5f*meanMultiplier,2.5f*standardDeviationMultiplier,0f, float.MaxValue);
             dickEquip = GetRandomDick();
+            male = Random.Range(0f, 1f) < maleShareOfDicks;
         } else {
             breastSize = (float)NextGaussian(15f*meanMultiplier,5.5f*standardDeviationMultiplier,0f, float.MaxValue);
             dickEquip = CommandDick.unEquipID;
@@ -548,7 +573,8 @@ public class KoboldGenes {
             log.Append("; born without dick");
         } else if (partner.dickEquip != CommandDick.unEquipID) {
             dickEquip = partner.dickEquip;
-            log.Append("; got the partner's dick");
+            male = partner.male;   // and with it the partner's sex
+            log.Append($"; got the partner's dick ({sex})");
         }
     }
 
@@ -612,9 +638,9 @@ public class KoboldGenes {
         if (newDick) {
             // A real dick type (1..count; 0 would be none), but not the current one.
             short pick = (short)Random.Range(1, hasDick ? dickCount : dickCount + 1);
-            dickEquip = hasDick && pick >= dickEquip ? (short)(pick + 1) : pick;
+            GiveDick(hasDick && pick >= dickEquip ? (short)(pick + 1) : pick);
             MarkMutated(Trait.DickType);
-            log.Append($" dick type -> {dickEquip}");
+            log.Append($" dick type -> {dickEquip} ({sex})");
         }
         if (newSpecies) {
             int pick = Random.Range(0, speciesCount - 1);
@@ -644,9 +670,9 @@ public class KoboldGenes {
         if (d.Dick == KeywordBase.DickRule.Ensure && !hasDick) {
             int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
             if (dickCount > 0) {
-                dickEquip = (short)Random.Range(1, dickCount + 1);
+                GiveDick((short)Random.Range(1, dickCount + 1));
                 MarkMutated(Trait.DickType);
-                log.Append($" dick type -> {dickEquip}");
+                log.Append($" dick type -> {dickEquip} ({sex})");
             }
         } else if (d.Dick == KeywordBase.DickRule.Remove && hasDick) {
             dickEquip = CommandDick.unEquipID;
@@ -804,6 +830,7 @@ public class KoboldGenes {
         rootNode["mutationsUp"] = (int)mutationsUp;
         rootNode["breeder"] = breeder;
         rootNode["keyword"] = keyword.ToString();
+        rootNode["male"] = male;
         rootNode["breastBoost"] = breastBoost;
         rootNode["dickBoost"] = dickBoost;
         rootNode["thicknessBoost"] = thicknessBoost;
@@ -847,6 +874,8 @@ public class KoboldGenes {
         breeder = rootNode.HasKey("breeder") ? rootNode["breeder"].AsBool : Random.Range(0f, 1f) < 0.5f;
         // Saved by name, so the order of keywords can change. Older saves and unknown names: none.
         KoboldKeywords.TryParse(rootNode["keyword"], out keyword);
+        // Saves from before sexes existed: not male, so kobolds with a dick are futas and keep laying eggs.
+        male = rootNode["male"].AsBool;
         // Saves from before boosts existed: everything counts as bred.
         breastBoost = rootNode["breastBoost"].AsFloat;
         dickBoost = rootNode["dickBoost"].AsFloat;
@@ -899,6 +928,7 @@ public class KoboldGenes {
            species: {species}
            breeder: {breeder}
            keyword: {KoboldKeywords.Name(keyword)}
+           sex: {sex}
            juices: {MarksText()}
            mutated: {MutationsText()}
            temporary boosts (breast/dick size/dick shape/balls/size): {breastBoost:0.00}/{dickBoost:0.00}/{thicknessBoost:0.00}/{ballBoost:0.00}/{sizeBoost:0.00}";

@@ -209,7 +209,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += groupGap;
         Text(0f, contentWidth, $"Brightness {g.brightness} · Saturation {g.saturation} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
         y += lineHeight;
-        Text(0f, contentWidth, $"<color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
+        Text(0f, contentWidth, $"{g.sex} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
         if (g.keyword != KoboldKeyword.None) {
             Text(0f, contentWidth, (g.HasNewKeyword ? "★ " : "") + KoboldKeywords.RichText(g.keyword), dimColor);

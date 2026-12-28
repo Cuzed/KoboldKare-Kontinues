@@ -29,6 +29,7 @@ public class CommandBreedTest : Command {
 
         int mutants = 0;
         int newKeywords = 0;
+        var sexes = new int[3];
         var keywordCounts = new int[KoboldKeywords.Count + 1];
         var mutated = new int[KoboldGenes.TraitCount];
         var sum = new float[KoboldGenes.BodyTraitCount];
@@ -47,6 +48,7 @@ public class CommandBreedTest : Command {
                 if (child.mutations != 0) {
                     mutants++;
                 }
+                sexes[(int)child.sex]++;
                 if (child.keyword != KoboldKeyword.None) {
                     keywordCounts[(int)child.keyword]++;
                     if (child.HasNewKeyword) {
@@ -72,6 +74,8 @@ public class CommandBreedTest : Command {
         float distance = KoboldGenes.GeneticDistance(a, b);
         output.AppendLine($"{count} children. Difference {distance:P0}, mutant chance {KoboldGenes.MutantChance(distance):P0}, got {mutants} mutant(s).");
         output.AppendLine($"Your juices: {a.MarksText()} · partner's juices: {b.MarksText()}");
+        output.AppendLine($"You {a.sex}, partner {b.sex} -> children: {sexes[(int)KoboldGenes.Sex.Female]} female, " +
+                          $"{sexes[(int)KoboldGenes.Sex.Male]} male, {sexes[(int)KoboldGenes.Sex.Futa]} futa");
         KoboldGenes bredA = a.WithoutBoosts();
         KoboldGenes bredB = b.WithoutBoosts();
         for (int t = 0; t < KoboldGenes.BodyTraitCount; t++) {

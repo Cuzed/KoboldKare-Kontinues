@@ -16,9 +16,10 @@ public class CumConsumption : ReagentConsumptionEvent {
             return;
         }
         // KoboldKare Kontinues: a kobold's own cum only gives energy, no egg mass. Partner cum becomes egg mass,
-        // booked to the partner it came from (see BellyFathers).
+        // booked to the partner it came from (see BellyFathers). Males make no egg mass at all: all cum counts as own.
         float left = k.bellyContainer.GetVolumeOf(scriptableReagent);
-        float ownShare = k.TakeOwnCumShare(amountProcessed, left);
+        bool isMale = k.GetGenes() != null && k.GetGenes().sex == KoboldGenes.Sex.Male;
+        float ownShare = isMale ? 1f : k.TakeOwnCumShare(amountProcessed, left);
         float foreignProcessed = amountProcessed * (1f - ownShare);
         k.fathers.Digest(foreignProcessed, Mathf.Max(left - k.OwnCumInBelly, 0f), eggsPerCum);
         addBack.AddMix(eggReagent.GetReagent(foreignProcessed * eggsPerCum));

@@ -110,6 +110,23 @@ whatever its parents are.
   kobolds keep cumming (and losing energy) while laying.
 - The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
+### Female, male and futa
+
+Every kobold is **female** (no dick), **male** or **futa** (both with a dick). The gene view shows which.
+
+| | Dick | Usable vagina | Lays eggs | Cum in the belly |
+|---|---|---|---|---|
+| **Female** | no | yes | yes | becomes egg mass |
+| **Futa** | yes | yes (the original game closed it with a dick) | yes | becomes egg mass |
+| **Male** | yes | no | no | runs back out: a lot at first, then slower (half of it every 20 seconds); the last bit is digested like the kobold's own cum (energy, no eggs) |
+
+- The sex goes with the dick: a child without a dick is female; one that gets its partner's dick (the normal
+  dick roll) also gets the partner's sex. A kobold that gets a dick by mutation is male or futa (50/50).
+- Random new kobolds: about 40 % female, 30 % male, 30 % futa.
+- Kobolds with a dick from before this existed are futas, so they keep laying eggs as before.
+- `/sculpt {self,target} sex {female,male,futa}` (cheat): female removes the dick, male/futa give the first
+  dick type if there was none.
+
 ### Every egg knows its father
 
 The original game only remembered whoever came in last: all cum and egg mass in the belly counted as theirs.
@@ -279,7 +296,7 @@ sessions.
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
 | `/foodenergy [multiplier]` | How much energy food and drinks give compared to the original game (default 2). |
 | `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 10 and 2), with example times for cum. |
-| `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), `keyword <name>` (or `none`; only sets the keyword, without its mutation), and `genes` to list all genes. |
+| `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), `keyword <name>` (or `none`; only sets the keyword, without its mutation), `sex {female,male,futa}`, and `genes` to list all genes. |
 | `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges, mutants and keywords (incl. whether you count as clones). Changes nothing. |
 | `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. |
 

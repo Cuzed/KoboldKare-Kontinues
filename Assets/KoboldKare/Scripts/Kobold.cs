@@ -435,6 +435,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             dickObject = Instantiate(selectedDick.GetPrefab(), GetAttachPointTransform(Equipment.AttachPoint.Crotch));
             dickObject.GetComponentInChildren<DickDescriptor>().AttachTo(this);
         }
+        ApplyVagina(newGenes);
 
         foreach (var dickSet in activeDicks) {
             foreach (var inflater in dickSet.dickSizeInflater.GetInflatableListeners()) {
@@ -458,6 +459,17 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
 
         energyChanged?.Invoke(energy, newGenes.maxEnergy);
         base.SetGenes(newGenes);
+    }
+
+    // KoboldKare Kontinues: females and futas have a usable vagina, males don't (the original game switched it off
+    // for everyone with a dick; DickDescriptor.AttachTo still does, this runs after it).
+    private void ApplyVagina(KoboldGenes genes) {
+        bool usable = genes.sex != KoboldGenes.Sex.Male;
+        foreach (var hole in penetratables) {
+            if (hole.isFemaleExclusiveAnatomy && hole.penetratable != null && hole.penetratable.gameObject.activeSelf != usable) {
+                hole.penetratable.gameObject.SetActive(usable);
+            }
+        }
     }
 
     // KoboldKare Kontinues: keyword looks (Swell, Inflatee, Chameleon) changed; apply them to the current genes.
@@ -531,6 +543,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents = new ReagentContents();
         addbackReagents = new ReagentContents();
         keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
+        gameObject.AddComponent<MaleBelly>();
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
         metabolizedContents = new ReagentContents(20f);
