@@ -167,18 +167,15 @@ public class DickDescriptor : MonoBehaviour {
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
         float pulseDuration = 0.8f;
-        // KoboldKare Kontinues: keywords. A stream (Cannon) is many short pulses over the same time.
-        int streamFactor = KoboldKeywordEffects.StreamFactor(attachedKobold);
-        pulses *= streamFactor;
-        pulseDuration /= streamFactor;
-        int soundEvery = streamFactor;
+        // KoboldKare Kontinues: keywords. Cannon: fewer, bigger pulses (each one also a bit slower, so it looks heavy).
+        int pulseFactor = KoboldKeywordEffects.PulseFactor(attachedKobold);
+        pulses = Mathf.Max(Mathf.CeilToInt(pulses / (float)pulseFactor), 1);
+        pulseDuration *= Mathf.Sqrt(pulseFactor);
         float pulseVolume = ballSize * loadMultiplier / pulses;
         set.cumPulses = pulses;
         set.cumPulsesLeft = pulses;
         for (int i = 0; i < pulses; i++) {
-            if (i % soundEvery == 0) {
-                GameManager.instance.SpawnAudioClipInWorld(set.cumSoundPack, set.dick.transform.position);
-            }
+            GameManager.instance.SpawnAudioClipInWorld(set.cumSoundPack, set.dick.transform.position);
             float pulseStartTime = Time.time;
             while (Time.time < pulseStartTime+pulseDuration) {
                 float t = ((Time.time - pulseStartTime) / pulseDuration);

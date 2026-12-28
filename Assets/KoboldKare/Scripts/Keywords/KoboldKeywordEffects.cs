@@ -8,7 +8,7 @@ using UnityEngine;
 //   Kobold.Cum                 -> TakeOrgasmLoadMultiplier, OnOrgasm
 //   Kobold.AddStimulation      -> StimulationCap
 //   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
-//   DickDescriptor (cumming)   -> StreamFactor, ForcesCumIn, OnCumInto
+//   DickDescriptor (cumming)   -> PulseFactor, ForcesCumIn, OnCumInto
 //   DickDescriptor (thrusting) -> PenetratorStimulation
 public class KoboldKeywordEffects : MonoBehaviour {
     private Kobold kobold;
@@ -89,7 +89,7 @@ public class KoboldKeywordEffects : MonoBehaviour {
         current?.OnOrgasm();
     }
 
-    public static int StreamFactor(Kobold k) => Mathf.Max(k.keywordEffects?.current?.StreamFactor ?? 1, 1);
+    public static int PulseFactor(Kobold k) => Mathf.Max(k.keywordEffects?.current?.PulseFactor ?? 1, 1);
 
     public static bool ForcesCumIn(Kobold k) => k.keywordEffects?.current?.ForcesCumIn ?? false;
 

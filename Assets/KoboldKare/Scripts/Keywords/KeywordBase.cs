@@ -47,7 +47,7 @@ public abstract class KeywordBase {
 
     // Cumming: load compared to the ball size, how the load comes out, and where it may go.
     public virtual float LoadMultiplier(float minutesSinceLastOrgasm) => 1f;
-    public virtual int StreamFactor => 1;                 // pulses this many times as many, as short: a stream
+    public virtual int PulseFactor => 1;                  // this many times fewer pulses, each this much bigger (Cannon)
     public virtual bool ForcesCumIn => false;              // overfills (stretches) a kobold belly like the pump
 
     // When this kobold cums, on every client.
