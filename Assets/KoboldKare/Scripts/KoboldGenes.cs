@@ -634,34 +634,34 @@ public class KoboldGenes {
         log.Append($" color -> hue {hue}");
     }
 
-    // A keyword mutation: the keyword decides what changes (see KoboldKeywords.Definition). Replaces an older keyword.
+    // A keyword mutation: the keyword decides what changes (its mutation part, see KeywordBase). Replaces an older keyword.
     private void MutateKeyword(KoboldKeyword newKeyword, System.Text.StringBuilder log) {
-        KoboldKeywords.Definition d = KoboldKeywords.Get(newKeyword);
+        KeywordBase d = KoboldKeywords.Get(newKeyword);
         keyword = newKeyword;
         mutations |= (ushort)(1 << keywordMutationBit);
-        log.Append($" keyword {d.name}");
+        log.Append($" keyword {d.Name}");
         bool hasDick = dickEquip != CommandDick.unEquipID;
-        if (d.dick == KoboldKeywords.DickRule.Ensure && !hasDick) {
+        if (d.Dick == KeywordBase.DickRule.Ensure && !hasDick) {
             int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
             if (dickCount > 0) {
                 dickEquip = (short)Random.Range(1, dickCount + 1);
                 MarkMutated(Trait.DickType);
                 log.Append($" dick type -> {dickEquip}");
             }
-        } else if (d.dick == KoboldKeywords.DickRule.Remove && hasDick) {
+        } else if (d.Dick == KeywordBase.DickRule.Remove && hasDick) {
             dickEquip = CommandDick.unEquipID;
             MarkMutated(Trait.DickType);
             log.Append(" dick removed");
         }
-        if (d.boostTrait.HasValue) {
-            Trait trait = d.boostTrait.Value;
-            MutateBodyFixed(trait, d.boostTier, true, log);
-            if (GetBodyValue(trait) < d.minimum) {
-                SetBodyValue(trait, d.minimum);
-                log.Append($" (raised to minimum {d.minimum:0})");
+        if (d.BoostTrait.HasValue) {
+            Trait trait = d.BoostTrait.Value;
+            MutateBodyFixed(trait, d.BoostTier, true, log);
+            if (GetBodyValue(trait) < d.Minimum) {
+                SetBodyValue(trait, d.Minimum);
+                log.Append($" (raised to minimum {d.Minimum:0})");
             }
         }
-        if (d.newColor) {
+        if (d.NewColor) {
             MutateColor(log);
         }
     }

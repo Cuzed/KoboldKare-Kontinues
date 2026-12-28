@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using PenetrationTech;
+using UnityEngine;
+
+// KoboldKare Kontinues: one keyword = one subclass of this, in its own file in this folder, holding everything the
+// keyword does: what its mutation changes (top part) and what it does in play (bottom part, all optional).
+// Register new keywords in KoboldKeywords. See KoboldKeywords for the rules (chance, clones, one per kobold).
+//
+// Every kobold with a keyword gets its own instance (Attach is called), so fields may hold state such as timers.
+// Mutation questions and OnCumReceivedBy are asked of a shared instance without a kobold.
+public abstract class KeywordBase {
+    public enum DickRule { Keep, Ensure, Remove }
+
+    // ---------- Mutation part ----------
+    public abstract KoboldKeyword Id { get; }
+    public abstract string Name { get; }
+    public abstract string Description { get; }          // short, for the gene view
+    public virtual string Color => "#7FE0FF";             // gene view tag colour
+    public virtual DickRule Dick => DickRule.Keep;
+    public virtual KoboldGenes.Trait? BoostTrait => null; // body trait the mutation grows
+    public virtual int BoostTier => 1;                    // 1 noticeable, 2 strong, 3 extreme
+    public virtual float Minimum => 0f;                   // BoostTrait is at least this after the mutation
+    public virtual bool NewColor => false;
+
+    // ---------- Play part ----------
+    protected Kobold Self { get; private set; }
+    protected KoboldGenes Genes => Self.GetGenes();
+    protected bool IsMine => Self.photonView.IsMine;
+
+    public void Attach(Kobold self) {
+        Self = self;
+    }
+
+    // Every frame, on every client. Anything that changes stimulation, energy or the belly: only if IsMine.
+    public virtual void Tick(float dt) { }
+
+    // Looks only: points shown on top of the bred dick and breast size (may be negative).
+    public virtual float DickBonus => 0f;
+    public virtual float BreastBonus => 0f;
+
+    // Looks only: a colour to show instead of the bred one.
+    public virtual bool TryGetShownColor(out byte hue, out byte brightness, out byte saturation) {
+        hue = brightness = saturation = 0;
+        return false;
+    }
+
+    // Cumming: load compared to the ball size, how the load comes out, and where it may go.
+    public virtual float LoadMultiplier(float minutesSinceLastOrgasm) => 1f;
+    public virtual int StreamFactor => 1;                 // pulses this many times as many, as short: a stream
+    public virtual bool ForcesCumIn => false;              // overfills (stretches) a kobold belly like the pump
+
+    // When this kobold cums, on every client.
+    public virtual void OnOrgasm() { }
+
+    // Cum from a kobold with this keyword reached `receiver`'s belly. Shared instance, on the receiver's owner.
+    public virtual bool AffectsCumReceiver => false;
+    public virtual void OnCumReceivedBy(Kobold receiver, float volume) { }
+
+    // A kobold whose dick is in this one gets stimulation times this.
+    public virtual float PenetratorStimulationMultiplier => 1f;
+
+    // A partner of this kobold can't get past this share of what it needs to cum.
+    public virtual float PartnerStimulationCap => 1f;
+
+    // ---------- Helpers for subclasses ----------
+    protected List<Kobold> Partners() => KoboldKeywordEffects.GetPartners(Self);
+
+    protected float BellyVolumeOf(string reagentName) {
+        if (Self.bellyContainer == null || !ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
+            return 0f;
+        }
+        return Self.bellyContainer.GetVolumeOf(reagent);
+    }
+
+    // Containers (bellies, machines) this kobold's dicks are inside right now.
+    protected IEnumerable<GenericReagentContainer> ContainersInside() {
+        foreach (var set in Self.activeDicks) {
+            if (!set.inside || set.dick == null || !set.dick.TryGetPenetrable(out Penetrable hole) || hole == null) {
+                continue;
+            }
+            GenericReagentContainer container = hole.GetComponentInParent<GenericReagentContainer>();
+            if (container != null) {
+                yield return container;
+            }
+        }
+    }
+
+    protected bool IsCumming() {
+        foreach (var set in Self.activeDicks) {
+            if (set.cumPulsesLeft > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

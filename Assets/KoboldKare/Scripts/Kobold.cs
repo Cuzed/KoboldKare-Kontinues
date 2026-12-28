@@ -287,7 +287,13 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             set is OvipositionSpot) {
             s *= nestStimulationFactor;
         }
+        // KoboldKare Kontinues: keywords of partners may hold it back below what it needs to cum (Tease).
+        float before = stimulation;
         stimulation += s;
+        float cap = KoboldKeywordEffects.StimulationCap(this);
+        if (cap < 1f) {
+            stimulation = Mathf.Min(stimulation, Mathf.Max(before, stimulationMax * cap));
+        }
         if (photonView.IsMine && stimulation >= stimulationMax && TryConsumeEnergy(1)) {
             photonView.RPC(nameof(Cum), RpcTarget.All);
         }

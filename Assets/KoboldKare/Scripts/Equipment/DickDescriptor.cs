@@ -70,7 +70,8 @@ public class DickDescriptor : MonoBehaviour {
             base.OnPenetrationDepthChange(depthDist);
             float movementAmount = depthDist - lastDepthDist;
             attachedKobold.PumpUpDick(Mathf.Abs(movementAmount*0.15f));
-            attachedKobold.AddStimulation(Mathf.Abs(movementAmount));
+            // KoboldKare Kontinues: some keywords of the penetrated kobold change this (Tight).
+            attachedKobold.AddStimulation(KoboldKeywordEffects.PenetratorStimulation(penetrableMem, Mathf.Abs(movementAmount)));
             lastDepthDist = depthDist;
             ClipListener clipListener = (ClipListener)penetrableMem.listeners.Find((o) => o is ClipListener);
             dickSet.inside = depthDist != 0f && (depthDist < penetrableMem.GetPath().arcLength || (clipListener != null && !clipListener.GetAllowForAllTheWayThrough()));
@@ -166,15 +167,11 @@ public class DickDescriptor : MonoBehaviour {
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
         float pulseDuration = 0.8f;
-        // KoboldKare Kontinues: keywords. Cannon cums in one stream: many short pulses over the same time, and more.
-        KoboldKeyword keyword = attachedKobold.GetGenes().keyword;
-        int soundEvery = 1;
-        if (keyword == KoboldKeyword.Cannon) {
-            pulses *= KoboldKeywordEffects.cannonStreamFactor;
-            pulseDuration /= KoboldKeywordEffects.cannonStreamFactor;
-            loadMultiplier *= KoboldKeywordEffects.cannonLoadMultiplier;
-            soundEvery = KoboldKeywordEffects.cannonStreamFactor;
-        }
+        // KoboldKare Kontinues: keywords. A stream (Cannon) is many short pulses over the same time.
+        int streamFactor = KoboldKeywordEffects.StreamFactor(attachedKobold);
+        pulses *= streamFactor;
+        pulseDuration /= streamFactor;
+        int soundEvery = streamFactor;
         float pulseVolume = ballSize * loadMultiplier / pulses;
         set.cumPulses = pulses;
         set.cumPulsesLeft = pulses;
@@ -270,7 +267,7 @@ public class DickDescriptor : MonoBehaviour {
                 BitBuffer reagentBuffer = new BitBuffer(4);
                 reagentBuffer.AddReagentContents(alloc);
                 // Inflator: like the inflator pump, the belly stretches to take it all (the stomach grows for good).
-                string mix = KoboldKeywordEffects.ForcesCumIn(keyword) && container.TryGetComponent(out Kobold _)
+                string mix = KoboldKeywordEffects.ForcesCumIn(attachedKobold) && container.TryGetComponent(out Kobold _)
                     ? nameof(GenericReagentContainer.ForceMixRPC) : nameof(GenericReagentContainer.AddMixRPC);
                 container.photonView.RPC(mix, RpcTarget.All, reagentBuffer,
                     attachedKobold.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
