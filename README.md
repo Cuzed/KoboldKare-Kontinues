@@ -120,8 +120,8 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 | **Futa** | yes | yes (the original game closed it with a dick) | yes | becomes egg mass |
 | **Male** | yes | no | no | runs back out: a lot at first, then slower (half of it every 20 seconds); the last bit is digested like the kobold's own cum (energy, no eggs) |
 
-- The sex goes with the dick: a child without a dick is female; one that gets its partner's dick (the normal
-  dick roll) also gets the partner's sex. A kobold that gets a dick by mutation is male or futa (50/50).
+- A child without a dick is female. Whether one with a dick is male or futa is **not inherited**: a 50/50
+  coin flip for every child, like breeder.
 - Random new kobolds: about 40 % female, 30 % male, 30 % futa.
 - Kobolds with a dick from before this existed are futas, so they keep laying eggs as before.
 - `/sculpt {self,target} sex {female,male,futa}` (cheat): female removes the dick, male/futa give the first

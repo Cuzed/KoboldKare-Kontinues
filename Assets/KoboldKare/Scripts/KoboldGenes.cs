@@ -149,22 +149,16 @@ public class KoboldGenes {
     // Follows the dick: without one a kobold is female; with one it is male if `male` is set, else futa.
     // Female and futa lay eggs and have a usable vagina. A male has neither: cum in its belly makes no egg mass
     // (it is digested like a kobold's own cum) and slowly runs back out (see MaleBelly).
-    // `male` is inherited with the dick (it goes wherever dickEquip goes). Default false = futa, so kobolds from
-    // before this existed keep laying eggs.
+    // Not inherited: male or futa is a coin flip for every kobold with a dick (random or bred), like breeder.
+    // Default false = futa, so kobolds from before this existed keep laying eggs.
     public enum Sex : byte { Female, Male, Futa }
     public bool male;
-    public static float maleShareOfDicks = 0.5f;   // random kobolds with a dick, and kobolds getting a dick by mutation
+    public static float maleShareOfDicks = 0.5f;
 
     public bool HasDick => dickEquip != CommandDick.unEquipID;
     public Sex sex => !HasDick ? Sex.Female : male ? Sex.Male : Sex.Futa;
 
-    // A kobold that gets a dick it didn't have: male or futa by chance.
-    private void GiveDick(short newDick) {
-        if (!HasDick) {
-            male = Random.Range(0f, 1f) < maleShareOfDicks;
-        }
-        dickEquip = newDick;
-    }
+    private static bool RollMale() => Random.Range(0f, 1f) < maleShareOfDicks;
 
     public JuiceMark GetMark(Trait trait) {
         return (JuiceMark)((juiceMarks >> ((int)trait * 2)) & 3u);
@@ -266,7 +260,6 @@ public class KoboldGenes {
             case Trait.DickType:
                 dickEquip = from.dickEquip;
                 dickThickness = from.dickThickness;
-                male = from.male;   // the sex goes with the dick
                 break;
             case Trait.Species:
                 species = from.species;
@@ -397,7 +390,7 @@ public class KoboldGenes {
         if (Random.Range(0f,1f) > 0.4f) {
             breastSize = (float)NextGaussian(2.5f*meanMultiplier,2.5f*standardDeviationMultiplier,0f, float.MaxValue);
             dickEquip = GetRandomDick();
-            male = Random.Range(0f, 1f) < maleShareOfDicks;
+            male = RollMale();
         } else {
             breastSize = (float)NextGaussian(15f*meanMultiplier,5.5f*standardDeviationMultiplier,0f, float.MaxValue);
             dickEquip = CommandDick.unEquipID;
@@ -447,6 +440,7 @@ public class KoboldGenes {
             single.mutationsDown = 0;
             single.mutationsUp = 0;
             single.breeder = Random.Range(0f, 1f) < 0.5f;
+            single.male = RollMale();
             single.keyword = KoboldKeyword.None;
             return single;
         }
@@ -533,8 +527,10 @@ public class KoboldGenes {
             c.RollDick(fromA ? b : a, log);
         }
 
-        // Breeder is not inherited: a coin flip for every child.
+        // Breeder and male/futa are not inherited: a coin flip for every child.
         c.breeder = Random.Range(0f, 1f) < 0.5f;
+        c.male = RollMale();
+        log.Append($"; {c.sex}");
         c.maxEnergy = Mathf.Max(Mathf.Round(c.maxEnergy), traitMin[(int)Trait.Energy]);
         c.clothingHue = c.hue;
         if (logMixes) {
@@ -573,8 +569,7 @@ public class KoboldGenes {
             log.Append("; born without dick");
         } else if (partner.dickEquip != CommandDick.unEquipID) {
             dickEquip = partner.dickEquip;
-            male = partner.male;   // and with it the partner's sex
-            log.Append($"; got the partner's dick ({sex})");
+            log.Append("; got the partner's dick");
         }
     }
 
@@ -638,9 +633,9 @@ public class KoboldGenes {
         if (newDick) {
             // A real dick type (1..count; 0 would be none), but not the current one.
             short pick = (short)Random.Range(1, hasDick ? dickCount : dickCount + 1);
-            GiveDick(hasDick && pick >= dickEquip ? (short)(pick + 1) : pick);
+            dickEquip = hasDick && pick >= dickEquip ? (short)(pick + 1) : pick;
             MarkMutated(Trait.DickType);
-            log.Append($" dick type -> {dickEquip} ({sex})");
+            log.Append($" dick type -> {dickEquip}");
         }
         if (newSpecies) {
             int pick = Random.Range(0, speciesCount - 1);
@@ -670,9 +665,9 @@ public class KoboldGenes {
         if (d.Dick == KeywordBase.DickRule.Ensure && !hasDick) {
             int dickCount = GameManager.GetPenisDatabase().GetValidPrefabReferenceInfos().Count;
             if (dickCount > 0) {
-                GiveDick((short)Random.Range(1, dickCount + 1));
+                dickEquip = (short)Random.Range(1, dickCount + 1);
                 MarkMutated(Trait.DickType);
-                log.Append($" dick type -> {dickEquip} ({sex})");
+                log.Append($" dick type -> {dickEquip}");
             }
         } else if (d.Dick == KeywordBase.DickRule.Remove && hasDick) {
             dickEquip = CommandDick.unEquipID;
