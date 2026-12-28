@@ -33,11 +33,12 @@ blended, so nothing waters down: stomach, metabolism, energy and everything else
 
 ### Mutants
 
-The more different the parents are, the more likely a mutant: 0.4 × the difference shown in the gene view,
-at most **25 %**. Identical parents: 0 %, 25 % different: 10 %, 50 % different: 20 %, from about 63 %
-different: 25 %. The difference counts breast, dick size, balls, size, colour, dick type and species; stomach,
+The more different the parents are, the more likely a mutant: 0.5 × the difference shown in the gene view,
+at most **30 %**. Identical parents: 0 %, 20 % different: 10 %, 40 % different: 20 %, from 60 % different:
+30 %. A mutant gets, a third of the time each, **only a normal mutation** (below), **only a keyword** (see
+Keywords) or **both**. The difference counts breast, dick size, balls, size, colour, dick type and species; stomach,
 metabolism and energy are left out of mutations entirely (they never mutate either). A mutant is a copy like
-any other child, but:
+any other child; a normal mutation means:
 
 - in **half of the mutants** the **dick type** (about 70 %) and/or **species** (about 50 %, only with other
   species installed) changes, at least one of the two; such a mutant always has a dick (one copied from a
@@ -60,9 +61,9 @@ your line.
 
 ### Keywords
 
-Keywords are rare traits a kobold can **only get by mutation**: **60 % of mutations** are a keyword instead of
-the usual mutation, all keywords equally likely. The keyword decides what that mutation changes (see the table).
-A kobold has at most one keyword; a new one replaces the old.
+Keywords are rare traits a kobold can **only get by mutation**: **two thirds of mutants** get one (half of
+those also get a normal mutation, the other half only the keyword), all keywords equally likely. The keyword
+brings its own changes (see the table). A kobold has at most one keyword; a new one replaces the old.
 
 - A keyword is passed on **only between clones**: the child must copy the parent with the keyword, and both
   parents must differ by **less than 8 %** (the gene difference without dick type, so a clone that only got a

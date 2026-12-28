@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // KoboldKare Kontinues: keywords are rare traits a kobold can only get by mutation (see KoboldGenes.Mix).
-// - A mutation triggers a keyword in keywordChance of the cases; all keywords are equally likely. The keyword then
-//   decides that mutation (its dick rule, body boost, minimum, new colour) instead of the usual random one.
+// - A mutant gets only a normal mutation, only a keyword, or both, a third of the time each (KoboldGenes.Mix);
+//   all keywords are equally likely. The keyword brings its own changes (dick rule, body boost, minimum, colour).
 // - A kobold has at most one keyword; a new one replaces the old.
 // - It is only passed on between clones: when the child copies the keyword parent and both parents differ by less
 //   than cloneDistance (dick type not counted). Otherwise the child has none.
@@ -38,7 +38,6 @@ public enum KoboldKeyword : byte {
 
 public static class KoboldKeywords {
     // --- Tuning ---
-    public static float keywordChance = 0.6f;    // share of mutations that trigger a keyword
     public static float cloneDistance = 0.08f;   // parents closer than this (without dick type) count as clones
 
     // Makes a fresh instance of each keyword.

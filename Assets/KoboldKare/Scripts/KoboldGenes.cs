@@ -199,8 +199,8 @@ public class KoboldGenes {
     public static float dickSwitchChance = 0.2f;     // normal child: with a dick born without, or without one gets the partner's
     public static float noise = 0.03f;              // normal variation of every number, as a share of the value
     public static float hueNoise = 2f;               // normal hue variation (of 256)
-    public static float mutantChancePerDistance = 0.4f; // mutant chance = this x genetic distance (0 for clones) ...
-    public static float maxMutantChance = 0.25f;     // ... but never more than this
+    public static float mutantChancePerDistance = 0.5f; // mutant chance = this x genetic distance (0 for clones) ...
+    public static float maxMutantChance = 0.3f;      // ... but never more than this
     public static float boostShare = 0.25f;          // boost juice: my value + this share of the partner's value
     public static float dickTypeMutationChance = 0.7f;
     public static float speciesMutationChance = 0.5f;
@@ -512,16 +512,19 @@ public class KoboldGenes {
             log.Append($"; keyword {KoboldKeywords.Name((fromA ? a : b).keyword)} {(c.keyword != KoboldKeyword.None ? "kept" : "lost")} (clone difference {cloneDistance:P0})");
         }
 
-        // 5. Maybe a mutant: the more different the parents, the likelier. Some mutations are a keyword instead.
+        // 5. Maybe a mutant: the more different the parents, the likelier. A mutant gets, each a third of the time,
+        //    only a normal mutation, only a keyword, or both (the keyword after the mutation).
         float distance = GeneticDistance(a, b);
         float mutantChance = MutantChance(distance);
         log.Append($"; difference {distance:P0}, mutant chance {mutantChance:P0}");
         if (Random.Range(0f, 1f) < mutantChance) {
             log.Append("; MUTANT:");
-            if (Random.Range(0f, 1f) < KoboldKeywords.keywordChance) {
-                c.MutateKeyword(KoboldKeywords.Random(), log);
-            } else {
+            int kind = Random.Range(0, 3);   // 0 mutation, 1 keyword, 2 both
+            if (kind != 1) {
                 c.Mutate(locked, steered, log);
+            }
+            if (kind != 0) {
+                c.MutateKeyword(KoboldKeywords.Random(), log);
             }
         } else if (!locked[(int)Trait.DickType]) {
             c.RollDick(fromA ? b : a, log);
