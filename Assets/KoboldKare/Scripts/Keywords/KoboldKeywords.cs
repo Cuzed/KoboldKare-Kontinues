@@ -6,8 +6,8 @@ using UnityEngine;
 // - A mutant gets only a normal mutation, only a keyword, or both, a third of the time each (KoboldGenes.Mix);
 //   all keywords are equally likely. The keyword brings its own changes (dick rule, body boost, minimum, colour).
 // - A kobold has at most one keyword; a new one replaces the old.
-// - It is only passed on between clones: when the child copies the keyword parent and both parents differ by less
-//   than cloneDistance (dick type not counted). Otherwise the child has none.
+// - It is only passed on between close relatives ("clones" in the code): when the child copies the keyword parent
+//   and both parents differ by less than cloneDistance (dick type not counted). Otherwise the child has none.
 // - Minimums only apply at the mutation itself; later juices may move the value anywhere.
 //
 // Each keyword lives in its own file in this folder (a KeywordBase subclass). To add one:
@@ -42,7 +42,7 @@ public enum KoboldKeyword : byte {
 
 public static class KoboldKeywords {
     // --- Tuning ---
-    public static float cloneDistance = 0.08f;   // parents closer than this (without dick type) count as clones
+    public static float cloneDistance = 0.25f;   // parents closer than this (without dick type) pass the keyword on
 
     // Makes a fresh instance of each keyword.
     private static readonly Func<KeywordBase>[] all = {

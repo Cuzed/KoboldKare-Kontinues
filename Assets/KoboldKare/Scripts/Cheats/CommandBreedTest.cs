@@ -89,7 +89,7 @@ public class CommandBreedTest : Command {
         float cloneDistance = KoboldGenes.GeneticDistance(a, b, false);
         bool clones = cloneDistance < KoboldKeywords.cloneDistance;
         output.AppendLine($"Keywords: you {KoboldKeywords.Name(a.keyword)}, partner {KoboldKeywords.Name(b.keyword)} · " +
-                          $"clone difference {cloneDistance:P0} ({(clones ? "clones, keywords are passed on" : $"not clones, needs under {KoboldKeywords.cloneDistance:P0}")})");
+                          $"clone difference {cloneDistance:P0} ({(clones ? "close enough, keywords are passed on" : $"too different, needs under {KoboldKeywords.cloneDistance:P0}")})");
         var got = new StringBuilder();
         for (int i = 1; i < keywordCounts.Length; i++) {
             if (keywordCounts[i] > 0) {

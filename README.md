@@ -65,9 +65,10 @@ Keywords are rare traits a kobold can **only get by mutation**: **two thirds of 
 those also get a normal mutation, the other half only the keyword), all keywords equally likely. The keyword
 brings its own changes (see the table). A kobold has at most one keyword; a new one replaces the old.
 
-- A keyword is passed on **only between clones**: the child must copy the parent with the keyword, and both
-  parents must differ by **less than 8 %** (the gene difference without dick type, so a clone that only got a
-  dick still counts). Otherwise the child has no keyword. Children of clones still roll the normal dick change,
+- A keyword is passed on **only between close relatives**: the child must copy the parent with the keyword, and
+  both parents must differ by **less than 25 %** (the gene difference without dick type, so a clone that only got
+  a dick still counts). Otherwise the child has no keyword. So you can still breed keyword lines with others, but
+  only with partners chosen on purpose. Children of clones still roll the normal dick change,
   so an Inflatee line can get Inflatees with a dick.
 - Minimums apply only at the mutation itself; juices can move the value anywhere later.
 - The gene view shows the keyword below fat and grabs, with ★ if it came from this kobold's own mutation.

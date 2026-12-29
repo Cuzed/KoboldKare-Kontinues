@@ -503,7 +503,7 @@ public class KoboldGenes {
         c.dickThickness = Mathf.Max(c.dickThickness * (1f + Noise(noise)), 0.01f);
         c.hue = (byte)Mathf.RoundToInt(Mathf.Repeat(c.hue + Noise(hueNoise), 256f));
 
-        // 4. The keyword stays only between clones (copied parent has it, parents nearly identical).
+        // 4. The keyword stays only between close relatives (copied parent has it, parents differ by < cloneDistance).
         if (c.keyword != KoboldKeyword.None) {
             float cloneDistance = GeneticDistance(a, b, false);
             if (cloneDistance >= KoboldKeywords.cloneDistance) {
