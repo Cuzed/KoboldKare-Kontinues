@@ -207,6 +207,21 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             return Mathf.Max(genes.ballSize + (keywordEffects != null ? keywordEffects.ballBonus : 0f), 0f);
         }
     }
+
+    // Dick and breasts as they look right now, the same way (used by Mirror).
+    public float ShownDickSize {
+        get {
+            KoboldGenes genes = GetGenes();
+            return genes == null ? 0f : Mathf.Max(genes.dickSize + (keywordEffects != null ? keywordEffects.dickBonus : 0f), 0f);
+        }
+    }
+
+    public float ShownBreastSize {
+        get {
+            KoboldGenes genes = GetGenes();
+            return genes == null ? 0f : Mathf.Max(genes.breastSize + (keywordEffects != null ? keywordEffects.breastBonus : 0f), 0f);
+        }
+    }
     [HideInInspector]
     public float stimulationMin = -20f;
 

@@ -92,7 +92,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Tease** | – | its partners can't get past 95 % of what they need to cum until it has come (then they're free while it recovers) |
 | **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
-| **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size (about 8 seconds), and slowly goes back afterwards (looks only) |
+| **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size as they look right now, bonuses included (about 8 seconds), and slowly goes back afterwards; the mirrored balls also give the load. Another Mirror is mirrored without its bonus |
 
 Partners are kobolds connected dick-in-hole, either way round.
 
