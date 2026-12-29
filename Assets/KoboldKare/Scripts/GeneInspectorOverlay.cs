@@ -206,13 +206,16 @@ public class GeneInspectorOverlay : MonoBehaviour {
         Row(KoboldGenes.Trait.Stomach, $"{g.bellySize:0.0}");
         Row(KoboldGenes.Trait.Metabolism, $"{g.metabolizeCapacitySize:0.0}");
         Row(KoboldGenes.Trait.Energy, $"{g.maxEnergy:0}");
-        Row(KoboldGenes.Trait.Color, $"hue {g.hue}");
+        // The colour the body shows right now, if a keyword changes it (Chameleon): purple, like the other bonuses.
+        byte shownHue = g.hue, shownBrightness = g.brightness, shownSaturation = g.saturation;
+        keywordFx?.GetShownColor(g, out shownHue, out shownBrightness, out shownSaturation);
+        Row(KoboldGenes.Trait.Color, $"hue {g.hue}{Shown(g.hue, shownHue)}");
         Row(KoboldGenes.Trait.DickType, DickName(g.dickEquip));
         Row(KoboldGenes.Trait.Species, SpeciesName(g.species));
 
         // Inherited with the rest of the kobold, but not changed by juices or mutations.
         y += groupGap;
-        Text(0f, contentWidth, $"Brightness {g.brightness} · Saturation {g.saturation} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
+        Text(0f, contentWidth, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
         y += lineHeight;
         Text(0f, contentWidth, $"{g.sex} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
@@ -341,6 +344,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
             return bred;
         }
         return $"{bred} <color=#C8A0FF>{(boost > 0f ? "+" : "")}{boost * displayScale:0.0}</color>";
+    }
+
+    // " → 200" in purple when the body shows another value than the gene right now; empty otherwise.
+    private static string Shown(byte bred, byte shown) {
+        return bred == shown ? "" : $" <color=#C8A0FF>→ {shown}</color>";
     }
 
     // The breeding juice a trait is under right now, with its strength: green inherit, blue boost, orange shrink.
