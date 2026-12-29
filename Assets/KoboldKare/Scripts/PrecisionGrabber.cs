@@ -499,6 +499,28 @@ public class PrecisionGrabber : MonoBehaviourPun, IPunObservable, ISavable {
         return currentGrab != null;
     }
 
+    // KoboldKare Kontinues: someone holds this kobold with the precision grab (shift) or has pinned it (Sensitive).
+    // Grabs and pins are made by RPCs to everyone, so this is the same on every client.
+    public static bool IsHoldingOrPinning(Kobold k) {
+        if (allGrabbers == null || k == null) {
+            return false;
+        }
+        foreach (var grabber in allGrabbers) {
+            if (grabber.currentGrab != null && grabber.currentGrab.targetKobold == k) {
+                return true;
+            }
+            if (grabber.frozenGrabs == null) {
+                continue;
+            }
+            foreach (var pin in grabber.frozenGrabs) {
+                if (pin.targetKobold == k) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public bool TryRotate(Vector2 delta) {
         if (currentGrab == null) {
             return false;

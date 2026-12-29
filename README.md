@@ -82,7 +82,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in a few huge spurts (a third as many, each three times as much and slower), 1.5x the load |
 | **Swell** | gets a dick | dick grows with the cum bar, just before cumming by half the ball size in points, and shrinks back with it spurt by spurt while cumming (looks only) |
 | **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
-| **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held |
+| **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held: carried, held with the precision grab (shift) or pinned |
 | **Echo** | – | when it cums, its partners cum too (if they have energy and aren't recovering) |
 | **Hot** | – | kobolds within 3 m get +0.2 stimulation per second |
 | **Aphrodisiac** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.5 stimulation per unit |
