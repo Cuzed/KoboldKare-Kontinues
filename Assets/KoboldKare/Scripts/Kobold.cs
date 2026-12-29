@@ -209,7 +209,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         if (genes == null) {
             return 0f;
         }
-        float arousal = Mathf.Clamp01(stimulation / stimulationMax);
+        float arousal = StimulationShare;
         foreach (var dickSet in activeDicks) {
             capacity += genes.ballSize;
             float fill;
@@ -228,8 +228,10 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private float lastPumpTime = 0f;
     public bool grabbed { get; private set; }
     private List<Vector3> savedJointAnchors = new List<Vector3>();
-    private float arousal = 0f;
-    public float Arousal => arousal;
+    private float arousal = 0f;   // the original game's name for how hard the dick is (erection), not the cum bar
+    // KoboldKare Kontinues: how close the kobold is to cumming, 0..1 (what the cum bar shows). Only the owner's value
+    // is right; stimulation is not synced.
+    public float StimulationShare => Mathf.Clamp01(stimulation / stimulationMax);
     // KoboldKare Kontinues: live effects of the kobold's keyword (see KoboldKeywordEffects).
     public KoboldKeywordEffects keywordEffects { get; private set; }
     public BellyFlow bellyFlow { get; private set; }
