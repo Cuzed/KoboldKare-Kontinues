@@ -39,7 +39,8 @@ public class MilkLactator {
                     mozzarella.SetFollowTransform(t);
                     ReagentContents alloc = new ReagentContents();
                     if (ReagentDatabase.TryGetAsset("Milk", out var milk)) {
-                        alloc.AddMix(milk.GetReagent(kobold.GetGenes().breastSize / (pulses * nipples.Count)));
+                        // KoboldKare Kontinues: the breasts as they are right now (bonuses included) give the milk.
+                        alloc.AddMix(milk.GetReagent(kobold.ShownBreastSize / (pulses * nipples.Count)));
                     }
 
                     mozzarella.SetVolumeMultiplier(alloc.volume);

@@ -77,7 +77,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | Keyword | At the mutation | In play |
 |---|---|---|
 | **Inflator** | gets a dick, balls extreme up, at least 30 | cumming into a kobold overfills its belly like the inflator pump: the partner's stomach grows for good |
-| **Inflatee** | loses its dick, stomach extreme up, at least 40 | breasts +1 point per 2 units of cum and eggs in the belly (looks only) |
+| **Inflatee** | loses its dick, stomach extreme up, at least 40 | breasts +1 point per 2 units of cum and eggs in the belly (a temporary bonus), and it lactates when it cums, like on the milking table |
 | **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in a few huge spurts (a third as many, each three times as much and slower), 1.5x the load |
 | **Swell** | gets a dick | dick grows with the cum bar, just before cumming by half the ball size in points, and shrinks back with it spurt by spurt while cumming (looks only) |
 | **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
