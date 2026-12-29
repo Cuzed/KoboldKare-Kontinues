@@ -225,6 +225,14 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         return load;
     }
 
+    // How full the cum bar is, 0..1: fills towards cumming, empties pulse by pulse while cumming.
+    public float CumBarShare {
+        get {
+            float load = GetCumLoad(out float capacity);
+            return capacity > 0f ? Mathf.Clamp01(load / capacity) : 0f;
+        }
+    }
+
     private float lastPumpTime = 0f;
     public bool grabbed { get; private set; }
     private List<Vector3> savedJointAnchors = new List<Vector3>();

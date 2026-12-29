@@ -71,13 +71,15 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
   so an Inflatee line can get Inflatees with a dick.
 - Minimums apply only at the mutation itself; juices can move the value anywhere later.
 - The gene view shows the keyword below fat and grabs, with ★ if it came from this kobold's own mutation.
+  What a keyword adds to breasts, dick or balls right now (Swell, Inflatee, Mirror, Throb) is shown next to the
+  value in the keyword's colour.
 
 | Keyword | At the mutation | In play |
 |---|---|---|
 | **Inflator** | gets a dick, balls extreme up, at least 30 | cumming into a kobold overfills its belly like the inflator pump: the partner's stomach grows for good |
 | **Inflatee** | loses its dick, stomach extreme up, at least 40 | breasts +1 point per 2 units of cum and eggs in the belly (looks only) |
 | **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in a few huge spurts (a third as many, each three times as much and slower), 1.5x the load |
-| **Swell** | gets a dick | dick grows the fuller the cum bar is, just before cumming by half the ball size in points, and shrinks back after cumming (looks only) |
+| **Swell** | gets a dick | dick grows with the cum bar, just before cumming by half the ball size in points, and shrinks back with it spurt by spurt while cumming (looks only) |
 | **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
 | **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held |
 | **Echo** | – | when it cums, its partners cum too (if they have energy and aren't recovering) |

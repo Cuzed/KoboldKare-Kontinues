@@ -194,9 +194,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
         Text(colJuice, colMutated - colJuice, "Juice", dimColor);
         y += lineHeight;
 
-        Row(KoboldGenes.Trait.Breast, Value(g.breastSize, g.breastBoost, 1f));
-        Row(KoboldGenes.Trait.Dick, Value(g.dickSize, g.dickBoost, 1f));
-        Row(KoboldGenes.Trait.Balls, Value(g.ballSize, g.ballBoost, 1f));
+        KoboldKeywordEffects keywordFx = target.keywordEffects;
+        string keywordColor = KoboldKeywords.Get(g.keyword)?.Color;
+        Row(KoboldGenes.Trait.Breast, Value(g.breastSize, g.breastBoost, 1f) + KeywordBonus(keywordFx != null ? keywordFx.breastBonus : 0f, keywordColor));
+        Row(KoboldGenes.Trait.Dick, Value(g.dickSize, g.dickBoost, 1f) + KeywordBonus(keywordFx != null ? keywordFx.dickBonus : 0f, keywordColor));
+        Row(KoboldGenes.Trait.Balls, Value(g.ballSize, g.ballBoost, 1f) + KeywordBonus(keywordFx != null ? keywordFx.ballBonus : 0f, keywordColor));
         Row(KoboldGenes.Trait.Size, Value(g.baseSize, g.sizeBoost, 1f));
         Row(KoboldGenes.Trait.Stomach, $"{g.bellySize:0.0}");
         Row(KoboldGenes.Trait.Metabolism, $"{g.metabolizeCapacitySize:0.0}");
@@ -332,6 +334,14 @@ public class GeneInspectorOverlay : MonoBehaviour {
             return bred;
         }
         return $"{bred} <color=#C8A0FF>{(boost > 0f ? "+" : "")}{boost * displayScale:0.0}</color>";
+    }
+
+    // What the keyword adds for show right now (Swell, Inflatee, Mirror, Throb), in the keyword's colour.
+    private static string KeywordBonus(float bonus, string color) {
+        if (Mathf.Abs(bonus) < 0.05f || string.IsNullOrEmpty(color)) {
+            return "";
+        }
+        return $" <color={color}>{(bonus > 0f ? "+" : "")}{bonus:0.0}</color>";
     }
 
     // The breeding juice a trait is under right now, with its strength: green inherit, blue boost, orange shrink.
