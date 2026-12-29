@@ -71,8 +71,8 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
   so an Inflatee line can get Inflatees with a dick.
 - Minimums apply only at the mutation itself; juices can move the value anywhere later.
 - The gene view shows the keyword below fat and grabs, with ★ if it came from this kobold's own mutation.
-  What a keyword adds to breasts, dick or balls right now (Swell, Inflatee, Mirror, Throb) is shown next to the
-  value in the keyword's colour.
+  What a keyword adds to breasts, dick or balls right now (Swell, Inflatee, Mirror, Throb) is part of the purple
+  bonus next to the value, together with what fruits add.
 
 | Keyword | At the mutation | In play |
 |---|---|---|
