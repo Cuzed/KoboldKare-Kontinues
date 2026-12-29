@@ -238,7 +238,8 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,
   which is the ball size (per dick, 3 pixels per unit), so it grows with the balls. It fills with arousal and empties pulse by pulse
-  while the kobold cums; after cumming it stays empty until arousal builds up again. Hidden without a dick.
+  while the kobold cums; after cumming it stays empty until arousal builds up again. Without a dick it has a fixed length (20 units) and
+  just shows how close the kobold is to cumming.
 - **Bigger balls take longer to cum:** a kobold with a dick needs 10 × (balls ÷ 10)^0.785 stimulation points
   (original game: always 10). Balls 10: 10, balls 30: 24, balls 100: 61, balls 250: 125, balls 3: 3.9, so big
   balls take longer, but less than in step with their size, and tiny balls cum almost at once. Kobolds without a

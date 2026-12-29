@@ -3,7 +3,8 @@ using UnityEngine.UI;
 
 // KoboldKare Kontinues: HUD bar under the metabolism bar that shows the cum load (Kobold.GetCumLoad).
 // 3 pixels per unit (balls are small next to belly and metabolism), so the frame grows with the balls. It fills with arousal
-// and empties pulse by pulse while the kobold cums. Hidden (and taken out of the layout) without a dick.
+// and empties pulse by pulse while the kobold cums. Without a dick it has a fixed length and shows how close the kobold
+// is to cumming (see Kobold.GetCumLoad).
 // Created in the player prefab by CumBarSetup.
 public class CumBarDisplayUI : MonoBehaviour {
     [SerializeField] private RectTransform fill;

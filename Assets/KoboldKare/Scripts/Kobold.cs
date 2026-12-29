@@ -229,6 +229,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // The load fills with arousal (with a dick the threshold is the ball size, so the bar fills point by point) and
     // empties pulse by pulse while cumming. Cumming resets arousal to stimulationMin,
     // so the bar stays empty for a while afterwards.
+    // Without a dick there is no load: the bar has a fixed length (cumBarWithoutDick) and just shows how close the
+    // kobold is to cumming.
+    public const float cumBarWithoutDick = 20f;
     public float GetCumLoad(out float capacity) {
         capacity = 0f;
         float load = 0f;
@@ -237,6 +240,10 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             return 0f;
         }
         float arousal = StimulationShare;
+        if (activeDicks.Count == 0) {
+            capacity = cumBarWithoutDick;
+            return cumBarWithoutDick * arousal;
+        }
         float balls = ShownBallSize;
         foreach (var dickSet in activeDicks) {
             capacity += balls;
