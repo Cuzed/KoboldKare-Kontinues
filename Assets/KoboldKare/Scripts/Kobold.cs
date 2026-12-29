@@ -774,7 +774,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         if (deltaTime <= 0f || genes.fatSize <= 0f || newEnergy >= maxEnergy) {
             return genes;
         }
-        float gained = Mathf.Min(fatBurnEnergyPerMinute / 60f * deltaTime, maxEnergy - newEnergy, genes.fatSize * fatToEnergy);
+        // A keyword may burn faster (Furnace).
+        float perMinute = fatBurnEnergyPerMinute * KoboldKeywordEffects.FatBurnMultiplier(this);
+        float gained = Mathf.Min(perMinute / 60f * deltaTime, maxEnergy - newEnergy, genes.fatSize * fatToEnergy);
         newEnergy += gained;
         return genes.With(fatSize: Mathf.Max(genes.fatSize - gained / fatToEnergy, 0f));
     }

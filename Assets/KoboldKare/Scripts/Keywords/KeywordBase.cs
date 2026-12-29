@@ -74,6 +74,9 @@ public abstract class KeywordBase {
     // Eggs (see OvipositionSpot): lays its eggs as a clutch, quickly one after another for one energy (Clutch).
     public virtual bool LaysClutch => false;
 
+    // Fat is burned into energy this many times faster (Furnace; see Kobold.BurnFat).
+    public virtual float FatBurnMultiplier => 1f;
+
     // This kobold is being milked or lactates (milking table, Inflatee/Dairy cumming), on every client.
     public virtual void OnMilked() { }
 

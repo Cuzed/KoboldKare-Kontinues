@@ -38,6 +38,7 @@ public enum KoboldKeyword : byte {
     Dairy,
     Gusher,
     Clutch,
+    Furnace,
 }
 
 public static class KoboldKeywords {
@@ -68,6 +69,7 @@ public static class KoboldKeywords {
         () => new DairyKeyword(),
         () => new GusherKeyword(),
         () => new ClutchKeyword(),
+        () => new FurnaceKeyword(),
     };
 
     private static Dictionary<KoboldKeyword, Func<KeywordBase>> factories;

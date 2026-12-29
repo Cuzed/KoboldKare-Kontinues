@@ -99,6 +99,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
 | **Gusher** | – | when it cums, love gushes out of its vagina in 6 spurts over 3 seconds and fills what it hits (females and futas) |
 | **Clutch** | stomach noticeably up | lays a clutch: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up), the eggs come out quickly one after another and the whole clutch costs one energy |
+| **Furnace** | – | burns its fat into energy four times as fast (same loss, only while energy isn't full) |
 
 Partners are kobolds connected dick-in-hole, either way round.
 
