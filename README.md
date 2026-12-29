@@ -84,7 +84,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
 | **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held: carried, held with the precision grab (shift) or pinned |
 | **Echo** | – | when it cums, its partners cum too (if they have energy and aren't recovering) |
-| **Hot** | – | kobolds within 3 m get +0.2 stimulation per second |
+| **Hot** | – | kobolds within 5 m get +0.2 stimulation per second, and their arousal feeds it back: per stimulation point of everyone nearby ("heat" in the gene view) it gets +0.02 stimulation and +0.002 energy per second, and +0.5 on breasts, dick and balls (a temporary bonus that follows the heat over a few seconds) |
 | **Aphrodisiac** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.5 stimulation per unit |
 | **Nourishing** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.1 energy per unit |
 | **Hyper** | gets a dick, balls strongly up | pent up: the balls grow +10 % per minute since it last came, up to 3x after 20 minutes (a temporary bonus), and its own stimulation comes faster by the same factor; bigger balls give a bigger load. After cumming the balls shrink back within seconds. The gene view shows "pent up x2.4" |
