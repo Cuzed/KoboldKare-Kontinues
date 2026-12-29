@@ -35,6 +35,9 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
         switch (targetContents) {
             case TargetReagentContents.Belly:
                 targetKobold.bellyContainer.OnChange += OnReagentContentsChangedOther;
+                if (targetKobold.bellyFlow != null) {
+                    targetKobold.bellyFlow.heldChanged += OnHeldChanged;
+                }
                 OnReagentContentsChanged(targetKobold.bellyContainer.GetContents());
                 break;
             case TargetReagentContents.Metabolized:
@@ -43,6 +46,30 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
                 OnReagentContentsChanged(targetKobold.metabolizedContents);
                 break;
         }
+    }
+
+    private void OnDisable() {
+        if (targetKobold == null) {
+            return;
+        }
+        targetKobold.bellyContainer.OnChange -= OnReagentContentsChangedOther;
+        targetKobold.metabolizedContents.changed -= OnReagentContentsChanged;
+        if (targetKobold.bellyFlow != null) {
+            targetKobold.bellyFlow.heldChanged -= OnHeldChanged;
+        }
+    }
+
+    // KoboldKare Kontinues: cum the vagina holds on top of a full belly (BellyFlow) is shown as an extra, lighter
+    // block after the belly contents, so the bar grows past its end and shrinks back as it runs out.
+    private const float heldAlpha = 0.6f;
+
+    private void OnHeldChanged() {
+        OnReagentContentsChanged(targetKobold.bellyContainer.GetContents());
+    }
+
+    private float HeldOnTop() {
+        return targetContents == TargetReagentContents.Belly && targetKobold != null && targetKobold.bellyFlow != null
+            ? targetKobold.bellyFlow.VaginaHeld : 0f;
     }
 
     private int SortReagent(Reagent a, Reagent b) {
@@ -59,6 +86,15 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
             reagents.Add(reagent);
         }
         reagents.Sort(SortReagent);
+        float held = HeldOnTop();
+        int heldIndex = -1;
+        if (held > 0.01f && ReagentDatabase.TryGetAsset("Cum", out var cumAsset)) {
+            heldIndex = reagents.Count;
+            reagents.Add(new Reagent() { id = (byte)ReagentDatabase.GetID(cumAsset), volume = held });
+        } else {
+            held = 0f;
+        }
+        float shownVolume = contents.volume + held;
         // Make sure our images are available and are the right color
         for (int i = images.Count; i < reagents.Count; i++) {
             Image targetImage = new GameObject("colorBlock", typeof(Image)).GetComponent<Image>();
@@ -92,10 +128,11 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
                 } else {
                     images[i].GetComponent<Image>().color = Color.white;
                 }
+                MarkHeld(images[i], i == heldIndex);
                 StartCoroutine(TweenWidth(images[i], Mathf.Min(reagents[i].volume * volumeToPixels,3000f)));
             }
 
-            StartCoroutine(TweenWidth(rectTransform, Mathf.Min(contents.volume * volumeToPixels, 3000f)));
+            StartCoroutine(TweenWidth(rectTransform, Mathf.Min(shownVolume * volumeToPixels, 3000f)));
             StartCoroutine(TweenWidth(background, Mathf.Min(contents.GetMaxVolume() * volumeToPixels, 3000f)));
         } else {
             for (int i = 0; i < reagents.Count; i++) {
@@ -104,12 +141,22 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
                 } else {
                     images[i].GetComponent<Image>().color = Color.white;
                 }
+                MarkHeld(images[i], i == heldIndex);
 
                 images[i].sizeDelta = new Vector2(reagents[i].volume * volumeToPixels, images[i].sizeDelta.y);
             }
 
-            rectTransform.sizeDelta = new Vector2(contents.volume * volumeToPixels, rectTransform.sizeDelta.y);
+            rectTransform.sizeDelta = new Vector2(shownVolume * volumeToPixels, rectTransform.sizeDelta.y);
             background.sizeDelta = new Vector2(contents.GetMaxVolume() * volumeToPixels, background.sizeDelta.y);
+        }
+    }
+
+    private static void MarkHeld(RectTransform block, bool held) {
+        if (held) {
+            Image image = block.GetComponent<Image>();
+            Color color = image.color;
+            color.a = heldAlpha;
+            image.color = color;
         }
     }
 

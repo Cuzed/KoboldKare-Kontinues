@@ -138,7 +138,7 @@ full belly no longer just vanishes:
 |---|---|
 | **mouth** | runs out of the anus |
 | **anus** | runs out of the mouth |
-| **vagina** | is held in the vagina (up to the stomach size; more runs out beside the dick) and gushes out about half a second after the dick is out |
+| **vagina** | is held in the vagina (up to the stomach size; more runs out beside the dick) and gushes out about half a second after the dick is out. While held, the belly looks bigger, the HUD stomach bar grows past its end (lighter block) and the gene view shows it next to the belly |
 
 If the other end is plugged by a dick too, it runs out beside the dick. An **Inflator** stretches the belly
 instead, so nothing is ever too much. Only kobold dicks count, not toys or machines; cum from buckets, food

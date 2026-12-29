@@ -30,8 +30,23 @@ public class BellyFlow : MonoBehaviour {
     private float leakTimer;
     private float streamTimer;
 
+    // Cum the vagina is holding on top of a full belly. The belly looks this much bigger and the HUD stomach bar
+    // grows past its end by it (Kobold.RefreshBellySize, ReagentContentsDisplayUI).
+    public float VaginaHeld => vaginaHeld;
+    public event System.Action heldChanged;
+
     private void Awake() {
         kobold = GetComponent<Kobold>();
+    }
+
+    private void SetHeld(float volume) {
+        volume = Mathf.Max(volume, 0f);
+        if (Mathf.Approximately(volume, vaginaHeld)) {
+            return;
+        }
+        vaginaHeld = volume;
+        kobold.RefreshBellySize();
+        heldChanged?.Invoke();
     }
 
     // ---------- Cum coming in (every client) ----------
@@ -70,12 +85,13 @@ public class BellyFlow : MonoBehaviour {
         Kobold.PenetrableSet entered = kobold.penetratables[holeIndex];
         switch (BellyStream.KindOf(entered)) {
             case BellyStream.Hole.Vagina:
-                vaginaHeld += volume;
                 float canHold = Mathf.Max(kobold.bellyContainer.maxVolume, 0f);
-                if (vaginaHeld > canHold) {
-                    BellyStream.Show(entered, vaginaHeld - canHold);
-                    vaginaHeld = canHold;
+                float held = vaginaHeld + volume;
+                if (held > canHold) {
+                    BellyStream.Show(entered, held - canHold);
+                    held = canHold;
                 }
+                SetHeld(held);
                 break;
             case BellyStream.Hole.Mouth:
                 RunOut(BellyStream.Hole.Anus, entered, volume);
@@ -135,7 +151,7 @@ public class BellyFlow : MonoBehaviour {
         }
         Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
         if (vagina == null) {
-            vaginaHeld = 0f;   // no vagina any more (became male)
+            SetHeld(0f);   // no vagina any more (became male)
             return;
         }
         if (KoboldContacts.IsPlugged(vagina.penetratable)) {
@@ -151,7 +167,7 @@ public class BellyFlow : MonoBehaviour {
             gushPerSecond = Mathf.Max(vaginaHeld / gushSeconds, 1f);
         }
         float amount = Mathf.Min(vaginaHeld, gushPerSecond * streamInterval);
-        vaginaHeld -= amount;
+        SetHeld(vaginaHeld - amount);
         BellyStream.Show(vagina, amount);
     }
 

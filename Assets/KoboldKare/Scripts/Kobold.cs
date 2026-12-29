@@ -800,8 +800,14 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         gargleSource.Pause();
         gargleSource.enabled = false;
     }
+    // KoboldKare Kontinues: the belly looks as big as what is in it plus what the vagina holds on top (BellyFlow).
+    public void RefreshBellySize() {
+        float held = bellyFlow != null ? bellyFlow.VaginaHeld : 0f;
+        bellyInflater.SetSize(Mathf.Log(1f + (bellyContainer.volume + held) / 80f, 2f), this);
+    }
+
     private void OnBellyContentsChanged(ReagentContents contents, GenericReagentContainer.InjectType injectType) {
-        bellyInflater.SetSize(Mathf.Log(1f + contents.volume / 80f, 2f), this);
+        RefreshBellySize();
         if (injectType != GenericReagentContainer.InjectType.Spray || bellyContainer.volume >= bellyContainer.maxVolume*0.99f) {
             return;
         }

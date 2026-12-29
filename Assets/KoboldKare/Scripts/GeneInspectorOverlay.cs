@@ -225,7 +225,9 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += groupGap;
         ReagentContents belly = target.bellyContainer != null ? target.bellyContainer.GetContents() : null;
         if (belly != null) {
-            Text(0f, contentWidth, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}", labelColor);
+            float held = target.bellyFlow != null ? target.bellyFlow.VaginaHeld : 0f;
+            string heldText = held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the vagina</color>" : "";
+            Text(0f, contentWidth, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor);
             y += lineHeight;
             ReagentRows(belly, paint, ref y);
         }
