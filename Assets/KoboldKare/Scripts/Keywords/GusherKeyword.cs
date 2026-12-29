@@ -1,8 +1,8 @@
 // Gusher: when it cums, love gushes out of its vagina in a few spurts (females and futas; fills what it hits).
 public class GusherKeyword : KeywordBase {
-    private const int spurts = 6;
-    private const float secondsBetween = 0.5f;
-    private const float lovePerSpurt = 1.5f;
+    private const int spurts = 16;
+    private const float secondsBetween = 0.5f;   // 16 spurts = about 8 seconds
+    private const float lovePerSpurt = 1f;
 
     public override KoboldKeyword Id => KoboldKeyword.Gusher;
     public override string Name => "Gusher";
