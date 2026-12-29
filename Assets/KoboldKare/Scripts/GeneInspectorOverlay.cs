@@ -217,7 +217,9 @@ public class GeneInspectorOverlay : MonoBehaviour {
         Text(0f, contentWidth, $"{g.sex} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
         if (g.keyword != KoboldKeyword.None) {
-            Text(0f, contentWidth, (g.HasNewKeyword ? "★ " : "") + KoboldKeywords.RichText(g.keyword), dimColor);
+            string status = target.keywordEffects != null ? target.keywordEffects.Status(g.keyword) : null;
+            string statusText = string.IsNullOrEmpty(status) ? "" : $" · <color=#C8A0FF>{status}</color>";
+            Text(0f, contentWidth, (g.HasNewKeyword ? "★ " : "") + KoboldKeywords.RichText(g.keyword) + statusText, dimColor);
             y += lineHeight;
         }
 

@@ -21,7 +21,7 @@ public class LeakerKeyword : KeywordBase {
         if (timer < 1f) {
             return;
         }
-        float volume = Genes.ballSize * shareOfBallsPerSecond * timer;
+        float volume = Self.ShownBallSize * shareOfBallsPerSecond * timer;
         timer = 0f;
         if (volume <= 0f || !ReagentDatabase.TryGetAsset("Cum", out var cum)) {
             return;

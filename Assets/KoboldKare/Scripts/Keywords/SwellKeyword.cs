@@ -10,5 +10,5 @@ public class SwellKeyword : KeywordBase {
     public override string Color => "#FFB347";
     public override DickRule Dick => DickRule.Ensure;
 
-    public override float DickBonus => Self.CumBarShare * Genes.ballSize * dickPerBall;
+    public override float DickBonus => Self.CumBarShare * Self.ShownBallSize * dickPerBall;
 }

@@ -46,7 +46,10 @@ public abstract class KeywordBase {
     }
 
     // Cumming: load compared to the ball size, how the load comes out, and where it may go.
-    public virtual float LoadMultiplier(float minutesSinceLastOrgasm) => 1f;
+    public virtual float LoadMultiplier => 1f;                // on top of the balls (which may have a BallBonus)
+    public virtual float StimulationMultiplier => 1f;         // its own stimulation comes this much faster (Hyper)
+    // Shown in the gene view after the keyword, e.g. how pent up a Hyper is; null for nothing.
+    public virtual string Status => null;
     public virtual int PulseFactor => 1;                  // this many times fewer pulses, each this much bigger (Cannon)
     public virtual bool ForcesCumIn => false;              // overfills (stretches) a kobold belly like the pump
 

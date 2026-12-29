@@ -5,15 +5,16 @@ using UnityEngine;
 // KoboldKare Kontinues: connects a kobold to its keyword (see KeywordBase). Added to every kobold by Kobold.Awake.
 // It holds the kobold's keyword instance, calls it every frame, and applies its looks. It knows nothing about single
 // keywords: what a keyword does is in its own file. The game calls in here at these points:
-//   Kobold.Cum                 -> TakeOrgasmLoadMultiplier, OnOrgasm
-//   Kobold.AddStimulation      -> StimulationCap
+//   Kobold.Cum                 -> LoadMultiplier, OnOrgasm
+//   Kobold.AddStimulation      -> OwnStimulationMultiplier, StimulationCap
 //   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
+//   Kobold.ShownBallSize       -> ballBonus (load and what it takes to cum)
+//   Gene view                  -> Status
 //   DickDescriptor (cumming)   -> PulseFactor, ForcesCumIn, OnCumInto
 //   DickDescriptor (thrusting) -> PenetratorStimulation
 public class KoboldKeywordEffects : MonoBehaviour {
     private Kobold kobold;
     private KeywordBase current;
-    private float lastOrgasmTime;
 
     // Looks as last applied by Kobold.SetGenes (points on top of the bred values).
     public float dickBonus { get; private set; }
@@ -25,7 +26,6 @@ public class KoboldKeywordEffects : MonoBehaviour {
 
     private void Awake() {
         kobold = GetComponent<Kobold>();
-        lastOrgasmTime = Time.time;
     }
 
     private void Update() {
@@ -78,12 +78,14 @@ public class KoboldKeywordEffects : MonoBehaviour {
         appliedSaturation = saturation;
     }
 
-    // When the kobold cums (every client): the load for this orgasm, then the clock starts again.
-    public float TakeOrgasmLoadMultiplier() {
-        float minutes = (Time.time - lastOrgasmTime) / 60f;
-        lastOrgasmTime = Time.time;
-        return current?.LoadMultiplier(minutes) ?? 1f;
-    }
+    // When the kobold cums (every client): what the keyword adds on top of the balls (Cannon).
+    public float LoadMultiplier => current?.LoadMultiplier ?? 1f;
+
+    // How much faster the kobold's own stimulation comes (Hyper).
+    public static float OwnStimulationMultiplier(Kobold k) => Mathf.Max(k.keywordEffects?.current?.StimulationMultiplier ?? 1f, 0f);
+
+    // For the gene view: e.g. how pent up a Hyper is.
+    public string Status(KoboldKeyword keyword) => current != null && current.Id == keyword ? current.Status : null;
 
     public void OnOrgasm() {
         current?.OnOrgasm();

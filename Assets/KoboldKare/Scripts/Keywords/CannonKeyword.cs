@@ -13,5 +13,5 @@ public class CannonKeyword : KeywordBase {
     public override float Minimum => 30f;
 
     public override int PulseFactor => pulseFactor;
-    public override float LoadMultiplier(float minutesSinceLastOrgasm) => loadMultiplier;
+    public override float LoadMultiplier => loadMultiplier;
 }

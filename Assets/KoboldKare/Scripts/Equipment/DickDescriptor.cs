@@ -152,8 +152,8 @@ public class DickDescriptor : MonoBehaviour {
             attachedKobold = null;
         }
     }
-    // loadMultiplier: how much more than the ball size this orgasm gives (Hyper keyword).
-    public IEnumerator CumRoutine(DickSet set, float loadMultiplier = 1f) {
+    // KoboldKare Kontinues: load is how much this orgasm gives (Kobold.Cum: the balls right now, times Cannon's bonus).
+    public IEnumerator CumRoutine(DickSet set, float load) {
         // Cumming again before the last orgasm is done waits for it; the cum bar shows a full load meanwhile.
         set.cumQueued++;
         if (cumming) {
@@ -162,7 +162,7 @@ public class DickDescriptor : MonoBehaviour {
         set.cumQueued--;
 
         cumming = true;
-        float ballSize = attachedKobold.GetGenes().ballSize;
+        float ballSize = load;
         // (1-1/(x/maxInput+1)) * maxPossibleResult
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
@@ -171,7 +171,7 @@ public class DickDescriptor : MonoBehaviour {
         int pulseFactor = KoboldKeywordEffects.PulseFactor(attachedKobold);
         pulses = Mathf.Max(Mathf.CeilToInt(pulses / (float)pulseFactor), 1);
         pulseDuration *= Mathf.Sqrt(pulseFactor);
-        float pulseVolume = ballSize * loadMultiplier / pulses;
+        float pulseVolume = load / pulses;
         set.cumPulses = pulses;
         set.cumPulsesLeft = pulses;
         for (int i = 0; i < pulses; i++) {

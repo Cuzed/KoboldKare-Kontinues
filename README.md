@@ -86,7 +86,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Hot** | – | kobolds within 3 m get +0.2 stimulation per second |
 | **Aphrodisiac** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.5 stimulation per unit |
 | **Nourishing** | gets a dick, balls noticeably up | cum in a kobold's belly gives it 0.1 energy per unit |
-| **Hyper** | gets a dick, balls strongly up | load +10 % per minute since it last came, up to 3x |
+| **Hyper** | gets a dick, balls strongly up | pent up: the balls grow +10 % per minute since it last came, up to 3x after 20 minutes (a temporary bonus), and its own stimulation comes faster by the same factor; bigger balls give a bigger load. After cumming the balls shrink back within seconds. The gene view shows "pent up x2.4" |
 | **Leaker** | gets a dick | while inside, leaks 2 % of its ball size in cum per second into the partner |
 | **Tight** | – | whoever is inside it gets twice the stimulation from thrusting |
 | **Tease** | – | its partners can't get past 95 % of what they need to cum until it has come (then they're free while it recovers) |
@@ -236,6 +236,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   (original game: always 10). Balls 10: 10, balls 30: 24, balls 100: 61, balls 250: 125, balls 3: 3.9, so big
   balls take longer, but less than in step with their size, and tiny balls cum almost at once. Kobolds without a
   dick still cum at 10; the pause after cumming is unchanged.
+- **The balls as they are right now count:** load, cum bar and what it takes to cum use the ball size including
+  everything temporary (fruits and keyword bonuses such as Hyper and Mirror), i.e. the value plus the purple
+  bonus in the gene view.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
 ## Containers

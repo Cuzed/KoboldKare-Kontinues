@@ -191,8 +191,20 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             if (activeDicks.Count == 0 || genes == null) {
                 return stimulationMaxWithoutDick;
             }
-            float balls = Mathf.Max(genes.ballSize, 0.1f);
+            float balls = Mathf.Max(ShownBallSize, 0.1f);
             return stimulationMaxWithoutDick * Mathf.Pow(balls / stimulationMaxWithoutDick, stimulationBallExponent);
+        }
+    }
+
+    // KoboldKare Kontinues: the balls as they are right now: the gene (fruits included) plus what a keyword adds for
+    // now (Hyper, Mirror). This is what an orgasm gives, and what it takes to get there.
+    public float ShownBallSize {
+        get {
+            KoboldGenes genes = GetGenes();
+            if (genes == null) {
+                return 0f;
+            }
+            return Mathf.Max(genes.ballSize + (keywordEffects != null ? keywordEffects.ballBonus : 0f), 0f);
         }
     }
     [HideInInspector]
@@ -210,8 +222,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             return 0f;
         }
         float arousal = StimulationShare;
+        float balls = ShownBallSize;
         foreach (var dickSet in activeDicks) {
-            capacity += genes.ballSize;
+            capacity += balls;
             float fill;
             if (dickSet.cumPulsesLeft > 0 && dickSet.cumPulses > 0) {
                 fill = Mathf.Clamp01((float)dickSet.cumPulsesLeft / dickSet.cumPulses);
@@ -220,7 +233,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             } else {
                 fill = arousal;
             }
-            load += genes.ballSize * fill;
+            load += balls * fill;
         }
         return load;
     }
@@ -298,6 +311,10 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             set is OvipositionSpot) {
             s *= nestStimulationFactor;
         }
+        // KoboldKare Kontinues: its own keyword may make it faster (Hyper).
+        if (s > 0f) {
+            s *= KoboldKeywordEffects.OwnStimulationMultiplier(this);
+        }
         // KoboldKare Kontinues: keywords of partners may hold it back below what it needs to cum (Tease).
         float before = stimulation;
         stimulation += s;
@@ -339,10 +356,12 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                 PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
             }
         }
-        float loadMultiplier = keywordEffects.TakeOrgasmLoadMultiplier();
+        // KoboldKare Kontinues: the load is the balls as they are right now (see ShownBallSize), times what the
+        // keyword adds (Cannon); taken now, before the keyword reacts to the orgasm (Hyper empties).
+        float load = ShownBallSize * keywordEffects.LoadMultiplier;
         foreach(var dickSet in activeDicks) {
             // TODO: This is a really, really terrible way to make a dick cum lol. Clean this up.
-            dickSet.descriptor.StartCoroutine(dickSet.descriptor.CumRoutine(dickSet, loadMultiplier));
+            dickSet.descriptor.StartCoroutine(dickSet.descriptor.CumRoutine(dickSet, load));
         }
         PumpUpDick(1f);
         stimulation = stimulationMin;
