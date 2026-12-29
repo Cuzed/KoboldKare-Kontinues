@@ -313,6 +313,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     
     [PunRPC]
     public void MilkRoutine() {
+        keywordEffects.OnMilked();
         milkLactator.StartMilking(this);
     }
 

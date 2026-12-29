@@ -93,6 +93,11 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
 | **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size as they look right now, bonuses included (about 8 seconds), and slowly goes back afterwards; the mirrored balls also give the load. Another Mirror is mirrored without its bonus |
+| **Thick** | gets a dick, balls noticeably up | its cum is so thick it hardly runs out: a vagina holds twice as much of it, and it runs out of a male three times slower |
+| **Bottomless** | stomach noticeably up | when its belly is full, a quarter of what is too much stretches its stomach for good (and goes in); the rest runs out as usual |
+| **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
+| **Gusher** | – | when it cums, love gushes out of its vagina in 6 spurts over 3 seconds and fills what it hits (females and futas) |
+| **Clutch** | stomach noticeably up | lays a clutch: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up), the eggs come out quickly one after another and the whole clutch costs one energy |
 
 Partners are kobolds connected dick-in-hole, either way round.
 

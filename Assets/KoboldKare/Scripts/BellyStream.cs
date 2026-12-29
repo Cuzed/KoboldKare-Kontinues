@@ -1,4 +1,6 @@
 using Naelstrof.Mozzarella;
+using NetStack.Serialization;
+using Photon.Pun;
 using UnityEngine;
 
 // KoboldKare Kontinues: cum running out of a kobold (see BellyFlow). Finds a kobold's holes, takes cum out of the
@@ -39,18 +41,51 @@ public static class BellyStream {
         belly.OnReagentContentsChanged(GenericReagentContainer.InjectType.Metabolize);
     }
 
-    // A short stream of about `volume` of cum out of `hole`.
+    // A short stream of about `volume` of cum out of `hole` (looks only).
     public static void Show(Kobold.PenetrableSet hole, float volume) {
-        if (!IsUsable(hole) || volume <= 0f || !ReagentDatabase.TryGetAsset("Cum", out var cum) ||
-            !MozzarellaPool.instance.TryInstantiate(out Mozzarella stream)) {
+        if (ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+            Start(hole, cum, volume);
+        }
+    }
+
+    // A short stream of `volume` of `reagentName` out of `hole` that also fills what it hits (buckets, other kobolds),
+    // like milk from the nipples. Call on every client; only the owner of `k` fills containers.
+    public static void Spray(Kobold k, Kobold.PenetrableSet hole, string reagentName, float volume) {
+        if (!ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
             return;
+        }
+        Mozzarella stream = Start(hole, reagent, volume);
+        if (stream == null) {
+            return;
+        }
+        ReagentContents alloc = new ReagentContents();
+        alloc.AddMix(reagent.GetReagent(volume));
+        stream.hitCallback += (hit, startPos, dir, length, hitVolume) => {
+            if (k == null || !k.photonView.IsMine || alloc.volume <= 0f) {
+                return;
+            }
+            GenericReagentContainer container = hit.collider.GetComponentInParent<GenericReagentContainer>();
+            if (container == null || container == k.bellyContainer) {
+                return;
+            }
+            BitBuffer buffer = new BitBuffer(4);
+            buffer.AddReagentContents(alloc.Spill(alloc.volume * 0.1f));
+            container.photonView.RPC(nameof(GenericReagentContainer.AddMixRPC), RpcTarget.All, buffer,
+                k.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Spray);
+        };
+    }
+
+    private static Mozzarella Start(Kobold.PenetrableSet hole, ScriptableReagent reagent, float volume) {
+        if (!IsUsable(hole) || volume <= 0f || !MozzarellaPool.instance.TryInstantiate(out Mozzarella stream)) {
+            return null;
         }
         var path = hole.penetratable.GetPath();
         Vector3 outward = -path.GetVelocityFromT(0f).normalized;
         stream.transform.SetPositionAndRotation(path.GetPositionFromT(0f), Quaternion.LookRotation(outward, Vector3.up));
         ReagentContents look = new ReagentContents();
-        look.AddMix(cum.GetReagent(1f));
+        look.AddMix(reagent.GetReagent(1f));
         stream.SetLineColor(look.GetColor());
         stream.SetVolumeMultiplier(volume);
+        return stream;
     }
 }

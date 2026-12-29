@@ -10,6 +10,9 @@ using UnityEngine;
 //   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
 //   Kobold.ShownBallSize       -> ballBonus (load and what it takes to cum)
 //   Gene view                  -> Status
+//   BellyFlow                  -> ThickCum, FullBellyStretchShare
+//   OvipositionSpot            -> LaysClutch
+//   Kobold.MilkRoutine         -> OnMilked
 //   DickDescriptor (cumming)   -> PulseFactor, ForcesCumIn, OnCumInto
 //   DickDescriptor (thrusting) -> PenetratorStimulation
 public class KoboldKeywordEffects : MonoBehaviour {
@@ -94,6 +97,16 @@ public class KoboldKeywordEffects : MonoBehaviour {
     public static int PulseFactor(Kobold k) => Mathf.Max(k.keywordEffects?.current?.PulseFactor ?? 1, 1);
 
     public static bool ForcesCumIn(Kobold k) => k.keywordEffects?.current?.ForcesCumIn ?? false;
+
+    public static bool ThickCum(Kobold k) => k != null && (k.keywordEffects?.current?.ThickCum ?? false);
+
+    public static float FullBellyStretchShare(Kobold k) => Mathf.Clamp01(k.keywordEffects?.current?.FullBellyStretchShare ?? 0f);
+
+    public static bool LaysClutch(Kobold k) => k.keywordEffects?.current?.LaysClutch ?? false;
+
+    public void OnMilked() {
+        current?.OnMilked();
+    }
 
     // A dick of `giver` put cum into `container`; only called on the giver's owner.
     public static void OnCumInto(Kobold giver, GenericReagentContainer container, float volume) {

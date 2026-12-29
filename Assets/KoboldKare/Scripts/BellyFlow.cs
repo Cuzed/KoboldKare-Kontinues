@@ -1,3 +1,4 @@
+using Photon.Pun;
 using UnityEngine;
 
 // KoboldKare Kontinues: where cum goes when a kobold's dick cums into another kobold (DickDescriptor -> Kobold.CumInRPC).
@@ -11,6 +12,8 @@ using UnityEngine;
 // - Males: everything in the belly runs back out while no dick is inside them (a lot at first, then slower), out of
 //   the holes it came in through. The last bit is digested (see CumConsumption).
 // - Inflator (KoboldKeywordEffects.ForcesCumIn): the belly stretches instead, so nothing is ever too much.
+// - Bottomless receiver: a share of what is too much stretches its stomach for good and goes in after all.
+// - Thick giver: a vagina holds twice as much of its cum, and it runs out of a male three times slower.
 // Runs on every client: the same RPCs arrive everywhere. Only the owner changes the belly, the streams are looks.
 // Only kobold dicks count as plugging a hole, not toys or machines.
 public class BellyFlow : MonoBehaviour {
@@ -21,9 +24,12 @@ public class BellyFlow : MonoBehaviour {
     private const float gushDelay = 0.5f;           // the vagina lets go this long after the dick is out ...
     private const float gushSeconds = 1.5f;         // ... and is empty after about this long
     private const float smallestStream = 0.05f;
+    private const float thickHoldFactor = 2f;       // a vagina holds this much more of Thick cum ...
+    private const float thickSlowerFactor = 3f;     // ... and Thick cum runs out of a male this much slower
 
     private Kobold kobold;
     private float[] cameIn;          // cum in the belly per hole it came through (index into kobold.penetratables)
+    private float thickInBelly;      // how much of the cum in the belly is Thick
     private float vaginaHeld;        // too much cum the vagina is holding back
     private float gushPerSecond;
     private float unpluggedTime;
@@ -54,38 +60,53 @@ public class BellyFlow : MonoBehaviour {
     public void ReceiveCum(ReagentContents incoming, int giverViewID, int holeIndex, bool forced) {
         GenericReagentContainer belly = kobold.bellyContainer;
         float volume = incoming.volume;
+        Kobold giver = PhotonNetwork.GetPhotonView(giverViewID)?.GetComponent<Kobold>();
+        bool thick = KoboldKeywordEffects.ThickCum(giver);
         if (forced) {
             belly.ForceMixIn(incoming, giverViewID, GenericReagentContainer.InjectType.Inject);
-            Remember(holeIndex, volume);
+            Remember(holeIndex, volume, thick);
             return;
         }
         float fits = Mathf.Clamp(belly.maxVolume - belly.volume, 0f, volume);
         if (fits > 0f) {
             belly.MixIn(incoming.Spill(fits), giverViewID, GenericReagentContainer.InjectType.Inject);
-            Remember(holeIndex, fits);
+            Remember(holeIndex, fits, thick);
         }
-        if (volume - fits > 0.001f) {
-            TooMuch(holeIndex, volume - fits);
+        float tooMuch = volume - fits;
+        // Bottomless: part of what is too much stretches the stomach for good and goes in after all.
+        float stretch = tooMuch * KoboldKeywordEffects.FullBellyStretchShare(kobold);
+        if (stretch > 0.001f) {
+            KoboldGenes genes = kobold.GetGenes();
+            kobold.SetGenes(genes.With(bellySize: genes.bellySize + stretch));
+            belly.MixIn(incoming.Spill(stretch), giverViewID, GenericReagentContainer.InjectType.Inject);
+            Remember(holeIndex, stretch, thick);
+            tooMuch -= stretch;
+        }
+        if (tooMuch > 0.001f) {
+            TooMuch(holeIndex, tooMuch, thick);
         }
     }
 
-    private void Remember(int holeIndex, float volume) {
+    private void Remember(int holeIndex, float volume, bool thick) {
         if (cameIn == null || cameIn.Length != kobold.penetratables.Count) {
             cameIn = new float[kobold.penetratables.Count];
         }
         if (holeIndex >= 0 && holeIndex < cameIn.Length) {
             cameIn[holeIndex] += volume;
         }
+        if (thick) {
+            thickInBelly += volume;
+        }
     }
 
-    private void TooMuch(int holeIndex, float volume) {
+    private void TooMuch(int holeIndex, float volume, bool thick) {
         if (holeIndex < 0 || holeIndex >= kobold.penetratables.Count) {
             return;
         }
         Kobold.PenetrableSet entered = kobold.penetratables[holeIndex];
         switch (BellyStream.KindOf(entered)) {
             case BellyStream.Hole.Vagina:
-                float canHold = Mathf.Max(kobold.bellyContainer.maxVolume, 0f);
+                float canHold = Mathf.Max(kobold.bellyContainer.maxVolume, 0f) * (thick ? thickHoldFactor : 1f);
                 float held = vaginaHeld + volume;
                 if (held > canHold) {
                     BellyStream.Show(entered, held - canHold);
@@ -130,6 +151,7 @@ public class BellyFlow : MonoBehaviour {
 
     // Digested or run out: the remembered amounts shrink with the belly.
     private void ForgetWhatIsGone(float inBelly) {
+        thickInBelly = Mathf.Min(thickInBelly, inBelly);
         if (cameIn == null) {
             return;
         }
@@ -177,14 +199,19 @@ public class BellyFlow : MonoBehaviour {
             leakTimer = 0f;
             return;
         }
+        // Thick cum runs out slower; a mix is somewhere in between.
+        float thickShare = inBelly > 0f ? Mathf.Clamp01(thickInBelly / inBelly) : 0f;
+        float halfLife = maleHalfLifeSeconds * Mathf.Lerp(1f, thickSlowerFactor, thickShare);
         leakTimer += Time.deltaTime;
         if (leakTimer >= leakInterval) {
-            BellyStream.Drain(kobold, inBelly * (1f - Mathf.Pow(0.5f, leakTimer / maleHalfLifeSeconds)));
+            float leaving = inBelly * (1f - Mathf.Pow(0.5f, leakTimer / halfLife));
+            BellyStream.Drain(kobold, leaving);
+            thickInBelly = Mathf.Max(thickInBelly - leaving * thickShare, 0f);
             leakTimer = 0f;
         }
         if (showStream) {
             // Thick while there is a lot, thin at the end.
-            float perSecond = inBelly * Mathf.Log(2f) / maleHalfLifeSeconds;
+            float perSecond = inBelly * Mathf.Log(2f) / halfLife;
             ShowWhereItCameIn(inBelly, perSecond * streamInterval);
         }
     }

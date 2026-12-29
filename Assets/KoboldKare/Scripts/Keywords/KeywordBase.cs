@@ -66,6 +66,17 @@ public abstract class KeywordBase {
     // A partner of this kobold can't get past this share of what it needs to cum.
     public virtual float PartnerStimulationCap => 1f;
 
+    // Belly (see BellyFlow). Thick: this kobold's cum runs out slower and a vagina holds more of it.
+    public virtual bool ThickCum => false;
+    // Share of what is too much for this kobold's full belly that stretches its stomach for good instead (Bottomless).
+    public virtual float FullBellyStretchShare => 0f;
+
+    // Eggs (see OvipositionSpot): lays its eggs as a clutch, quickly one after another for one energy (Clutch).
+    public virtual bool LaysClutch => false;
+
+    // This kobold is being milked or lactates (milking table, Inflatee/Dairy cumming), on every client.
+    public virtual void OnMilked() { }
+
     // ---------- Helpers for subclasses ----------
     protected List<Kobold> Partners() => KoboldContacts.GetPartners(Self);
 

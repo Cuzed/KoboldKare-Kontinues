@@ -33,15 +33,25 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     private const float breederEggVolume = 10f;
     private const float minEggVolume = 5f;
 
+    // KoboldKare Kontinues: the Clutch keyword lays a clutch: split like a breeder (Clutch replaces breeder), the next
+    // egg follows after clutchEggDelaySeconds instead of eggDelaySeconds, eggs slide out clutchPushFactor times
+    // faster, and only the first egg of the clutch costs energy.
+    private const float clutchEggDelaySeconds = 1f;   // long enough for the last egg to be out (it slides ~0.7 s)
+    private const float clutchPushFactor = 3f;
+    private Kobold clutchLayer;   // laying a clutch right now: the rest of it is free
+
+    private bool ClutchGoing(Kobold k) => k != null && clutchLayer == k;
+
     private bool KoboldReadyToLayEgg(Kobold k){
         return ReagentDatabase.TryGetAsset("Egg", out var egg)
-               && k.bellyContainer.GetVolumeOf(egg) > minEggVolume && k.GetEnergy() >= 1f;
+               && k.bellyContainer.GetVolumeOf(egg) > minEggVolume && (k.GetEnergy() >= 1f || ClutchGoing(k));
     }
 
     // How much egg mass goes into the next egg. A breeder's leftover too small for an egg of its own goes along.
     private static float EggVolumeToLay(Kobold k, float available) {
         KoboldGenes genes = k.GetGenes();
-        if (genes == null || !genes.breeder || available - breederEggVolume <= minEggVolume) {
+        bool splits = genes != null && (genes.breeder || KoboldKeywordEffects.LaysClutch(k));
+        if (!splits || available - breederEggVolume <= minEggVolume) {
             return available;
         }
         return breederEggVolume;
@@ -57,8 +67,9 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
 
     private void BeginEggLayingRoutine(){
-        lastEggCheckTime = Time.timeSinceLevelLoad + eggDelaySeconds;//don't bother checking again until the current one will be out
-        StartCoroutine(EggLayingRoutine());
+        float delay = ClutchGoing(station.info.user) ? clutchEggDelaySeconds : eggDelaySeconds;
+        lastEggCheckTime = Time.timeSinceLevelLoad + delay;//don't bother checking again until the current one will be out
+        StartCoroutine(EggLayingRoutine(delay));
     }
     
     public override void Use() {
@@ -73,7 +84,10 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
 
     void Update(){
-        if (Time.timeSinceLevelLoad-lastEggCheckTime < 3f) {
+        if (clutchLayer != null && clutchLayer != station.info.user) {
+            clutchLayer = null;   // left the nest: the clutch is over
+        }
+        if (Time.timeSinceLevelLoad-lastEggCheckTime < (ClutchGoing(station.info.user) ? 0f : 3f)) {
             return;
         }
         lastEggCheckTime = Time.timeSinceLevelLoad;
@@ -90,14 +104,14 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         BeginEggLayingRoutine();
     }
 
-    IEnumerator EggLayingRoutine() {
-        yield return new WaitForSeconds(eggDelaySeconds);
+    IEnumerator EggLayingRoutine(float delay) {
+        yield return new WaitForSeconds(delay);
         Kobold k = station.info.user;
         if (k == null || !k.photonView.IsMine) {
             yield break;
         }
-        
-        if (!k.TryConsumeEnergy(1)) {
+
+        if (!ClutchGoing(k) && !k.TryConsumeEnergy(1)) {
             yield break;
         }
         // Find a working penetrable that is enabled, prefer vaginas if we have em.
@@ -132,7 +146,10 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             eggVolume = EggVolumeToLay(k, available);
             father = k.fathers.TakeEgg(eggVolume, available, father);
             k.bellyContainer.OverrideReagent(egg, available - eggVolume);
+            // A clutch goes on while there is egg mass for another egg.
+            clutchLayer = KoboldKeywordEffects.LaysClutch(k) && available - eggVolume > minEggVolume ? k : null;
         }
+        float pushSpeed = 0.15f * (KoboldKeywordEffects.LaysClutch(k) ? clutchPushFactor : 1f);
 
         if (targetPenetrable == null) {
             Debug.LogError("Kobold without a hole tried to make an egg!");
@@ -169,7 +186,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             CatmullSpline p = targetPenetrable.GetPath();
             Vector3 position = p.GetPositionFromT(0f);
             Vector3 tangent = p.GetVelocityFromT(0f).normalized;
-            pushAmount += Time.deltaTime*0.15f;
+            pushAmount += Time.deltaTime*pushSpeed;
             body.transform.position = position - tangent * pushAmount;
             yield return null;
         }

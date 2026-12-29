@@ -33,6 +33,11 @@ public enum KoboldKeyword : byte {
     Succubus,
     Throb,
     Mirror,
+    Thick,
+    Bottomless,
+    Dairy,
+    Gusher,
+    Clutch,
 }
 
 public static class KoboldKeywords {
@@ -58,6 +63,11 @@ public static class KoboldKeywords {
         () => new SuccubusKeyword(),
         () => new ThrobKeyword(),
         () => new MirrorKeyword(),
+        () => new ThickKeyword(),
+        () => new BottomlessKeyword(),
+        () => new DairyKeyword(),
+        () => new GusherKeyword(),
+        () => new ClutchKeyword(),
     };
 
     private static Dictionary<KoboldKeyword, Func<KeywordBase>> factories;
