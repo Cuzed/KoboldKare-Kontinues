@@ -323,6 +323,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Reagent
     - default
+  - m_GUID: cc4a180d1be56e549a327f1a439e7175
+    m_Address: Reagent/Precum
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Reagent
+    - default
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: bae434cba05d81d4b9cb5c181a2fbf2c, type: 2}
   m_SchemaSet:
