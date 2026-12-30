@@ -344,16 +344,22 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         float cap = KoboldKeywordEffects.StimulationCap(this);
         if (cap < 1f) {
             stimulation = Mathf.Min(stimulation, Mathf.Max(before, stimulationMax * cap));
+            float blocked = before + s - stimulation;
+            if (blocked > 0f) {
+                KoboldKeywordEffects.OnHeldBack(this, blocked);
+            }
         }
         if (photonView.IsMine && stimulation >= stimulationMax && TryConsumeEnergy(1)) {
             photonView.RPC(nameof(Cum), RpcTarget.All);
         }
     }
     
-    // Love, as a kobold without a dick makes when it cums: 10 love into a heart nearby, or a new heart. Owner only.
-    // (Pulled out of Cum by KoboldKare Kontinues so Succubus can make love too.)
-    public void MakeLove() {
-        if (!photonView.IsMine) {
+    // Love, as a kobold without a dick makes when it cums: `love` into a heart nearby, or a new heart (which comes
+    // with loveWhenCumming; more is added to it). Owner only.
+    // (Pulled out of Cum by KoboldKare Kontinues so Succubus can make love too, and Tease can make it more.)
+    public const float loveWhenCumming = 10f;
+    public void MakeLove(float love = loveWhenCumming) {
+        if (!photonView.IsMine || !ReagentDatabase.TryGetAsset("Love", out var loveReagent)) {
             return;
         }
         int hits = Physics.OverlapSphereNonAlloc(hip.position, 5f, colliders, heartHitMask);
@@ -361,14 +367,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             // Found a nearby heart!
             PhotonView fruitView = colliders[i].GetComponentInParent<PhotonView>();
             if (fruitView != null && fruitView.name.Contains(heartPrefab.photonName)) {
-                BitBuffer reagentBuffer = new BitBuffer(16);
-                ReagentContents loveContents = new ReagentContents();
-                if (ReagentDatabase.TryGetAsset("Love", out var loveReagent)) {
-                    loveContents.AddMix(loveReagent.GetReagent(10f));
-                }
-                reagentBuffer.AddReagentContents(loveContents);
-                fruitView.RPC(nameof(GenericReagentContainer.ForceMixRPC), RpcTarget.All, reagentBuffer,
-                    photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+                AddLoveTo(fruitView, loveReagent, love);
                 return;
             }
         }
@@ -376,13 +375,26 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         // No nearby hearts, spawn a new one.
         BitBuffer buffer = new BitBuffer(16);
         buffer.AddKoboldGenes(GetGenes());
-        PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
+        GameObject heart = PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
+        if (love > loveWhenCumming + 0.01f && heart != null && heart.TryGetComponent(out PhotonView heartView)) {
+            AddLoveTo(heartView, loveReagent, love - loveWhenCumming);
+        }
+    }
+
+    private void AddLoveTo(PhotonView heart, ScriptableReagent loveReagent, float love) {
+        BitBuffer reagentBuffer = new BitBuffer(16);
+        ReagentContents loveContents = new ReagentContents();
+        loveContents.AddMix(loveReagent.GetReagent(love));
+        reagentBuffer.AddReagentContents(loveContents);
+        heart.RPC(nameof(GenericReagentContainer.ForceMixRPC), RpcTarget.All, reagentBuffer,
+            photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
     }
 
     [PunRPC]
     public void Cum() {
         if (photonView.IsMine && activeDicks.Count == 0) {
-            MakeLove();
+            // Held back by a Tease, it makes more love (with a dick the bigger balls give the bigger load).
+            MakeLove(loveWhenCumming * keywordEffects.heldBack.Factor);
         }
         // KoboldKare Kontinues: the load is the balls as they are right now (see ShownBallSize), times what the
         // keyword adds (Cannon); taken now, before the keyword reacts to the orgasm (Hyper empties).

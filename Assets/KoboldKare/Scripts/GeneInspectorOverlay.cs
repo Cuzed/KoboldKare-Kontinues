@@ -217,7 +217,10 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += groupGap;
         Text(0f, contentWidth, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
         y += lineHeight;
-        Text(0f, contentWidth, $"{g.sex} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
+        // Held back by a Tease partner: purple, like the other temporary bonuses.
+        string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
+        string heldBackText = string.IsNullOrEmpty(heldBack) ? "" : $" · <color=#C8A0FF>{heldBack}</color>";
+        Text(0f, contentWidth, $"{g.sex}{heldBackText} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
         if (g.keyword != KoboldKeyword.None) {
             string status = target.keywordEffects != null ? target.keywordEffects.Status(g.keyword) : null;

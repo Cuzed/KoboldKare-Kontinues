@@ -6,7 +6,7 @@ using UnityEngine;
 // It holds the kobold's keyword instance, calls it every frame, and applies its looks. It knows nothing about single
 // keywords: what a keyword does is in its own file. The game calls in here at these points:
 //   Kobold.Cum                 -> LoadMultiplier, OnOrgasm
-//   Kobold.AddStimulation      -> OwnStimulationMultiplier, StimulationCap
+//   Kobold.AddStimulation      -> OwnStimulationMultiplier, StimulationCap, OnHeldBack (heldBack: Tease)
 //   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
 //   Kobold.ShownBallSize       -> ballBonus (load and what it takes to cum)
 //   Gene view                  -> Status
@@ -29,6 +29,9 @@ public class KoboldKeywordEffects : MonoBehaviour {
 
     public KeywordBase Current => current;
 
+    // How pent up this kobold is from being held back by a Tease partner (whatever its own keyword).
+    public readonly HeldBack heldBack = new HeldBack();
+
     private void Awake() {
         kobold = GetComponent<Kobold>();
     }
@@ -43,9 +46,10 @@ public class KoboldKeywordEffects : MonoBehaviour {
             current = KoboldKeywords.Create(genes.keyword, kobold);
         }
         current?.Tick(Time.deltaTime);
+        heldBack.Tick(Time.deltaTime);
 
         float newDick = current?.DickBonus ?? 0f;
-        float newBalls = current?.BallBonus ?? 0f;
+        float newBalls = (current?.BallBonus ?? 0f) + heldBack.BallBonus(kobold);
         float newBreast = current?.BreastBonus ?? 0f;
         bool sizesChanged = Changed(newDick, dickBonus) || Changed(newBalls, ballBonus) || Changed(newBreast, breastBonus);
         if (sizesChanged) {
@@ -94,6 +98,7 @@ public class KoboldKeywordEffects : MonoBehaviour {
 
     public void OnOrgasm() {
         current?.OnOrgasm();
+        heldBack.OnOrgasm();
     }
 
     public static int PulseFactor(Kobold k) => Mathf.Max(k.keywordEffects?.current?.PulseFactor ?? 1, 1);
@@ -145,14 +150,42 @@ public class KoboldKeywordEffects : MonoBehaviour {
     public static float StimulationCap(Kobold k) {
         float cap = 1f;
         foreach (Kobold other in KoboldContacts.All) {
-            KeywordBase keyword = other != null && other != k ? other.keywordEffects?.current : null;
-            if (keyword == null || keyword.PartnerStimulationCap >= 1f) {
-                continue;
-            }
-            if (KoboldContacts.IsPenetrating(k, other) || KoboldContacts.IsPenetrating(other, k)) {
+            KeywordBase keyword = HoldingBack(other, k);
+            if (keyword != null) {
                 cap = Mathf.Min(cap, keyword.PartnerStimulationCap);
             }
         }
         return cap;
+    }
+
+    // Kobold.AddStimulation held back `blocked` stimulation of k (it is at its cap): k builds up (HeldBack), and the
+    // partners holding it back get their share of it (Tease). Stimulation passed on this way is not passed on again,
+    // so two Teases holding each other back don't send it back and forth.
+    private static bool passingOn;
+    public static void OnHeldBack(Kobold k, float blocked) {
+        k.keywordEffects?.heldBack.Mark();
+        if (passingOn) {
+            return;
+        }
+        passingOn = true;
+        try {
+            foreach (Kobold other in KoboldContacts.All) {
+                KeywordBase keyword = HoldingBack(other, k);
+                if (keyword != null && keyword.HeldBackOverflowShare > 0f) {
+                    other.AddStimulation(blocked * keyword.HeldBackOverflowShare);
+                }
+            }
+        } finally {
+            passingOn = false;
+        }
+    }
+
+    // The keyword of `other` if it is a partner of k that holds k back right now, else null.
+    private static KeywordBase HoldingBack(Kobold other, Kobold k) {
+        KeywordBase keyword = other != null && other != k ? other.keywordEffects?.current : null;
+        if (keyword == null || keyword.PartnerStimulationCap >= 1f) {
+            return null;
+        }
+        return KoboldContacts.IsPenetrating(k, other) || KoboldContacts.IsPenetrating(other, k) ? keyword : null;
     }
 }
