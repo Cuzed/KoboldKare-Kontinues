@@ -112,6 +112,10 @@ namespace Naelstrof.Mozzarella {
                 keys[i] = new Keyframe();
             }
 
+            // KoboldKare Kontinues: every stream gets its own copy of the material. With the shared one, SetLineColor
+            // recoloured every stream at once (a futa's cum and Gusher's love kept swapping colours).
+            lineMaterial = new Material(lineMaterial);
+
             lineRenderer = gameObject.AddComponent<LineRenderer>();
             lineRenderer.useWorldSpace = true;
             lineRenderer.generateLightingData = true;
@@ -127,6 +131,7 @@ namespace Naelstrof.Mozzarella {
 
         private void OnDestroy() {
             particlePoints.Dispose();
+            Destroy(lineMaterial);
         }
 
         public override void Reset() {
