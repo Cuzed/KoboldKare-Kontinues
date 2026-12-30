@@ -43,6 +43,13 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
     private static readonly Color labelColor = new Color(0.8f, 0.8f, 0.8f);
     private static readonly Color dimColor = new Color(0.55f, 0.55f, 0.55f);
+    // Body traits in the colour of the fruit that grows them: watermelon, eggplant, pineapple; size a darker green.
+    private static readonly Color boobsColor = new Color(1f, 0.37f, 0.47f);
+    private static readonly Color dickColor = new Color(0.61f, 0.36f, 0.98f);
+    private static readonly Color ballsColor = new Color(0.96f, 0.72f, 0.24f);
+    private static readonly Color sizeColor = new Color(0.18f, 0.66f, 0.29f);
+    private static readonly Color fatColor = new Color(1f, 0.85f, 0.3f);
+    private const string grabsColor = "#5FE0C8";
 
     public enum Mode { Hidden, Default, Details }
 
@@ -195,7 +202,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         void Text(float x, float w, string text, Color color) => DrawText(x, y, w, text, color, paint);
 
         void Row(KoboldGenes.Trait trait, float shown, float bonus) {
-            Text(0f, compactValue, KoboldGenes.traitNames[(int)trait], labelColor);
+            Text(0f, compactValue, TraitName(trait), TraitColor(trait));
             Text(compactValue, compactJuice - compactValue, Value(shown, bonus, 1f), Color.white);
             Text(compactJuice, compactMutated - compactJuice, JuiceSign(g.GetMark(trait)), Color.white);
             Text(compactMutated, width - compactMutated, MutationSign(g, trait), Color.white);
@@ -213,12 +220,18 @@ public class GeneInspectorOverlay : MonoBehaviour {
         Row(KoboldGenes.Trait.Breast, g.breastSize - g.breastBoost + breastExtra, breastExtra);
         Row(KoboldGenes.Trait.Dick, g.dickSize - g.dickBoost + dickExtra, dickExtra);
         Row(KoboldGenes.Trait.Balls, g.ballSize - g.ballBoost + ballExtra, ballExtra);
+        Row(KoboldGenes.Trait.Size, g.baseSize, g.sizeBoost);
+        Text(0f, compactValue, "Fat", fatColor);
+        Text(compactValue, compactJuice - compactValue, $"{g.fatSize:0.00}", Color.white);
+        y += lineHeight;
 
         y += groupGap;
-        Wrapped(0f, ref y, width, $"{g.sex}{BreederText(g, false)} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}", dimColor, paint);
+        Wrapped(0f, ref y, width, SexBreederGrabs(g, false), dimColor, paint);
         if (g.keyword != KoboldKeyword.None) {
             Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), dimColor, paint);
         }
+        y += groupGap;
+        BellyRows(paint, ref y);
         return y + pad;
     }
 
@@ -229,7 +242,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         void Text(float x, float w, string text, Color color) => DrawText(x, y, w, text, color, paint);
 
         void Row(KoboldGenes.Trait trait, string value) {
-            Text(0f, colValue, KoboldGenes.traitNames[(int)trait], labelColor);
+            Text(0f, colValue, TraitName(trait), TraitColor(trait));
             Text(colValue, colJuice - colValue, value, Color.white);
             Text(colJuice, colMutated - colJuice, JuiceText(g.GetMark(trait), g.GetStrength(trait)), Color.white);
             if (g.IsMutated(trait)) {
@@ -264,8 +277,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
         Row(KoboldGenes.Trait.Dick, Value(g.dickSize - g.dickBoost + dickExtra, dickExtra, 1f));
         Row(KoboldGenes.Trait.Balls, Value(g.ballSize - g.ballBoost + ballExtra, ballExtra, 1f));
         Row(KoboldGenes.Trait.Size, Value(g.baseSize, g.sizeBoost, 1f));
-        Row(KoboldGenes.Trait.Stomach, $"{g.bellySize:0.0}");
+        Text(0f, colValue, "Fat", fatColor);
+        Text(colValue, colJuice - colValue, $"{g.fatSize:0.00}", Color.white);
+        y += lineHeight;
         Row(KoboldGenes.Trait.Metabolism, $"{g.metabolizeCapacitySize:0.0}");
+        Row(KoboldGenes.Trait.Stomach, $"{g.bellySize:0.0}");
         Row(KoboldGenes.Trait.Energy, $"{g.maxEnergy:0}");
         // The colour the body shows right now, if a keyword changes it (Chameleon): purple, like the other bonuses.
         byte shownHue = g.hue, shownBrightness = g.brightness, shownSaturation = g.saturation;
@@ -277,7 +293,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         // Inherited with the rest of the kobold, but not changed by juices or mutations.
         y += groupGap;
         Wrapped(0f, ref y, width, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor, paint);
-        Wrapped(0f, ref y, width, $"{g.sex}{BreederText(g, true)} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}", dimColor, paint);
+        Wrapped(0f, ref y, width, SexBreederGrabs(g, true), dimColor, paint);
         // Held back by a Tease partner, drunk precum: purple, like the other temporary bonuses.
         string arousal = ArousalText(target);
         string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
@@ -299,14 +315,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
         // What is inside the kobold: belly (cum, eggs, drinks being digested) and the metabolism.
         y += groupGap;
-        ReagentContents belly = target.bellyContainer != null ? target.bellyContainer.GetContents() : null;
-        if (belly != null) {
-            float held = target.bellyFlow != null ? target.bellyFlow.VaginaHeld : 0f;
-            string heldText = held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the vagina</color>" : "";
-            Text(0f, width, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor);
-            y += lineHeight;
-            ReagentRows(belly, paint, ref y);
-        }
+        BellyRows(paint, ref y);
         ReagentContents metabolism = target.metabolizedContents;
         if (metabolism != null) {
             float permanent = metabolism.volume - TemporaryBodyEffects.TemporaryVolume(metabolism);
@@ -386,12 +395,51 @@ public class GeneInspectorOverlay : MonoBehaviour {
         y += height;
     }
 
-    // " · Breeder", with what it means in the details. Only where it does something (not males, not Clutch).
-    private static string BreederText(KoboldGenes g, bool details) {
-        if (!g.breeder || g.sex == KoboldGenes.Sex.Male || g.keyword == KoboldKeyword.Clutch) {
-            return "";
+    // "Futa · Breeder · Grabs 2": sex in its colour, breeder (with what it means in the details) only where it does
+    // something (not males, not Clutch), grabs.
+    private static string SexBreederGrabs(KoboldGenes g, bool details) {
+        string sex;
+        switch (g.sex) {
+            case KoboldGenes.Sex.Female: sex = "<color=#FF9EC4>Female</color>"; break;
+            case KoboldGenes.Sex.Male: sex = "<color=#6EC6FF>Male</color>"; break;
+            default: sex = "<color=#D9B3FF>Futa</color>"; break;
         }
-        return details ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : " · <color=#FFB6E0>Breeder</color>";
+        string breeder = "";
+        if (g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch) {
+            breeder = details ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : " · <color=#FFB6E0>Breeder</color>";
+        }
+        return $"{sex}{breeder} · <color={grabsColor}>Grabs {g.grabCount}</color>";
+    }
+
+    // The belly: how full (with what the vagina holds on top) and everything in it.
+    private void BellyRows(bool paint, ref float y) {
+        ReagentContents belly = target.bellyContainer != null ? target.bellyContainer.GetContents() : null;
+        if (belly == null) {
+            return;
+        }
+        float held = target.bellyFlow != null ? target.bellyFlow.VaginaHeld : 0f;
+        string heldText = held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the vagina</color>" : "";
+        Wrapped(0f, ref y, width, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor, paint);
+        ReagentRows(belly, paint, ref y);
+    }
+
+    // Names and colours of the rows in both levels.
+    private static string TraitName(KoboldGenes.Trait trait) {
+        switch (trait) {
+            case KoboldGenes.Trait.Breast: return "Boobs";
+            case KoboldGenes.Trait.Dick: return "Dick";
+            default: return KoboldGenes.traitNames[(int)trait];
+        }
+    }
+
+    private static Color TraitColor(KoboldGenes.Trait trait) {
+        switch (trait) {
+            case KoboldGenes.Trait.Breast: return boobsColor;
+            case KoboldGenes.Trait.Dick: return dickColor;
+            case KoboldGenes.Trait.Balls: return ballsColor;
+            case KoboldGenes.Trait.Size: return sizeColor;
+            default: return labelColor;
+        }
     }
 
     // The keyword's name in its colour, with a star if the kobold got it as a mutant just now.

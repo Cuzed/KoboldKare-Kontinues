@@ -309,17 +309,20 @@ the scanner any more.
 
 **Looking at a kobold** (or nothing, which shows yourself), default view:
 
-- Breasts, dick and balls: the value with any temporary boost in purple, the breeding juice as a coloured sign
-  (green ● inherit, blue ▲ boost, orange ▼ shrink) and a mutation as coloured stars with its direction
-  (gold ★ noticeable, orange ★★ strong, magenta ★★★ extreme; ▲ grew, ▼ shrank).
-- Sex, *Breeder* (pink), fat (yellow) and grabs.
+- Boobs, dick, balls and size (named in the colour of the fruit that grows them: watermelon, eggplant, pineapple,
+  green): the value with any temporary boost in purple, the breeding juice as a coloured sign (green ● inherit,
+  blue ▲ boost, orange ▼ shrink) and a mutation as coloured stars with its direction (gold ★ noticeable,
+  orange ★★ strong, magenta ★★★ extreme; ▲ grew, ▼ shrank). Then fat (yellow).
+- Sex (coloured), *Breeder* (pink) and grabs.
 - The keyword with what it shows about itself right now (e.g. *heat 23 · wave 40 %*), without its description.
+- What is in the belly.
 
 Details:
 
-- One row per trait (breast, dick size, balls, size, stomach, metabolism, energy, colour, dick type, species):
-  value, the juice written out with its strength in percent (absorbed amount / 40), and the mutation written out.
-- Brightness, saturation and dick shape; sex, breeder (many small eggs), fat and grabs; auto thrust on or off.
+- The same names, colours and order, with every trait (boobs, dick, balls, size, fat, then metabolism, stomach,
+  energy, colour, dick type, species): value, the juice written out with its strength in percent (absorbed
+  amount / 40), and the mutation written out.
+- Brightness, saturation and dick shape; sex, breeder (many small eggs) and grabs; auto thrust on or off.
 - Arousal: stimulation against what it needs to cum (*Arousal 7.2/10*, *recovering* after cumming; exact only for
   your own kobolds in multiplayer), with being held back by a Tease and the precum bonus in purple.
 - The keyword with its status and its description.
