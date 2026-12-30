@@ -49,6 +49,8 @@ public class PlayerPossession : MonoBehaviourPun {
     private bool rotating;
     private bool grabbing;
     private bool trackingHip;
+    // KoboldKare Kontinues: the player is moving the hips by hand right now (AutoThrust lets go then).
+    public bool SteeringHips => trackingHip;
     private int multiGrabSwitchTimer;
     public bool multiGrabMode = true;
     public UnityScriptableSettings.SettingFloat mouseSensitivity;

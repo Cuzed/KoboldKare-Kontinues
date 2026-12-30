@@ -655,6 +655,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
         bellyFlow = gameObject.AddComponent<BellyFlow>();
         femaleThrob = gameObject.AddComponent<FemaleThrob>();
+        gameObject.AddComponent<AutoThrust>();   // KoboldKare Kontinues: thrusting on its own (see there)
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
         metabolizedContents = new ReagentContents(20f);
