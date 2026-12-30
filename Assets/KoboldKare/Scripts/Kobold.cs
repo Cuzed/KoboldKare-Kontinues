@@ -747,20 +747,21 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         GetHardWithArousal();
     }
 
-    // KoboldKare Kontinues: the dick gets hard as the kobold gets aroused: the erection doesn't drop below the cum bar
-    // (fully hard at erectionFullAt of it) and rises towards it over a few seconds. Above that it works as before
-    // (pumping, carrying, and slowly going soft). Done by the owner, who alone knows the stimulation; the erection
-    // itself is synced to everyone.
-    private const float erectionFullAt = 0.5f;
-    private const float erectionRisePerSecond = 0.25f;
+    // KoboldKare Kontinues: getting aroused makes the dick a bit harder: whenever the cum bar rises, the erection gets
+    // a push (filling the whole bar adds erectionPerBar). Only a push, not a floor: it can still be made soft by hand
+    // and goes soft on its own as before. Done by the owner, who alone knows the stimulation; the erection itself is
+    // synced to everyone.
+    private const float erectionPerBar = 1f;
+    private float lastStimulationShare;
     private void GetHardWithArousal() {
         if (!photonView.IsMine) {
             return;
         }
-        float target = Mathf.Clamp01(StimulationShare / erectionFullAt);
-        if (arousal < target) {
-            PumpUpDick(Mathf.Min(target - arousal, erectionRisePerSecond * Time.deltaTime));
+        float share = StimulationShare;
+        if (share > lastStimulationShare) {
+            PumpUpDick((share - lastStimulationShare) * erectionPerBar);
         }
+        lastStimulationShare = share;
     }
     public void InteractTo(Vector3 worldPosition, Quaternion worldRotation) {
         PumpUpDick(Time.deltaTime * 0.02f);
