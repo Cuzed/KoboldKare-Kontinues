@@ -43,13 +43,13 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
     private static readonly Color labelColor = new Color(0.8f, 0.8f, 0.8f);
     private static readonly Color dimColor = new Color(0.55f, 0.55f, 0.55f);
-    // Body traits in the colour of the fruit that grows them: watermelon, eggplant, pineapple; size a darker green.
-    private static readonly Color boobsColor = new Color(1f, 0.37f, 0.47f);
+    // Body traits in their own colours: boobs light green, dick eggplant, balls pineapple, size a darker green.
+    private static readonly Color boobsColor = new Color(0.55f, 0.95f, 0.45f);
     private static readonly Color dickColor = new Color(0.61f, 0.36f, 0.98f);
     private static readonly Color ballsColor = new Color(0.96f, 0.72f, 0.24f);
     private static readonly Color sizeColor = new Color(0.18f, 0.66f, 0.29f);
     private static readonly Color fatColor = new Color(1f, 0.85f, 0.3f);
-    private const string grabsColor = "#5FE0C8";
+    private const string grabsColor = "#FF5E78";   // watermelon
 
     public enum Mode { Hidden, Default, Details }
 
@@ -260,12 +260,12 @@ public class GeneInspectorOverlay : MonoBehaviour {
         }
 
         Text(0f, width, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
-        Text(colValue, colMutated - colValue, AutoThrustText(target), dimColor);
-        Text(width - 70f, 70f, "F3: hide", dimColor);
+        Text(colValue, colMutated - colValue, AutoThrustText(target), labelColor);
+        Text(width - 70f, 70f, "F3: hide", labelColor);
         y += lineHeight;
-        Text(colValue, 80f, "Value", dimColor);
-        Text(colJuice, colMutated - colJuice, "Juice", dimColor);
-        Text(colMutated, width - colMutated, "Mutation", dimColor);
+        Text(colValue, 80f, "Value", labelColor);
+        Text(colJuice, colMutated - colJuice, "Juice", labelColor);
+        Text(colMutated, width - colMutated, "Mutation", labelColor);
         y += lineHeight;
 
         // The purple bonus is everything that goes away again: fruits etc. plus what the keyword adds for show.
@@ -292,8 +292,8 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
         // Inherited with the rest of the kobold, but not changed by juices or mutations.
         y += groupGap;
-        Wrapped(0f, ref y, width, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor, paint);
-        Wrapped(0f, ref y, width, SexBreederGrabs(g, true), dimColor, paint);
+        Wrapped(0f, ref y, width, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", labelColor, paint);
+        Wrapped(0f, ref y, width, SexBreederGrabs(g, true), labelColor, paint);
         // Held back by a Tease partner, drunk precum: purple, like the other temporary bonuses.
         string arousal = ArousalText(target);
         string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
@@ -304,12 +304,12 @@ public class GeneInspectorOverlay : MonoBehaviour {
         if (precumBonus >= 0.005f) {
             arousal += $" · <color=#C8A0FF>{precumBonus:P0} more arousable (precum)</color>";
         }
-        Wrapped(0f, ref y, width, arousal, dimColor, paint);
+        Wrapped(0f, ref y, width, arousal, labelColor, paint);
         if (g.keyword != KoboldKeyword.None) {
-            Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), dimColor, paint);
+            Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), labelColor, paint);
             KeywordBase keyword = KoboldKeywords.Get(g.keyword);
             if (keyword != null) {
-                Wrapped(12f, ref y, width - 12f, keyword.Description, dimColor, paint);
+                Wrapped(12f, ref y, width - 12f, keyword.Description, labelColor, paint);
             }
         }
 
@@ -328,7 +328,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
             float distance = KoboldGenes.GeneticDistance(mine, g);
             float mutantChance = KoboldGenes.MutantChance(distance);
             // Grey = same line (hardly ever a mutant), green = good chance of mutants.
-            Color color = mutantChance < 0.02f ? dimColor : mutantChance >= 0.08f ? new Color(0.49f, 0.99f, 0.49f) : Color.white;
+            Color color = mutantChance < 0.02f ? labelColor : mutantChance >= 0.08f ? new Color(0.49f, 0.99f, 0.49f) : Color.white;
             Text(0f, width, $"Difference to you {distance:P0} · mutant chance {mutantChance:P0}", color);
             y += lineHeight;
         }

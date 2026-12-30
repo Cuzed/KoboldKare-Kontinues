@@ -309,7 +309,7 @@ the scanner any more.
 
 **Looking at a kobold** (or nothing, which shows yourself), default view:
 
-- Boobs, dick, balls and size (named in the colour of the fruit that grows them: watermelon, eggplant, pineapple,
+- Boobs, dick, balls and size (each name in its own colour: light green, eggplant, pineapple, dark
   green): the value with any temporary boost in purple, the breeding juice as a coloured sign (green ● inherit,
   blue ▲ boost, orange ▼ shrink) and a mutation as coloured stars with its direction (gold ★ noticeable,
   orange ★★ strong, magenta ★★★ extreme; ▲ grew, ▼ shrank). Then fat (yellow).
