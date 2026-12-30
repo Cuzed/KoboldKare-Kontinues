@@ -7,8 +7,11 @@ using UnityEngine;
 // kobold's `arousal` value; this only adds the movement on top:
 // - always the original game's faint, slow wobble;
 // - from half the cum bar on, the dick throbs: it slowly goes a bit softer, then quickly gets fully hard again, holds
-//   a moment, and again. It goes deeper and a little quicker the closer the kobold is to cumming (a cycle of about
-//   3 seconds at half the bar, 2 just before cumming);
+//   a moment, and again. It builds up in two stages:
+//     to the middle (3/4 of the bar) the throbs get deep and powerful: softer each time (12 % up to 30 %), a cycle
+//     of about 3 seconds getting to 2;
+//     from there to cumming they get short and urgent: faster and faster (up to about 1.2 a second) but shallower
+//     again (down to 10 %), as if it can hardly hold back;
 //   A: the softening and hardening is the hardness itself. While throbbing it is set directly every frame
 //      (Inflatable.SetSizeDirect): the normal bouncy tween restarts towards a moving target over and over, which
 //      jerks;
@@ -19,12 +22,15 @@ using UnityEngine;
 // slightly off).
 public class DickThrob {
     private const float startAt = 0.5f;            // share of the cum bar where the throbbing starts
-    private const float slowCycles = 0.33f;        // cycles per second at startAt ...
-    private const float fastCycles = 0.5f;         // ... and just before cumming
+    private const float peakAt = 0.5f;             // share of the way (startAt to cumming) where the throbs are deepest
+    private const float startCycles = 0.33f;       // cycles per second at startAt,
+    private const float peakCycles = 0.5f;         // at the deepest throbs,
+    private const float endCycles = 1.2f;          // and just before cumming
+    private const float startDip = 0.12f;          // how much softer at its softest: at startAt,
+    private const float peakDip = 0.3f;            // at the deepest throbs,
+    private const float endDip = 0.1f;             // and just before cumming
     private const float softenUntil = 0.72f;       // share of the cycle spent slowly going softer,
     private const float hardenUntil = 0.84f;       // then quickly hard again, then holding until the next cycle
-    private const float minDip = 0.12f;            // how much softer at its softest, right from the start ...
-    private const float maxDip = 0.3f;             // ... and just before cumming
     private const float maxBulge = 35f;            // B: cum shape weight (of 100) of the bulge, just before cumming
 
     private class DickState {
@@ -58,8 +64,8 @@ public class DickThrob {
 
             float size = erection * (0.95f + wobble);
             if (throbbing && erection > 0.05f) {
-                state.phase = Mathf.Repeat(state.phase + Mathf.Lerp(slowCycles, fastCycles, t) * dt, 1f);
-                size *= 1f - Mathf.Lerp(minDip, maxDip, t) * Softness(state.phase);
+                state.phase = Mathf.Repeat(state.phase + Stage(t, startCycles, peakCycles, endCycles) * dt, 1f);
+                size *= 1f - Stage(t, startDip, peakDip, endDip) * Softness(state.phase);
                 dick.bonerInflater.SetSizeDirect(size);
                 float hardening = (state.phase - softenUntil) / (1f - softenUntil);   // 0..1 from the end of softening
                 SetBulge(dick, state, hardening, maxBulge * t * erection);
@@ -71,6 +77,13 @@ public class DickThrob {
                 }
             }
         }
+    }
+
+    // A value that goes smoothly from `start` (t = 0) to `peak` (t = peakAt) and on to `end` (t = 1).
+    private static float Stage(float t, float start, float peak, float end) {
+        return t < peakAt
+            ? Mathf.Lerp(start, peak, Mathf.SmoothStep(0f, 1f, t / peakAt))
+            : Mathf.Lerp(peak, end, Mathf.SmoothStep(0f, 1f, (t - peakAt) / (1f - peakAt)));
     }
 
     // How far softened the dick is in the cycle, 0 = fully hard, 1 = softest: slowly softer, quickly hard, hold.

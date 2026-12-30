@@ -251,9 +251,10 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   rose: filling the whole bar adds a full erection). It is only a push: making it soft by hand and going soft on
   its own work as before.
 - **Throbbing:** from half the cum bar on, the dick throbs: it slowly goes a bit softer, then quickly gets fully
-  hard again (with a small bulge running along the shaft, the dick's cum shapes, faintly) and holds a moment. A
-  cycle takes about 3 seconds at half the bar and 2 just before cumming, and it goes softer the closer it gets
-  (12 % up to 30 %). Not while cumming.
+  hard again (with a small bulge running along the shaft, the dick's cum shapes, faintly) and holds a moment. Up to
+  three quarters of the bar the throbs get deep and powerful (12 % up to 30 % softer, a cycle of about 3 seconds
+  getting to 2); from there to cumming they get short and urgent (faster, up to about 1.2 a second, but shallower
+  again, down to 10 %). Not while cumming.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
 ## Containers
