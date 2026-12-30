@@ -280,6 +280,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // KoboldKare Kontinues: live effects of the kobold's keyword (see KoboldKeywordEffects).
     public KoboldKeywordEffects keywordEffects { get; private set; }
     public BellyFlow bellyFlow { get; private set; }
+    private FemaleThrob femaleThrob;   // KoboldKare Kontinues: vagina contractions and lower belly (see there)
 
     private ReagentContents consumedReagents;
     private ReagentContents addbackReagents;
@@ -427,7 +428,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         stimulation = stimulationMin;
         keywordEffects.OnOrgasm();
         // KoboldKare Kontinues: with a vagina, a few strong contractions that push held cum out in bursts.
-        femaleThrob.OnOrgasm(this);
+        femaleThrob.OnOrgasm();
     }
 
     // KoboldKare Kontinues: cum from a kobold with a keyword (Aphrodisiac, Nourishing) reached this kobold's belly.
@@ -653,6 +654,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         addbackReagents = new ReagentContents();
         keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
         bellyFlow = gameObject.AddComponent<BellyFlow>();
+        femaleThrob = gameObject.AddComponent<FemaleThrob>();
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
         metabolizedContents = new ReagentContents(20f);
@@ -771,13 +773,6 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         // Throbbing! KoboldKare Kontinues: the original wobble, plus a heartbeat from half the cum bar on (DickThrob).
         using var _ = PerfLog.Measure(PerfLog.Section.Throb);
         dickThrob.Update(this, arousal, Time.deltaTime);
-    }
-    // KoboldKare Kontinues: vagina contractions and breast pushes (FemaleThrob). After Update: it raises the vagina
-    // shapes the penetration listeners have just set.
-    private readonly FemaleThrob femaleThrob = new FemaleThrob();
-    private void LateUpdate() {
-        using var _ = PerfLog.Measure(PerfLog.Section.Throb);
-        femaleThrob.Update(this, Time.deltaTime);
     }
     private void FixedUpdate() {
         if (grabbed) {
