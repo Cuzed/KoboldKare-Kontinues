@@ -313,6 +313,10 @@ with its amount.
 
 ## Other changes
 
+- **The shift hand can rub kobolds:** move the hand over the same spot (move the mouse while holding shift).
+  Rubbing a dick gives stimulation (1.5 per metre rubbed) and makes it harder, like thrusting. Rubbing the
+  breasts gives a little stimulation and squeezes out a spurt of milk every 0.4 metres (a twelfth of a milking,
+  filling what it hits); like the milking table, a milking's worth of spurts costs one energy.
 - Idle kobolds no longer turn back to their old facing direction.
 - Opened star doors stay open after loading a save (the original game brought them back on every reload).
 - Plants load correctly: a plant that had just grown a kobold broke loading and then saving, and plants no

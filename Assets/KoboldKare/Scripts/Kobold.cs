@@ -324,6 +324,23 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         milkLactator.StartMilking(this);
     }
 
+    // KoboldKare Kontinues: rubbed by a player's shift hand (see HandTouch). Sent to the owner only.
+    public MilkLactator Lactator => milkLactator;
+    private readonly TouchReceiver touchReceiver = new TouchReceiver();
+
+    [PunRPC]
+    public void RubRPC(byte part, float meters) {
+        if (photonView.IsMine) {
+            touchReceiver.Rubbed(this, (TouchedPart)part, meters);
+        }
+    }
+
+    // One spurt of milk squeezed out by rubbing (every client; the owner fills what it hits).
+    [PunRPC]
+    public void MilkSpurtRPC() {
+        milkLactator.Spurt(this);
+    }
+
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
     // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
     // which made kobolds keep cumming (and losing energy) while laying.

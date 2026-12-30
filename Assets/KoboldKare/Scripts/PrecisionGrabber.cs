@@ -488,12 +488,15 @@ public class PrecisionGrabber : MonoBehaviourPun, IPunObservable, ISavable {
             if (!previewHandAnimator.gameObject.activeInHierarchy) {
                 previewHandAnimator.gameObject.SetActive(true);
             }
+            rubbing.Touch(hit);   // KoboldKare Kontinues: the hand rubs what it is on (HandTouch)
         } else {
             if (previewHandAnimator.gameObject.activeInHierarchy) {
                 previewHandAnimator.gameObject.SetActive(false);
             }
+            rubbing.Release();
         }
     }
+    private readonly Rubbing rubbing = new Rubbing();
 
     public bool HasGrab() {
         return currentGrab != null;
