@@ -810,12 +810,12 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             PumpUpDick(-Time.deltaTime * 0.01f);
         }
         GetHardWithArousal();
+        StayHardWhileAroused();
     }
 
     // KoboldKare Kontinues: getting aroused makes the dick a bit harder: whenever the cum bar rises, the erection gets
-    // a push (filling the whole bar adds erectionPerBar). Only a push, not a floor: it can still be made soft by hand
-    // and goes soft on its own as before. Done by the owner, who alone knows the stimulation; the erection itself is
-    // synced to everyone.
+    // a push (filling the whole bar adds erectionPerBar). Only a push; the floor is StayHardWhileAroused. Done by the
+    // owner, who alone knows the stimulation; the erection itself is synced to everyone.
     private const float erectionPerBar = 1f;
     private float lastStimulationShare;
     private void GetHardWithArousal() {
@@ -827,6 +827,32 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             PumpUpDick((share - lastStimulationShare) * erectionPerBar);
         }
         lastStimulationShare = share;
+    }
+    // KoboldKare Kontinues: a very aroused dick doesn't go soft. From 85 % of the cum bar on it is fully hard; as the
+    // bar falls from 85 % to 50 % (after pulling out, say) it may get softer, but only as far as halfway: the erection
+    // never drops below a line from 100 % (bar at 85 %) to 50 % (bar at 50 %). Below 50 % it goes soft as before.
+    // Only a floor: rubbing and thrusting can still make it harder. Softening by hand (the soften key) always wins;
+    // when it is let go, the dick gets hard again up to the line within a second or two. Throbbing still comes on top.
+    private const float hardFrom = 0.85f;           // share of the cum bar from which it is fully hard
+    private const float halfHardAt = 0.5f;          // and where the floor ends, at half hard
+    private const float backToFloorPerSecond = 0.5f;
+    public static float ErectionFloor(float share) {
+        if (share < halfHardAt) {
+            return 0f;
+        }
+        return Mathf.Lerp(0.5f, 1f, (share - halfHardAt) / (hardFrom - halfHardAt));
+    }
+    private void StayHardWhileAroused() {
+        if (!photonView.IsMine || activeDicks.Count == 0 || stimulation < 0f) {
+            return;
+        }
+        if (PlayerPossession.TryGetPlayerInstance(out var player) && player.kobold == this && player.SofteningByHand) {
+            return;
+        }
+        float floor = ErectionFloor(StimulationShare);
+        if (arousal < floor) {
+            arousal = Mathf.MoveTowards(arousal, floor, backToFloorPerSecond * Time.deltaTime);
+        }
     }
     public void InteractTo(Vector3 worldPosition, Quaternion worldRotation) {
         PumpUpDick(Time.deltaTime * 0.02f);

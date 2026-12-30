@@ -51,6 +51,8 @@ public class PlayerPossession : MonoBehaviourPun {
     private bool trackingHip;
     // KoboldKare Kontinues: the player is moving the hips by hand right now (AutoThrust lets go then).
     public bool SteeringHips => trackingHip;
+    // KoboldKare Kontinues: the player is holding the soften key right now (Kobold.StayHardWhileAroused lets it win).
+    public bool SofteningByHand { get; private set; }
     private int multiGrabSwitchTimer;
     public bool multiGrabMode = true;
     public UnityScriptableSettings.SettingFloat mouseSensitivity;
@@ -222,6 +224,7 @@ public class PlayerPossession : MonoBehaviourPun {
         var controls = GameManager.GetPlayerControls();
         float erectionUp = controls.Player.ErectionUp.ReadValue<float>();
         float erectionDown = controls.Player.ErectionDown.ReadValue<float>();
+        SofteningByHand = erectionDown > 0f;
         if (erectionUp-erectionDown != 0f) {
             kobold.PumpUpDick((erectionUp-erectionDown*2f)*Time.deltaTime*0.3f);
         }
