@@ -251,9 +251,11 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   rose: filling the whole bar adds a full erection).
 - **A very aroused dick stays hard:** from 85 % of the cum bar on it is fully hard. As the bar falls from 85 % to
   50 % (after pulling out, say) it may get softer, but only to half: the erection never drops below a line from
-  100 % (bar at 85 %) to 50 % (bar at 50 %). Below 50 % it goes soft on its own as before. It is only a floor:
-  rubbing and thrusting still make it harder, and softening by hand always works (when you let go, it gets hard
-  again up to the line within a second or two). Throbbing comes on top.
+  100 % (bar at 85 %) to 50 % (bar at 50 %). The line only counts on the way down, after the bar was at 85 %;
+  rising from below, nothing happens at 50 %. Below 50 % (or after cumming) it goes soft on its own as before. It
+  is only a floor: rubbing and thrusting still make it harder. A dick below it (soft when the bar reaches 85 %)
+  swells up over a few seconds (soft to fully hard in 10) instead of jumping. Softening by hand always works (when
+  you let go, it gets hard again up to the line within a second or two). Throbbing comes on top.
 - **Throbbing:** from half the cum bar on, the dick throbs: it slowly goes a bit softer, then quickly gets fully
   hard again (with a small bulge running along the shaft, the dick's cum shapes, faintly) and holds a moment. Up to
   three quarters of the bar the throbs get deep and powerful (12 % up to 30 % softer, a cycle of about 3 seconds

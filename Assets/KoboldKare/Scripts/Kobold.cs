@@ -828,30 +828,54 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
         lastStimulationShare = share;
     }
-    // KoboldKare Kontinues: a very aroused dick doesn't go soft. From 85 % of the cum bar on it is fully hard; as the
-    // bar falls from 85 % to 50 % (after pulling out, say) it may get softer, but only as far as halfway: the erection
-    // never drops below a line from 100 % (bar at 85 %) to 50 % (bar at 50 %). Below 50 % it goes soft as before.
-    // Only a floor: rubbing and thrusting can still make it harder. Softening by hand (the soften key) always wins;
-    // when it is let go, the dick gets hard again up to the line within a second or two. Throbbing still comes on top.
-    private const float hardFrom = 0.85f;           // share of the cum bar from which it is fully hard
-    private const float halfHardAt = 0.5f;          // and where the floor ends, at half hard
-    private const float backToFloorPerSecond = 0.5f;
+    // KoboldKare Kontinues: a very aroused dick doesn't go soft. From 85 % of the cum bar on it is fully hard. After
+    // that, as the bar falls from 85 % to 50 % (after pulling out, say), it may get softer, but only as far as halfway:
+    // the erection never drops below a line from 100 % (bar at 85 %) to 50 % (bar at 50 %). The line only counts on the
+    // way down, after the bar was at 85 %: rising from below, nothing happens at 50 %. Below 50 % (or after cumming)
+    // it goes soft as before.
+    // Only a floor: rubbing and thrusting can still make it harder. Where the dick is below it (soft when the bar
+    // reaches 85 %), it swells up over a few seconds instead of jumping. Softening by hand (the soften key) always
+    // wins; when it is let go, the dick gets hard again up to the line within a second or two. Throbbing still comes
+    // on top.
+    private const float hardFrom = 0.85f;              // share of the cum bar from which it is fully hard
+    private const float halfHardAt = 0.5f;             // and where the line ends, at half hard
+    private const float swellPerSecond = 0.1f;         // swelling up to the floor: soft to fully hard in 10 seconds,
+    private const float backAfterHandPerSecond = 0.5f; // but quickly back after softening by hand,
+    private const float afterHandSeconds = 2f;         // for this long after the key is let go
+    private bool keptHard;            // the bar was at hardFrom and hasn't fallen below halfHardAt since
+    private float lastSoftenedByHand = float.NegativeInfinity;
     public static float ErectionFloor(float share) {
+        if (share >= hardFrom) {
+            return 1f;
+        }
         if (share < halfHardAt) {
             return 0f;
         }
         return Mathf.Lerp(0.5f, 1f, (share - halfHardAt) / (hardFrom - halfHardAt));
     }
     private void StayHardWhileAroused() {
-        if (!photonView.IsMine || activeDicks.Count == 0 || stimulation < 0f) {
+        if (!photonView.IsMine || activeDicks.Count == 0) {
+            return;
+        }
+        float share = StimulationShare;
+        if (stimulation < 0f || share < halfHardAt) {
+            keptHard = false;
+            return;
+        }
+        if (share >= hardFrom) {
+            keptHard = true;
+        }
+        if (!keptHard) {
             return;
         }
         if (PlayerPossession.TryGetPlayerInstance(out var player) && player.kobold == this && player.SofteningByHand) {
+            lastSoftenedByHand = Time.time;
             return;
         }
-        float floor = ErectionFloor(StimulationShare);
+        float floor = ErectionFloor(share);
         if (arousal < floor) {
-            arousal = Mathf.MoveTowards(arousal, floor, backToFloorPerSecond * Time.deltaTime);
+            float rate = Time.time - lastSoftenedByHand < afterHandSeconds ? backAfterHandPerSecond : swellPerSecond;
+            arousal = Mathf.MoveTowards(arousal, floor, rate * Time.deltaTime);
         }
     }
     public void InteractTo(Vector3 worldPosition, Quaternion worldRotation) {
