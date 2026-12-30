@@ -56,6 +56,9 @@ public abstract class KeywordBase {
     // When this kobold cums, on every client.
     public virtual void OnOrgasm() { }
 
+    // When another kobold cums (anywhere; check the distance yourself), on every client.
+    public virtual void OnOtherOrgasm(Kobold other) { }
+
     // Cum from a kobold with this keyword reached `receiver`'s belly. Shared instance, on the receiver's owner.
     public virtual bool AffectsCumReceiver => false;
     public virtual void OnCumReceivedBy(Kobold receiver, float volume) { }

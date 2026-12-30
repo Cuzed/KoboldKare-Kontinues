@@ -355,15 +355,16 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         autoThrust = on;
     }
 
-    // KoboldKare Kontinues: a leak of precum out of dick number `index` or the vagina (see Precum; every client).
+    // KoboldKare Kontinues: a leak of precum out of dick number `index` or the vagina, running `length` times as long
+    // as a normal one (see Precum; every client).
     [PunRPC]
-    public void PrecumRPC(byte kind, byte index, float volume) {
-        precum.Show((Precum.Source)kind, index, volume);
+    public void PrecumRPC(byte kind, byte index, float volume, float length) {
+        precum.Show((Precum.Source)kind, index, volume, length);
     }
 
-    // KoboldKare Kontinues: a load of precum at once, `factor` times a normal leak (Hot's heat wave). Owner only.
-    public void PrecumLoad(float factor) {
-        precum.Load(factor);
+    // KoboldKare Kontinues: a longer leak of precum at once, running `length` times as long (Hot's heat wave). Owner only.
+    public void PrecumLoad(float length) {
+        precum.Load(length);
     }
 
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
@@ -451,6 +452,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         PumpUpDick(1f);
         stimulation = stimulationMin;
         keywordEffects.OnOrgasm();
+        KoboldKeywordEffects.OnOtherOrgasm(this);
         // KoboldKare Kontinues: with a vagina, a few strong contractions that push held cum out in bursts.
         femaleThrob.OnOrgasm();
     }

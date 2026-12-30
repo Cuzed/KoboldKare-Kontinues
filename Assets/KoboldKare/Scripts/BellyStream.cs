@@ -74,16 +74,18 @@ public static class BellyStream {
         }
     }
 
-    // Like Drop, but of `reagentName`, and it fills what it hits (Precum). Call on every client.
-    public static void Drip(Kobold k, Kobold.PenetrableSet hole, string reagentName, float volume) {
+    // Like Drop, but of `reagentName`, and it fills what it hits (Precum). Call on every client. Longer `seconds` make a
+    // slow trickle instead of one drop; `fill` (if given) is how much it fills, `volume` how thick it looks.
+    public static void Drip(Kobold k, Kobold.PenetrableSet hole, string reagentName, float volume,
+            float seconds = dropSeconds, float fill = -1f) {
         if (!ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
             return;
         }
         Mozzarella drop = Start(hole, reagent, volume);
         if (drop != null) {
-            drop.SetEmitDuration(dropSeconds);
+            drop.SetEmitDuration(seconds);
             drop.SetVelocityScale(dropSpeed);
-            FillOnHit(drop, k, reagent, volume);
+            FillOnHit(drop, k, reagent, fill >= 0f ? fill : volume);
         }
     }
 

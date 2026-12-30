@@ -12,6 +12,8 @@ using UnityEngine;
 //   little more for half a second to a second. How much comes depends on the dick size (as it looks right now), not
 //   the balls: about 0.6 units per spurt at the average size of 10.
 // - a vagina with nothing inside for 5 seconds drips slowly.
+// A leak can also be a longer one (Load, Hot's heat wave): the same spurt or drop, then it keeps running for longer,
+// never a bigger burst.
 // Precum fills what it lands on (buckets, troughs, other kobolds). Drunk, it makes a kobold more arousable for a
 // while (PrecumConsumption). It costs nothing and doesn't lower the cum bar.
 // The owner decides when it leaks; everyone sees it (Kobold.PrecumRPC), only the owner fills containers.
@@ -26,10 +28,11 @@ public class Precum : MonoBehaviour {
     private const float vaginaMinPause = 2f;         // and between two drops from the vagina
     private const float vaginaMaxPause = 4f;
     private const float volumePerDickSize = 0.06f;   // a spurt is this much per point of dick size,
-    private const float dribbleShare = 0.4f;         // and the dribble after it this much of the spurt again
-    private const float dribbleMinSeconds = 0.5f;
-    private const float dribbleMaxSeconds = 1f;
+    private const float dribbleShare = 0.4f;         // and a normal dribble after it this much of the spurt again
+    private const float dribbleMinSeconds = 0.5f;    // a normal dribble lasts this long,
+    private const float dribbleMaxSeconds = 1f;      // times the leak's length (1 for a normal leak)
     private const float vaginaDropVolume = 0.3f;
+    private const float trickleShare = 0.5f;         // a longer vagina leak trickles this much of a drop per normal length
     private const float spurtSpeed = 0.35f;          // compared with cumming
     private const float spurtSeconds = 0.12f;
     private const float dribbleSpeed = 0.08f;        // barely leaves the tip and runs down
@@ -49,6 +52,8 @@ public class Precum : MonoBehaviour {
         kobold = GetComponent<Kobold>();
         vaginaLastPlugged = Time.time;
     }
+
+    private float SpurtVolume => Mathf.Max(kobold.ShownDickSize, 0f) * volumePerDickSize;
 
     private void Update() {
         if (kobold == null || !kobold.photonView.IsMine) {
@@ -73,10 +78,7 @@ public class Precum : MonoBehaviour {
                 continue;
             }
             state.next = now + Random.Range(dickMinPause, dickMaxPause);
-            float volume = Mathf.Max(kobold.ShownDickSize, 0f) * volumePerDickSize;
-            if (volume > 0.01f) {
-                kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Dick, (byte)i, volume);
-            }
+            Leak(Source.Dick, i, SpurtVolume, 1f);
         }
 
         Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
@@ -89,31 +91,39 @@ public class Precum : MonoBehaviour {
         }
         if (aroused && now - vaginaLastPlugged >= outsideSeconds && now >= vaginaNext) {
             vaginaNext = now + Random.Range(vaginaMinPause, vaginaMaxPause);
-            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Vagina, (byte)0, vaginaDropVolume);
+            Leak(Source.Vagina, 0, vaginaDropVolume, 1f);
         }
     }
 
-    // A load of precum all at once, `factor` times a normal leak, whatever the cum bar (Hot's heat wave). Owner only.
-    // From every dick: out of one that is free, into the hole of one that is inside (straight into the belly or
-    // container, like cum into a bucket). From the vagina, if nothing is inside it.
-    public void Load(float factor) {
-        if (kobold == null || !kobold.photonView.IsMine || factor <= 0f) {
+    // A longer leak all at once, whatever the cum bar (Hot's heat wave). Owner only. The usual spurt or drop, then it
+    // keeps running `length` times as long as a normal leak. From every dick: out of one that is free, into the hole
+    // of one that is inside (straight into the belly or container, like cum into a bucket). From the vagina, if
+    // nothing is inside it.
+    public void Load(float length) {
+        if (kobold == null || !kobold.photonView.IsMine || length <= 0f) {
             return;
         }
         List<DickDescriptor.DickSet> active = kobold.activeDicks;
         for (int i = 0; i < active.Count; i++) {
-            float volume = Mathf.Max(kobold.ShownDickSize, 0f) * volumePerDickSize * factor;
-            if (volume <= 0.01f) {
+            float spurt = SpurtVolume;
+            if (spurt <= 0.01f) {
                 continue;
             }
-            if (active[i].IsInHole && active[i].dick.TryGetPenetrable(out Penetrable hole) && IntoHole(hole, volume)) {
+            if (active[i].IsInHole && active[i].dick.TryGetPenetrable(out Penetrable hole) &&
+                IntoHole(hole, spurt * (1f + dribbleShare * length))) {
                 continue;
             }
-            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Dick, (byte)i, volume);
+            Leak(Source.Dick, i, spurt, length);
         }
         Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
         if (vagina != null && !KoboldContacts.IsPlugged(vagina.penetratable)) {
-            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Vagina, (byte)0, vaginaDropVolume * factor);
+            Leak(Source.Vagina, 0, vaginaDropVolume, length);
+        }
+    }
+
+    private void Leak(Source source, int index, float volume, float length) {
+        if (volume > 0.01f) {
+            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)source, (byte)index, volume, length);
         }
     }
 
@@ -131,35 +141,51 @@ public class Precum : MonoBehaviour {
         return true;
     }
 
-    // Shows a leak (every client; the owner fills what it hits).
-    public void Show(Source source, int index, float volume) {
-        if (source == Source.Vagina) {
-            BellyStream.Drip(kobold, BellyStream.Find(kobold, BellyStream.Hole.Vagina), reagentName, volume);
+    // Shows a leak (every client; the owner fills what it hits): a spurt (or drop) of `volume`, then a dribble (or
+    // trickle) that lasts `length` times as long as a normal one: just as thick, but as much more precum as it is longer.
+    public void Show(Source source, int index, float volume, float length) {
+        if (!ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
             return;
         }
-        if (index < 0 || index >= kobold.activeDicks.Count || !ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
+        length = Mathf.Max(length, 0f);
+        float seconds = Random.Range(dribbleMinSeconds, dribbleMaxSeconds) * length;
+        if (source == Source.Vagina) {
+            Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
+            BellyStream.Drip(kobold, vagina, reagentName, volume);
+            if (length > 1f) {
+                StartCoroutine(Trickle(vagina, volume * trickleShare, length, seconds));
+            }
+            return;
+        }
+        if (index < 0 || index >= kobold.activeDicks.Count) {
             return;
         }
         var dick = kobold.activeDicks[index];
-        Stream(dick, reagent, volume, spurtSpeed, spurtSeconds);
-        StartCoroutine(Dribble(dick, reagent, volume * dribbleShare));
+        Stream(dick, reagent, volume, volume, spurtSpeed, spurtSeconds);
+        StartCoroutine(Dribble(dick, reagent, volume * dribbleShare, length, seconds));
     }
 
-    private IEnumerator Dribble(DickDescriptor.DickSet dick, ScriptableReagent reagent, float volume) {
+    // `look` is how thick it looks (as a normal one); a longer one fills `length` times as much.
+    private IEnumerator Dribble(DickDescriptor.DickSet dick, ScriptableReagent reagent, float look, float length, float seconds) {
         yield return new WaitForSeconds(dribbleDelay);
         if (dick.dick != null && !dick.IsInHole) {
-            Stream(dick, reagent, volume, dribbleSpeed, Random.Range(dribbleMinSeconds, dribbleMaxSeconds));
+            Stream(dick, reagent, look, look * length, dribbleSpeed, seconds);
         }
     }
 
-    private void Stream(DickDescriptor.DickSet dick, ScriptableReagent reagent, float volume, float speed, float seconds) {
+    private IEnumerator Trickle(Kobold.PenetrableSet vagina, float look, float length, float seconds) {
+        yield return new WaitForSeconds(dribbleDelay);
+        BellyStream.Drip(kobold, vagina, reagentName, look, seconds, look * length);
+    }
+
+    private void Stream(DickDescriptor.DickSet dick, ScriptableReagent reagent, float look, float volume, float speed, float seconds) {
         if (dick.dick == null || !MozzarellaPool.instance.TryInstantiate(out Mozzarella stream)) {
             return;
         }
-        ReagentContents look = new ReagentContents();
-        look.AddMix(reagent.GetReagent(1f));
-        stream.SetLineColor(look.GetColor());
-        stream.SetVolumeMultiplier(volume);
+        ReagentContents colour = new ReagentContents();
+        colour.AddMix(reagent.GetReagent(1f));
+        stream.SetLineColor(colour.GetColor());
+        stream.SetVolumeMultiplier(look);
         stream.SetFollowPenetrator(dick.dick);
         stream.SetVelocityScale(speed);
         stream.SetEmitDuration(seconds);

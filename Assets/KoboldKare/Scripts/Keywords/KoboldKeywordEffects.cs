@@ -5,7 +5,7 @@ using UnityEngine;
 // KoboldKare Kontinues: connects a kobold to its keyword (see KeywordBase). Added to every kobold by Kobold.Awake.
 // It holds the kobold's keyword instance, calls it every frame, and applies its looks. It knows nothing about single
 // keywords: what a keyword does is in its own file. The game calls in here at these points:
-//   Kobold.Cum                 -> LoadMultiplier, OnOrgasm
+//   Kobold.Cum                 -> LoadMultiplier, OnOrgasm, OnOtherOrgasm (Hot)
 //   Kobold.AddStimulation      -> OwnStimulationMultiplier, StimulationCap, OnHeldBack (heldBack: Tease)
 //   Kobold.SetGenes            -> dickBonus, ballBonus, breastBonus, GetShownColor
 //   Kobold.ShownBallSize       -> ballBonus (load and what it takes to cum)
@@ -100,6 +100,15 @@ public class KoboldKeywordEffects : MonoBehaviour {
     public void OnOrgasm() {
         current?.OnOrgasm();
         heldBack.OnOrgasm();
+    }
+
+    // `who` came: tells every other kobold's keyword (Hot).
+    public static void OnOtherOrgasm(Kobold who) {
+        foreach (Kobold k in KoboldContacts.All) {
+            if (k != null && k != who) {
+                k.keywordEffects?.current?.OnOtherOrgasm(who);
+            }
+        }
     }
 
     public static int PulseFactor(Kobold k) => Mathf.Max(k.keywordEffects?.current?.PulseFactor ?? 1, 1);
