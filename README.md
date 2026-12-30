@@ -247,6 +247,8 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
 - **The balls as they are right now count:** load, cum bar and what it takes to cum use the ball size including
   everything temporary (fruits and keyword bonuses such as Hyper and Mirror), i.e. the value plus the purple
   bonus in the gene view.
+- **Arousal makes the dick hard:** the erection rises with the cum bar (fully hard when the bar is half full) over
+  a few seconds and doesn't drop below it. Pumping, carrying and slowly going soft work as before on top of that.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
 ## Containers
