@@ -48,6 +48,20 @@ public static class BellyStream {
         }
     }
 
+    // A thick drop of about `volume` of cum that slides out of `hole` and falls (looks only; Thick cum).
+    public static void Drop(Kobold.PenetrableSet hole, float volume) {
+        if (!ReagentDatabase.TryGetAsset("Cum", out var cum)) {
+            return;
+        }
+        Mozzarella drop = Start(hole, cum, volume);
+        if (drop != null) {
+            drop.SetEmitDuration(dropSeconds);
+            drop.SetVelocityScale(dropSpeed);
+        }
+    }
+    private const float dropSeconds = 0.15f;   // comes out this quickly, so it falls as one blob
+    private const float dropSpeed = 0.15f;     // and barely leaves the hole
+
     // A short stream of `volume` of `reagentName` out of `hole` that also fills what it hits (buckets, other kobolds),
     // like milk from the nipples. Call on every client; only the owner of `k` fills containers.
     public static void Spray(Kobold k, Kobold.PenetrableSet hole, string reagentName, float volume) {

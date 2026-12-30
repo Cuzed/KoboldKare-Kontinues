@@ -13,7 +13,7 @@ using UnityEngine;
 //   the holes it came in through. The last bit is digested (see CumConsumption).
 // - Inflator (KoboldKeywordEffects.ForcesCumIn): the belly stretches instead, so nothing is ever too much.
 // - Bottomless receiver: a share of what is too much stretches its stomach for good and goes in after all.
-// - Thick giver: a vagina holds twice as much of its cum, and it runs out of a male three times slower.
+// - Thick giver: a vagina holds twice as much of its cum, and it runs out of a male three times slower, in thick drops.
 // Runs on every client: the same RPCs arrive everywhere. Only the owner changes the belly, the streams are looks.
 // Only kobold dicks count as plugging a hole, not toys or machines.
 public class BellyFlow : MonoBehaviour {
@@ -25,7 +25,8 @@ public class BellyFlow : MonoBehaviour {
     private const float gushSeconds = 1.5f;         // ... and is empty after about this long
     private const float smallestStream = 0.05f;
     private const float thickHoldFactor = 2f;       // a vagina holds this much more of Thick cum ...
-    private const float thickSlowerFactor = 3f;     // ... and Thick cum runs out of a male this much slower
+    private const float thickSlowerFactor = 3f;     // ... and Thick cum runs out of a male this much slower,
+    private const float dropInterval = 1.5f;        //     as a thick drop this often
 
     private Kobold kobold;
     private float[] cameIn;          // cum in the belly per hole it came through (index into kobold.penetratables)
@@ -35,6 +36,7 @@ public class BellyFlow : MonoBehaviour {
     private float unpluggedTime;
     private float leakTimer;
     private float streamTimer;
+    private float maleStreamTimer;
 
     // Cum the vagina is holding on top of a full belly. The belly looks this much bigger and the HUD stomach bar
     // grows past its end by it (Kobold.RefreshBellySize, ReagentContentsDisplayUI).
@@ -146,7 +148,7 @@ public class BellyFlow : MonoBehaviour {
             streamTimer = streamInterval;
         }
         UpdateVagina(showStream);
-        UpdateMale(inBelly, showStream);
+        UpdateMale(inBelly);
     }
 
     // Digested or run out: the remembered amounts shrink with the belly.
@@ -193,7 +195,7 @@ public class BellyFlow : MonoBehaviour {
         BellyStream.Show(vagina, amount);
     }
 
-    private void UpdateMale(float inBelly, bool showStream) {
+    private void UpdateMale(float inBelly) {
         KoboldGenes genes = kobold.GetGenes();
         if (genes == null || genes.sex != KoboldGenes.Sex.Male || inBelly < maleStopBelow || KoboldContacts.IsPenetrated(kobold)) {
             leakTimer = 0f;
@@ -209,16 +211,21 @@ public class BellyFlow : MonoBehaviour {
             thickInBelly = Mathf.Max(thickInBelly - leaving * thickShare, 0f);
             leakTimer = 0f;
         }
-        if (showStream) {
-            // Thick while there is a lot, thin at the end.
+        // Mostly Thick cum comes out as a thick drop now and then, otherwise as a stream (thick while there is a lot,
+        // thin at the end).
+        bool drops = thickShare >= 0.5f;
+        float interval = drops ? dropInterval : streamInterval;
+        maleStreamTimer -= Time.deltaTime;
+        if (maleStreamTimer <= 0f) {
+            maleStreamTimer = interval;
             float perSecond = inBelly * Mathf.Log(2f) / halfLife;
-            ShowWhereItCameIn(inBelly, perSecond * streamInterval);
+            ShowWhereItCameIn(inBelly, perSecond * interval, drops);
         }
     }
 
     // Splits a stream over the holes the cum came in through; cum from anywhere else (buckets, drinking) and cum
     // from a hole that is gone comes out of the anus.
-    private void ShowWhereItCameIn(float inBelly, float volume) {
+    private void ShowWhereItCameIn(float inBelly, float volume, bool drops) {
         Kobold.PenetrableSet anus = BellyStream.Find(kobold, BellyStream.Hole.Anus);
         float toAnus = volume;
         if (cameIn != null && inBelly > 0f) {
@@ -230,12 +237,20 @@ public class BellyFlow : MonoBehaviour {
                 float share = volume * Mathf.Min(cameIn[i] / inBelly, 1f);
                 toAnus -= share;
                 if (share >= smallestStream) {
-                    BellyStream.Show(hole, share);
+                    ShowOrDrop(hole, share, drops);
                 }
             }
         }
         if (anus != null && toAnus >= smallestStream) {
-            BellyStream.Show(anus, toAnus);
+            ShowOrDrop(anus, toAnus, drops);
+        }
+    }
+
+    private static void ShowOrDrop(Kobold.PenetrableSet hole, float volume, bool drop) {
+        if (drop) {
+            BellyStream.Drop(hole, volume);
+        } else {
+            BellyStream.Show(hole, volume);
         }
     }
 }
