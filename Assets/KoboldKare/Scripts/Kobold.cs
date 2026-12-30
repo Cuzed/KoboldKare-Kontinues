@@ -350,34 +350,39 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
     }
     
+    // Love, as a kobold without a dick makes when it cums: 10 love into a heart nearby, or a new heart. Owner only.
+    // (Pulled out of Cum by KoboldKare Kontinues so Succubus can make love too.)
+    public void MakeLove() {
+        if (!photonView.IsMine) {
+            return;
+        }
+        int hits = Physics.OverlapSphereNonAlloc(hip.position, 5f, colliders, heartHitMask);
+        for (int i = 0; i < hits; i++) {
+            // Found a nearby heart!
+            PhotonView fruitView = colliders[i].GetComponentInParent<PhotonView>();
+            if (fruitView != null && fruitView.name.Contains(heartPrefab.photonName)) {
+                BitBuffer reagentBuffer = new BitBuffer(16);
+                ReagentContents loveContents = new ReagentContents();
+                if (ReagentDatabase.TryGetAsset("Love", out var loveReagent)) {
+                    loveContents.AddMix(loveReagent.GetReagent(10f));
+                }
+                reagentBuffer.AddReagentContents(loveContents);
+                fruitView.RPC(nameof(GenericReagentContainer.ForceMixRPC), RpcTarget.All, reagentBuffer,
+                    photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+                return;
+            }
+        }
+
+        // No nearby hearts, spawn a new one.
+        BitBuffer buffer = new BitBuffer(16);
+        buffer.AddKoboldGenes(GetGenes());
+        PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
+    }
+
     [PunRPC]
     public void Cum() {
         if (photonView.IsMine && activeDicks.Count == 0) {
-            bool foundHeart = false;
-            int hits = Physics.OverlapSphereNonAlloc(hip.position, 5f, colliders, heartHitMask);
-            for (int i = 0; i < hits; i++) {
-                // Found a nearby heart!
-                PhotonView fruitView = colliders[i].GetComponentInParent<PhotonView>();
-                if (fruitView != null && fruitView.name.Contains(heartPrefab.photonName)) {
-                    BitBuffer reagentBuffer = new BitBuffer(16);
-                    ReagentContents loveContents = new ReagentContents();
-                    if (ReagentDatabase.TryGetAsset("Love", out var loveReagent)) {
-                        loveContents.AddMix(loveReagent.GetReagent(10f));
-                    }
-                    reagentBuffer.AddReagentContents(loveContents);
-                    fruitView.RPC(nameof(GenericReagentContainer.ForceMixRPC), RpcTarget.All, reagentBuffer,
-                        photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
-                    foundHeart = true;
-                    break;
-                }
-            }
-
-            // No nearby hearts, spawn a new one.
-            if (!foundHeart) {
-                BitBuffer buffer = new BitBuffer(16);
-                buffer.AddKoboldGenes(GetGenes());
-                PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
-            }
+            MakeLove();
         }
         // KoboldKare Kontinues: the load is the balls as they are right now (see ShownBallSize), times what the
         // keyword adds (Cannon); taken now, before the keyword reacts to the orgasm (Hyper empties).

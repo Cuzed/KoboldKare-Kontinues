@@ -12,6 +12,7 @@ using UnityEngine;
 //   Gene view                  -> Status
 //   BellyFlow                  -> ThickCum, FullBellyStretchShare
 //   OvipositionSpot            -> LaysClutch
+//   CumConsumption             -> NoEggsFromCum
 //   Kobold.MilkRoutine         -> OnMilked
 //   Kobold.BurnFat             -> FatBurnMultiplier
 //   DickDescriptor (cumming)   -> PulseFactor, ForcesCumIn, OnCumInto
@@ -104,6 +105,8 @@ public class KoboldKeywordEffects : MonoBehaviour {
     public static float FullBellyStretchShare(Kobold k) => Mathf.Clamp01(k.keywordEffects?.current?.FullBellyStretchShare ?? 0f);
 
     public static bool LaysClutch(Kobold k) => k.keywordEffects?.current?.LaysClutch ?? false;
+
+    public static bool NoEggsFromCum(Kobold k) => k.keywordEffects?.current?.NoEggsFromCum ?? false;
 
     public static float FatBurnMultiplier(Kobold k) => Mathf.Max(k.keywordEffects?.current?.FatBurnMultiplier ?? 1f, 0f);
 

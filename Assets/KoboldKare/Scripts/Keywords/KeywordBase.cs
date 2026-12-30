@@ -74,6 +74,9 @@ public abstract class KeywordBase {
     // Eggs (see OvipositionSpot): lays its eggs as a clutch, quickly one after another for one energy (Clutch).
     public virtual bool LaysClutch => false;
 
+    // Digested cum makes no egg mass, only energy, as if it were its own (Succubus; see CumConsumption).
+    public virtual bool NoEggsFromCum => false;
+
     // Fat is burned into energy this many times faster (Furnace; see Kobold.BurnFat).
     public virtual float FatBurnMultiplier => 1f;
 
