@@ -137,6 +137,7 @@ public class BellyFlow : MonoBehaviour {
     // ---------- Running out over time ----------
 
     private void Update() {
+        using var _ = PerfLog.Measure(PerfLog.Section.Belly);
         if (kobold.bellyContainer == null || !ReagentDatabase.TryGetAsset("Cum", out var cum)) {
             return;
         }

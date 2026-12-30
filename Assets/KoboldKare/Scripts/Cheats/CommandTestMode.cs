@@ -8,6 +8,7 @@ using UnityEngine;
 // Turning it on buys every construction contract for free, opens every star door and makes
 // each plant growth stage take seconds instead of 30. Turning it off only restores the growth time;
 // whatever was unlocked stays unlocked, so use a separate save for testing.
+// While it is on, a performance log runs (PerfLog).
 [Serializable]
 public class CommandTestMode : Command {
     public const float testGrowSeconds = 2f;
@@ -40,10 +41,13 @@ public class CommandTestMode : Command {
         }
 
         enabled = newState;
+        // While test mode is on, a performance log runs (see PerfLog).
+        PerfLog.SetRunning(enabled);
         if (!enabled) {
-            output.AppendLine($"Test mode off. Plants grow in {normalGrowSeconds:0}s per stage again (unlocks stay).");
+            output.AppendLine($"Test mode off. Plants grow in {normalGrowSeconds:0}s per stage again (unlocks stay). Performance log stopped.");
             return;
         }
+        output.AppendLine($"Performance log: {PerfLog.FilePath}");
 
         int contracts = 0;
         foreach (var contract in UnityEngine.Object.FindObjectsOfType<ConstructionContract>()) {

@@ -11,6 +11,11 @@ public class GenericPool<T> : MonoBehaviour where T : PooledItem {
     protected Queue<T> prefabSet;
     protected List<T> allPrefabs;
     public static int GetPoolSize() => instance.poolSize;
+    // KoboldKare Kontinues: for the performance log (PerfLog): how many are out right now, and how often one was
+    // wanted while all were out (that stream was simply not shown).
+    public int InUse => Mathf.Max(allPrefabs.Count - prefabSet.Count, 0);
+    public int Capacity => allPrefabs.Count;
+    public int Misses { get; private set; }
     void Awake() {
         prefabSet = new Queue<T>();
         allPrefabs = new List<T>();
@@ -35,6 +40,7 @@ public class GenericPool<T> : MonoBehaviour where T : PooledItem {
             return true;
         }
         thing = null;
+        Misses++;
         return false;
     }
 

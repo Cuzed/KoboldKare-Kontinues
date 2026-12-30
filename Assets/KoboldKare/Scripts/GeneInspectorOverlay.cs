@@ -115,6 +115,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
     }
 
     private void OnGUI() {
+        using var _ = PerfLog.Measure(PerfLog.Section.GeneView);
         // Nothing to show outside of a game (main menu etc.).
         if (!visible) {
             return;

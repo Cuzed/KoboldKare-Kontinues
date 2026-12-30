@@ -338,7 +338,7 @@ sessions.
 | `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 10 and 2), with example times for cum. |
 | `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), `keyword <name>` (or `none`; only sets the keyword, without its mutation), `sex {female,male,futa}`, and `genes` to list all genes. |
 | `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges, mutants and keywords (incl. whether you count as clones). Changes nothing. |
-| `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. |
+| `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. While it is on, a performance log is written once a second (frame times, kobolds, streams, time of the mod's own systems) to `perf/` in the game's save folder (`%USERPROFILE%\AppData\LocalLow\Naelstrof\KoboldKare\perf`). |
 
 ## Building
 

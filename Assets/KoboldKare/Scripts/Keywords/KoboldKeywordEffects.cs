@@ -37,6 +37,7 @@ public class KoboldKeywordEffects : MonoBehaviour {
     }
 
     private void Update() {
+        using var _ = PerfLog.Measure(PerfLog.Section.Keywords);
         KoboldGenes genes = kobold.GetGenes();
         if (genes == null) {
             return;

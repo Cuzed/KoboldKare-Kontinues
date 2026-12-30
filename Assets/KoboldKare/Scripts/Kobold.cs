@@ -409,6 +409,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
 
     [PunRPC]
     public void Cum() {
+        PerfLog.CountOrgasm();
         if (photonView.IsMine && activeDicks.Count == 0) {
             // Held back by a Tease, it makes more love (with a dick the bigger balls give the bigger load).
             MakeLove(loveWhenCumming * keywordEffects.heldBack.Factor);
@@ -761,6 +762,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private readonly DickThrob dickThrob = new DickThrob();
     private void Update() {
         // Throbbing! KoboldKare Kontinues: the original wobble, plus a heartbeat from half the cum bar on (DickThrob).
+        using var _ = PerfLog.Measure(PerfLog.Section.Throb);
         dickThrob.Update(activeDicks, arousal, StimulationShare, Time.deltaTime);
     }
     private void FixedUpdate() {
