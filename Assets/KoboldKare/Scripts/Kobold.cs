@@ -588,13 +588,16 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         }
     }
 
+    // How a dick size in points maps to the dick's size inflater (also used by DickThrob to swell on a pulse).
+    public static float DickInflaterSize(float dickSize) => 0.5f + Mathf.Log(1f + Mathf.Max(dickSize, 0f) / 20f, 2f);
+
     // Dick, ball and breast size: bred value plus what the keyword adds for show (see KoboldKeywordEffects).
     private void ApplyKeywordSizes(KoboldGenes genes) {
         float dickSize = Mathf.Max(genes.dickSize + (keywordEffects != null ? keywordEffects.dickBonus : 0f), 0f);
         float ballSize = Mathf.Max(genes.ballSize + (keywordEffects != null ? keywordEffects.ballBonus : 0f), 0f);
         float breastSize = Mathf.Max(genes.breastSize + (keywordEffects != null ? keywordEffects.breastBonus : 0f), 0f);
         foreach (var dickSet in activeDicks) {
-            dickSet.dickSizeInflater.SetSize(0.5f+Mathf.Log(1f + dickSize / 20f, 2f), dickSet.descriptor);
+            dickSet.dickSizeInflater.SetSize(DickInflaterSize(dickSize), dickSet.descriptor);
             dickSet.ballSizeInflater.SetSize(0.5f+Mathf.Log(1f + ballSize / 20f, 2f), dickSet.descriptor);
         }
         boobsInflater.SetSize(Mathf.Log(1f + breastSize / 20f, 2f), this);
@@ -763,7 +766,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private void Update() {
         // Throbbing! KoboldKare Kontinues: the original wobble, plus a heartbeat from half the cum bar on (DickThrob).
         using var _ = PerfLog.Measure(PerfLog.Section.Throb);
-        dickThrob.Update(activeDicks, arousal, StimulationShare, Time.deltaTime);
+        dickThrob.Update(this, arousal, Time.deltaTime);
     }
     private void FixedUpdate() {
         if (grabbed) {

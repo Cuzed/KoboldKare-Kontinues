@@ -32,6 +32,7 @@ namespace Naelstrof.Inflatable {
             targetSize = newSize;
             if (!tweenRunning) {
                 tweenRunning = true;
+                stopTween = false;
                 tween = TweenToNewSize();
                 return true;
             }
@@ -60,6 +61,20 @@ namespace Naelstrof.Inflatable {
             }
         }
 
+        // KoboldKare Kontinues: for a size that moves smoothly every frame (a throbbing dick). SetSize would restart
+        // its bouncy tween towards a moving target over and over, which jerks. This sets the size right away, stops
+        // a running tween, and keeps the size in step, so a later SetSize bounces on from here.
+        public void SetSizeDirect(float newSize) {
+            targetSize = newSize;
+            currentSize = newSize;
+            stopTween = tweenRunning;
+            foreach (InflatableListener listener in listeners) {
+                listener.OnSizeChanged(newSize);
+            }
+            changed?.Invoke(newSize);
+        }
+        private bool stopTween;
+
         public void OnEnable() {
             foreach (var listener in listeners) {
                 listener.OnEnable();
@@ -77,6 +92,11 @@ namespace Naelstrof.Inflatable {
             float startTime = Time.time;
             float endTime = Time.time+bounce.GetBounceDuration();
             while (Time.time < endTime) {
+                if (stopTween) {   // SetSizeDirect took over
+                    stopTween = false;
+                    tweenRunning = false;
+                    yield break;
+                }
                 float t = (Time.time - startTime) / bounce.GetBounceDuration();
                 currentSize = Mathf.LerpUnclamped(startSize, targetSize, bounce.EvaluateCurve(t));
                 foreach (InflatableListener listener in listeners) {

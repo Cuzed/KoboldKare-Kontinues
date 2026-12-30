@@ -6,33 +6,40 @@ using UnityEngine;
 // KoboldKare Kontinues: how hard the dicks look from moment to moment (Kobold.Update). The erection itself is the
 // kobold's `arousal` value; this only adds the movement on top:
 // - always the original game's faint, slow wobble;
-// - from half the cum bar on, the dick throbs like a heartbeat (a double beat "ba-bump, pause"), faster and stronger
-//   the closer the kobold is to cumming: about 0.7 beats per second at half the bar, 2 just before cumming;
-//   A: the hardness dips between beats and is back to full on each beat;
-//   B: each beat also pushes a small bulge along the shaft, with the dick's own cum shapes (the ones the cum pulse
+// - from half the cum bar on, the dick throbs: one slow, soft pulse at a time, then a rest, a little faster and
+//   stronger the closer the kobold is to cumming (about one pulse every 4 seconds at half the bar, every 1.7 seconds
+//   just before cumming);
+//   A: on each pulse the dick swells a little bigger (its size, not its hardness: hardness can't go past full) and
+//      back. The swell is set directly every frame (Inflatable.SetSizeDirect): the normal bouncy tween restarts
+//      towards a moving target over and over, which jerks. Afterwards the size goes back to normal
+//      (Kobold.RefreshKeywordDisplay);
+//   B: the pulse also pushes a small bulge along the shaft, with the dick's own cum shapes (the ones the cum pulse
 //      uses, at a fraction of the strength).
 // Not while that dick cums: then the cum routine (DickDescriptor.CumRoutine) moves the shapes.
-// Looks only, on every client from its own idea of the stimulation (not synced, so other players may see the beat
+// Looks only, on every client from its own idea of the stimulation (not synced, so other players may see the pulse
 // slightly off).
 public class DickThrob {
     private const float startAt = 0.5f;            // share of the cum bar where the throbbing starts
-    private const float slowBeats = 0.7f;          // beats per second at startAt ...
-    private const float fastBeats = 2f;            // ... and just before cumming
-    private const float maxDip = 0.15f;            // A: hardness dips by up to this share between beats
+    private const float slowPulses = 0.25f;        // pulses per second at startAt ...
+    private const float fastPulses = 0.6f;         // ... and just before cumming
+    private const float pulseShare = 0.6f;         // the pulse takes this share of the cycle, the rest is rest
+    private const float maxSwell = 0.08f;          // A: the dick swells by up to this share of its size
     private const float maxBulge = 35f;            // B: cum shape weight (of 100) of the bulge, just before cumming
-    private const float bulgeShareOfBeat = 0.5f;   // B: the bulge travels the shaft in this share of a beat
 
     private class DickState {
-        public float phase;          // 0..1 through the current beat
+        public float phase;          // 0..1 through the current pulse cycle
         public bool shapesTouched;   // B wrote shape weights that must be cleared again
+        public bool swollen;         // A changed the size, which must be put back
     }
 
     private readonly Dictionary<DickDescriptor.DickSet, DickState> states = new Dictionary<DickDescriptor.DickSet, DickState>();
     private readonly Dictionary<Mesh, int[]> cumShapes = new Dictionary<Mesh, int[]>();
 
-    public void Update(List<DickDescriptor.DickSet> dicks, float erection, float cumBarShare, float dt) {
+    public void Update(Kobold kobold, float erection, float dt) {
+        List<DickDescriptor.DickSet> dicks = kobold.activeDicks;
         float wobble = 0.05f * Mathf.Clamp01(Mathf.Sin(Time.time * 2f));
-        float t = Mathf.Clamp01((cumBarShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
+        float t = Mathf.Clamp01((kobold.StimulationShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
+        bool putSizeBack = false;
         if (states.Count > dicks.Count) {   // a dick was taken off
             var gone = new List<DickDescriptor.DickSet>();
             foreach (var known in states.Keys) {
@@ -50,30 +57,38 @@ public class DickThrob {
             bool cumming = dick.cumPulsesLeft > 0 || dick.cumQueued > 0;
             bool throbbing = t > 0f && !cumming;
 
-            float size = erection * (0.95f + wobble);
-            if (throbbing) {
-                state.phase = Mathf.Repeat(state.phase + Mathf.Lerp(slowBeats, fastBeats, t) * dt, 1f);
-                size *= 1f - maxDip * t * (1f - Beat(state.phase));
-            }
-            dick.bonerInflater.SetSize(size, dick.descriptor);
+            dick.bonerInflater.SetSize(erection * (0.95f + wobble), dick.descriptor);
 
             if (throbbing && erection > 0.05f) {
-                SetBulge(dick, state, state.phase / bulgeShareOfBeat, maxBulge * t * erection);
-            } else if (state.shapesTouched && !cumming) {
-                SetBulge(dick, state, -1f, 0f);
-                state.shapesTouched = false;
+                state.phase = Mathf.Repeat(state.phase + Mathf.Lerp(slowPulses, fastPulses, t) * dt, 1f);
+                float pulse = Pulse(state.phase) * t * erection;
+                dick.dickSizeInflater.SetSizeDirect(Kobold.DickInflaterSize(kobold.ShownDickSize) * (1f + maxSwell * pulse));
+                state.swollen = true;
+                SetBulge(dick, state, state.phase / pulseShare, maxBulge * t * erection);
+            } else {
+                if (state.swollen) {
+                    state.swollen = false;
+                    putSizeBack = true;
+                }
+                if (state.shapesTouched && !cumming) {
+                    SetBulge(dick, state, -1f, 0f);
+                    state.shapesTouched = false;
+                }
             }
+        }
+        if (putSizeBack) {
+            kobold.RefreshKeywordDisplay(true, false);
         }
     }
 
-    // A double beat: a strong pulse, a weaker one right after it, then rest. 0..1.
-    private static float Beat(float phase) {
-        return Mathf.Max(Pulse(phase, 0f, 0.14f), 0.6f * Pulse(phase, 0.2f, 0.14f));
-    }
-
-    private static float Pulse(float phase, float start, float length) {
-        float x = (phase - start) / length;
-        return x < 0f || x > 1f ? 0f : Mathf.Sin(x * Mathf.PI);
+    // One soft pulse at the start of the cycle (smooth at both ends), then rest. 0..1.
+    private static float Pulse(float phase) {
+        float x = phase / pulseShare;
+        if (x > 1f) {
+            return 0f;
+        }
+        float s = Mathf.Sin(x * Mathf.PI);
+        return s * s;
     }
 
     // The bulge at `along` (0 = base, 1 = tip; outside 0..1 = gone), like DickDescriptor.CumRoutine does it.
