@@ -280,6 +280,8 @@ and the choice is remembered. You don't need the scanner any more.
   - **Juice:** the breeding juice the kobold carries for it (inherit, boost ▲, shrink ▼) and its strength in percent (absorbed amount / 40).
   - **★ mutated** / **★★ strong** / **★★★ extreme** if it mutated when this kobold was born (gold / orange / magenta).
 - In grey: brightness, saturation, dick shape and grab count; fat in yellow; *Breeder* in pink for breeders.
+- Sex and arousal: stimulation against what it needs to cum (*Arousal 7.2/10*, *recovering* after cumming; exact
+  only for your own kobolds in multiplayer).
 - Belly contents, metabolism fill and how much of it is taken by juices.
 - When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
 

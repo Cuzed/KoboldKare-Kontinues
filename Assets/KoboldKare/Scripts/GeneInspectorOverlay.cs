@@ -220,7 +220,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         // Held back by a Tease partner: purple, like the other temporary bonuses.
         string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
         string heldBackText = string.IsNullOrEmpty(heldBack) ? "" : $" · <color=#C8A0FF>{heldBack}</color>";
-        Text(0f, contentWidth, $"{g.sex}{heldBackText} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
+        Text(0f, contentWidth, $"{g.sex} · {ArousalText(target)}{heldBackText} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
         if (g.keyword != KoboldKeyword.None) {
             string status = target.keywordEffects != null ? target.keywordEffects.Status(g.keyword) : null;
@@ -347,6 +347,15 @@ public class GeneInspectorOverlay : MonoBehaviour {
             return bred;
         }
         return $"{bred} <color=#C8A0FF>{(boost > 0f ? "+" : "")}{boost * displayScale:0.0}</color>";
+    }
+
+    // How aroused the kobold is: its stimulation against what it needs to cum ("Arousal 7.2/10"), or "recovering"
+    // after cumming (stimulation below 0). Only exact for your own kobolds: stimulation isn't synced.
+    private static string ArousalText(Kobold k) {
+        if (k.stimulation < 0f) {
+            return "Arousal recovering";
+        }
+        return $"Arousal {k.stimulation:0.0}/{k.stimulationMax:0}";
     }
 
     // " → 200" in purple when the body shows another value than the gene right now; empty otherwise.
