@@ -38,6 +38,10 @@ namespace Naelstrof.Inflatable {
         private JiggleRigBuilder.JiggleRig targetRig;
         private static readonly int BreastSize = Animator.StringToHash("BreastSize");
 
+        // KoboldKare Kontinues: the breast's jiggle rig and its builder, so FemaleThrob can give it a little push.
+        public JiggleRigBuilder RigBuilder => rigBuilder;
+        public JiggleRigBuilder.JiggleRig JiggleRig => targetRig;
+
         private void AddBlendShape(SkinnedMeshRenderer renderer, bool adding) {
             var flatIndex = renderer.sharedMesh.GetBlendShapeIndex(flatShape);
             var biggerIndex = renderer.sharedMesh.GetBlendShapeIndex(biggerShape);

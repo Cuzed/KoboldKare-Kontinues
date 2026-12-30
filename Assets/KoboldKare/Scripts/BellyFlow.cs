@@ -196,6 +196,21 @@ public class BellyFlow : MonoBehaviour {
         BellyStream.Show(vagina, amount);
     }
 
+    // A contraction while cumming (FemaleThrob) pushes `share` of the held cum out of the vagina in one burst, beside
+    // the dick if one is inside. Every client, like the rest of the vagina.
+    public void SqueezeOut(float share) {
+        if (vaginaHeld <= 0f) {
+            return;
+        }
+        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
+        if (vagina == null) {
+            return;
+        }
+        float amount = vaginaHeld * Mathf.Clamp01(share);
+        SetHeld(vaginaHeld - amount);
+        BellyStream.Show(vagina, amount);
+    }
+
     private void UpdateMale(float inBelly) {
         KoboldGenes genes = kobold.GetGenes();
         if (genes == null || genes.sex != KoboldGenes.Sex.Male || inBelly < maleStopBelow || KoboldContacts.IsPenetrated(kobold)) {
