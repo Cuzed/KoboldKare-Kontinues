@@ -361,6 +361,11 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         precum.Show((Precum.Source)kind, index, volume);
     }
 
+    // KoboldKare Kontinues: a load of precum at once, `factor` times a normal leak (Hot's heat wave). Owner only.
+    public void PrecumLoad(float factor) {
+        precum.Load(factor);
+    }
+
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
     // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
     // which made kobolds keep cumming (and losing energy) while laying.

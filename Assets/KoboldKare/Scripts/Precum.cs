@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using Naelstrof.Mozzarella;
+using NetStack.Serialization;
+using PenetrationTech;
 using Photon.Pun;
 using UnityEngine;
 
@@ -89,6 +91,44 @@ public class Precum : MonoBehaviour {
             vaginaNext = now + Random.Range(vaginaMinPause, vaginaMaxPause);
             kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Vagina, (byte)0, vaginaDropVolume);
         }
+    }
+
+    // A load of precum all at once, `factor` times a normal leak, whatever the cum bar (Hot's heat wave). Owner only.
+    // From every dick: out of one that is free, into the hole of one that is inside (straight into the belly or
+    // container, like cum into a bucket). From the vagina, if nothing is inside it.
+    public void Load(float factor) {
+        if (kobold == null || !kobold.photonView.IsMine || factor <= 0f) {
+            return;
+        }
+        List<DickDescriptor.DickSet> active = kobold.activeDicks;
+        for (int i = 0; i < active.Count; i++) {
+            float volume = Mathf.Max(kobold.ShownDickSize, 0f) * volumePerDickSize * factor;
+            if (volume <= 0.01f) {
+                continue;
+            }
+            if (active[i].IsInHole && active[i].dick.TryGetPenetrable(out Penetrable hole) && IntoHole(hole, volume)) {
+                continue;
+            }
+            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Dick, (byte)i, volume);
+        }
+        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
+        if (vagina != null && !KoboldContacts.IsPlugged(vagina.penetratable)) {
+            kobold.photonView.RPC(nameof(Kobold.PrecumRPC), RpcTarget.All, (byte)Source.Vagina, (byte)0, vaginaDropVolume * factor);
+        }
+    }
+
+    private bool IntoHole(Penetrable hole, float volume) {
+        GenericReagentContainer container = hole != null ? hole.GetComponentInParent<GenericReagentContainer>() : null;
+        if (container == null || !ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
+            return false;
+        }
+        ReagentContents contents = new ReagentContents();
+        contents.AddMix(reagent.GetReagent(volume));
+        BitBuffer buffer = new BitBuffer(4);
+        buffer.AddReagentContents(contents);
+        container.photonView.RPC(nameof(GenericReagentContainer.AddMixRPC), RpcTarget.All, buffer,
+            kobold.photonView.ViewID, (byte)GenericReagentContainer.InjectType.Inject);
+        return true;
     }
 
     // Shows a leak (every client; the owner fills what it hits).
