@@ -250,6 +250,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
 - **Arousal makes the dick harder:** whenever the cum bar rises, the erection gets a push (as much as the bar
   rose: filling the whole bar adds a full erection). It is only a push: making it soft by hand and going soft on
   its own work as before.
+- **Throbbing:** from half the cum bar on, the dick throbs like a heartbeat (a double beat, about 0.7 beats per
+  second at half the bar up to 2 just before cumming, and stronger the closer it gets): the hardness dips between
+  beats, and each beat pushes a small bulge along the shaft (the dick's cum shapes, faintly). Not while cumming.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
 
 ## Containers
