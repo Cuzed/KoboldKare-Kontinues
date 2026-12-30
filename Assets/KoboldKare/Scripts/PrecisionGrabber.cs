@@ -489,8 +489,8 @@ public class PrecisionGrabber : MonoBehaviourPun, IPunObservable, ISavable {
         // passes close to (in front of whatever it hits) takes the hand.
         Ray ray = previewing ? new Ray(GetViewPos(), OrbitCamera.GetPlayerIntendedRotation() * Vector3.forward) : default;
         if (previewing &&
-            rubbing.TryFindDick(ray, hitSomething ? previewHit.Value.distance : maxDistance, kobold, out Kobold dickOwner, out Transform dick, out Vector3 dickPoint)) {
-            ShowPreviewHand(dickPoint, -ray.direction);
+            rubbing.TryFindDick(ray, hitSomething ? previewHit.Value.distance : maxDistance, kobold, out Kobold dickOwner, out Transform dick, out Vector3 dickPoint, out Vector3 dickNormal)) {
+            ShowPreviewHand(dickPoint, dickNormal);
             rubbing.TouchDick(dickOwner, dick, dickPoint);
         } else if (hitSomething) {
             RaycastHit hit = previewHit.Value;

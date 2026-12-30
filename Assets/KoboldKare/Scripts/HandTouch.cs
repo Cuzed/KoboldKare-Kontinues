@@ -30,11 +30,14 @@ public class Rubbing {
     private float meters;
     private float timer;
 
-    // A dick of another kobold that the ray passes close to, nearer than maxDistance; the point on it for the hand.
-    public bool TryFindDick(Ray ray, float maxDistance, Kobold self, out Kobold owner, out Transform dickTransform, out Vector3 point) {
+    // A dick of another kobold that the ray passes close to, nearer than maxDistance; where the ray meets its surface
+    // and which way that surface faces, for the hand.
+    public bool TryFindDick(Ray ray, float maxDistance, Kobold self, out Kobold owner, out Transform dickTransform,
+        out Vector3 point, out Vector3 normal) {
         owner = null;
         dickTransform = null;
         point = default;
+        normal = -ray.direction;
         float best = maxDistance;
         foreach (Kobold k in KoboldContacts.All) {
             if (k == null || k == self) {
@@ -52,11 +55,16 @@ public class Rubbing {
                 for (int i = 1; i <= dickSamples; i++) {
                     Vector3 next = path.GetPositionFromDistance(length * i / dickSamples);
                     float along = ClosestOnRay(ray, previous, next, out Vector3 onRay, out Vector3 onDick);
-                    if (along > 0f && along < best && Vector3.Distance(onRay, onDick) < radius) {
+                    float off = Vector3.Distance(onRay, onDick);
+                    if (along > 0f && along < best && off < radius) {
+                        // Back along the ray to where it enters the dick (treated as a tube of `radius`).
+                        Vector3 surface = onRay - ray.direction * Mathf.Sqrt(radius * radius - off * off);
                         best = along;
                         owner = k;
                         dickTransform = dick.dick.transform;
-                        point = onRay;
+                        point = surface;
+                        Vector3 outward = surface - ClosestOnSegment(previous, next, surface);
+                        normal = outward.sqrMagnitude > 1e-8f ? outward.normalized : -ray.direction;
                     }
                     previous = next;
                 }
@@ -135,6 +143,12 @@ public class Rubbing {
             }
         }
         return false;
+    }
+
+    private static Vector3 ClosestOnSegment(Vector3 a, Vector3 b, Vector3 p) {
+        Vector3 ab = b - a;
+        float s = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+        return a + ab * s;
     }
 
     // Closest points of the ray and the segment a-b; returns how far along the ray that is.
