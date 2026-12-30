@@ -110,6 +110,9 @@ public class DickDescriptor : MonoBehaviour {
         }
 
         public bool inside { get; set; }
+        // KoboldKare Kontinues: really inside a hole right now. `inside` alone stays true after the dick has left the
+        // hole (PenetrationTech doesn't tell the listener when a penetration ends), so also ask the penetrator.
+        public bool IsInHole => inside && dick != null && dick.TryGetPenetrable(out _);
         public bool overpenetrated { get; set; }
     }
     public List<DickSet> dicks = new List<DickSet>();

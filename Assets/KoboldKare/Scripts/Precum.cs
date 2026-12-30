@@ -62,7 +62,7 @@ public class Precum : MonoBehaviour {
                 state = new DickState { lastInside = now };
                 dicks[dick] = state;
             }
-            if (dick.inside) {
+            if (dick.IsInHole) {
                 state.lastInside = now;
                 continue;
             }
@@ -107,7 +107,7 @@ public class Precum : MonoBehaviour {
 
     private IEnumerator Dribble(DickDescriptor.DickSet dick, ScriptableReagent reagent, float volume) {
         yield return new WaitForSeconds(dribbleDelay);
-        if (dick.dick != null && !dick.inside) {
+        if (dick.dick != null && !dick.IsInHole) {
             Stream(dick, reagent, volume, dribbleSpeed, Random.Range(dribbleMinSeconds, dribbleMaxSeconds));
         }
     }
