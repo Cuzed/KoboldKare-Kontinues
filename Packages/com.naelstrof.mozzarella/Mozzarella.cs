@@ -58,6 +58,9 @@ namespace Naelstrof.Mozzarella {
         private Vector3 localForward = Vector3.forward;
         private int lastFrame;
         private List<bool> validHitCallbacks;
+        private float emitDuration;        // 0 = one particle a frame (the original)
+        private float emitStartTime;
+        private float velocityScale = 1f;
 
         public void SetFollowPenetrator(Penetrator target) {
             followPenetrator = target;
@@ -73,6 +76,21 @@ namespace Naelstrof.Mozzarella {
 
         public void SetVolumeMultiplier(float multi) {
             volumeMultiplier = multi;
+        }
+
+        // KoboldKare Kontinues: how long the stream comes out. Normally one particle a frame (under a second); with a
+        // duration the particles come out evenly over it: long for a long stream (Cannon), very short for a drop
+        // (Thick), where many leave in the same frame and fall together as one blob. The stream lives that much longer.
+        // Reset back to normal when the stream goes back to the pool.
+        public void SetEmitDuration(float seconds) {
+            emitDuration = Mathf.Max(seconds, 0f);
+            emitStartTime = Time.time;
+            dieTime = Time.time + emitDuration + lifetime;
+        }
+
+        // KoboldKare Kontinues: how fast the stream leaves, 1 = normal (a drop barely leaves and falls down).
+        public void SetVelocityScale(float scale) {
+            velocityScale = scale;
         }
         
         public void SetLineColor(Color color){
@@ -123,6 +141,8 @@ namespace Naelstrof.Mozzarella {
             followTransform = null;
             hitCallback = null;
             localForward = Vector3.forward;
+            emitDuration = 0f;
+            velocityScale = 1f;
             base.Reset();
         }
 
@@ -140,7 +160,16 @@ namespace Naelstrof.Mozzarella {
             }
 
             // Only spawn one particle per real-frame-- so we don't overlay particles on top one-another.
-            if (id < particles.Count && lastFrame != Time.frameCount) {
+            // KoboldKare Kontinues: with an emit duration, as many as are due by now (see SetEmitDuration).
+            int spawnUntil = id + 1;
+            if (emitDuration > 0f) {
+                float emitted = Mathf.Clamp01((Time.time - emitStartTime) / emitDuration);
+                spawnUntil = Mathf.CeilToInt(emitted * particles.Count);
+            } else if (lastFrame == Time.frameCount) {
+                spawnUntil = id;
+            }
+            float velocityMultiplier = this.velocityMultiplier * velocityScale;
+            while (id < particles.Count && id < spawnUntil) {
                 float t = (float)id / (float)particles.Count;
                 if (followPenetrator != null) {
                     Rigidbody body = followPenetrator.GetComponentInParent<Rigidbody>();

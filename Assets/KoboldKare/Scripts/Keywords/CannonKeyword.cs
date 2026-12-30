@@ -1,11 +1,12 @@
-// Cannon: cums in a few huge spurts (a third as many pulses, each three times as much and slower) with a bigger load.
+// Cannon: cums in one long gush with a bigger load: an eighth as many pulses, each eight times as much and about
+// three times as long, and each sends a stream that lasts the whole pulse, so they join (see DickDescriptor).
 public class CannonKeyword : KeywordBase {
-    private const int pulseFactor = 3;
+    private const int pulseFactor = 8;
     private const float loadMultiplier = 1.5f;
 
     public override KoboldKeyword Id => KoboldKeyword.Cannon;
     public override string Name => "Cannon";
-    public override string Description => "cums in a few huge spurts";
+    public override string Description => "cums in one long gush";
     public override string Color => "#FF5E5E";
     public override DickRule Dick => DickRule.Ensure;
     public override KoboldGenes.Trait? BoostTrait => KoboldGenes.Trait.Dick;

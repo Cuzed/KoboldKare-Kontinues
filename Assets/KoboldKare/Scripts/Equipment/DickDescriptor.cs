@@ -167,7 +167,7 @@ public class DickDescriptor : MonoBehaviour {
         float pulsesSample = (1f - 1f / (ballSize / 100f + 1f)) * 60f + 5f;
         int pulses = Mathf.CeilToInt(pulsesSample);
         float pulseDuration = 0.8f;
-        // KoboldKare Kontinues: keywords. Cannon: fewer, bigger pulses (each one also a bit slower, so it looks heavy).
+        // KoboldKare Kontinues: keywords. Cannon: fewer, bigger pulses, each one slower (a long stream, see below).
         int pulseFactor = KoboldKeywordEffects.PulseFactor(attachedKobold);
         pulses = Mathf.Max(Mathf.CeilToInt(pulses / (float)pulseFactor), 1);
         pulseDuration *= Mathf.Sqrt(pulseFactor);
@@ -246,6 +246,11 @@ public class DickDescriptor : MonoBehaviour {
                             Vector2.one * (volume * 4f), length);
                     };
                     mozzarella.SetFollowPenetrator(set.dick);
+                    // KoboldKare Kontinues: Cannon's slow pulses each send one long stream that lasts the whole pulse,
+                    // so they join into one long gush.
+                    if (pulseFactor > 1) {
+                        mozzarella.SetEmitDuration(pulseDuration);
+                    }
                 }
                 continue;
             }
