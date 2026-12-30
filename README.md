@@ -303,23 +303,36 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
 
 ## Gene view (F3)
 
-An overlay in the top left, always available, no cheats needed. **F3** shows or hides it (or `/geneview`),
-and the choice is remembered. You don't need the scanner any more.
+An overlay in the top left, always available, no cheats needed. **F3** (or `/geneview`) switches it from the
+default view to the details, then off, then back to the default view; the choice is remembered. You don't need
+the scanner any more.
 
-**Looking at a kobold** (or nothing, which shows yourself):
+**Looking at a kobold** (or nothing, which shows yourself), default view:
+
+- Breasts, dick and balls: the value with any temporary boost in purple, the breeding juice as a coloured sign
+  (green ● inherit, blue ▲ boost, orange ▼ shrink) and a mutation as coloured stars with its direction
+  (gold ★ noticeable, orange ★★ strong, magenta ★★★ extreme; ▲ grew, ▼ shrank).
+- Sex, *Breeder* (pink), fat (yellow) and grabs.
+- The keyword with what it shows about itself right now (e.g. *heat 23 · wave 40 %*), without its description.
+
+Details:
 
 - One row per trait (breast, dick size, balls, size, stomach, metabolism, energy, colour, dick type, species):
-  - **Value:** the bred value, with any temporary boost in purple.
-  - **Juice:** the breeding juice the kobold carries for it (inherit, boost ▲, shrink ▼) and its strength in percent (absorbed amount / 40).
-  - **★ mutated** / **★★ strong** / **★★★ extreme** if it mutated when this kobold was born (gold / orange / magenta).
-- In grey: brightness, saturation, dick shape and grab count; fat in yellow; *Breeder* in pink for breeders.
-- Sex and arousal: stimulation against what it needs to cum (*Arousal 7.2/10*, *recovering* after cumming; exact
-  only for your own kobolds in multiplayer).
+  value, the juice written out with its strength in percent (absorbed amount / 40), and the mutation written out.
+- Brightness, saturation and dick shape; sex, breeder (many small eggs), fat and grabs; auto thrust on or off.
+- Arousal: stimulation against what it needs to cum (*Arousal 7.2/10*, *recovering* after cumming; exact only for
+  your own kobolds in multiplayer), with being held back by a Tease and the precum bonus in purple.
+- The keyword with its status and its description.
 - Belly contents, metabolism fill and how much of it is taken by juices.
 - When looking at another kobold: the genetic difference to you and the chance of a mutant child with you.
 
+Long lines wrap inside the box.
+
 **Looking at a container** (bucket, fruit, trough, ... within 5 m): its fill level and every ingredient
 with its amount.
+
+**HUD bars:** energy, belly, metabolism and the cum bar show their numbers at the start of the bar, e.g.
+*3.2/5*. The cum bar shows the load against the ball size (without a dick: arousal against what it takes to cum).
 
 ## Shop
 
@@ -361,7 +374,7 @@ sessions.
 
 | Command | What it does |
 |---|---|
-| `/geneview` | Show or hide the gene view (same as F3). |
+| `/geneview` | Switch the gene view: default, details, off (same as F3). |
 | `/autothrust` | Switches moving on its own during sex for your kobold (same as F5). Other kobolds: look at one and press F6. |
 | `/metabolism [units per minute]` | How fast the metabolism empties and boosts fade (default 2). |
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |

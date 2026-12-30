@@ -18,6 +18,7 @@ public class CumBarDisplayUI : MonoBehaviour {
     private LayoutElement layoutElement;
     private bool colorSet;
     private bool? shown;
+    private BarValueLabel label;   // "6.0/12" at the start of the bar
 
     private void Awake() {
         layoutElement = GetComponent<LayoutElement>();
@@ -43,6 +44,14 @@ public class CumBarDisplayUI : MonoBehaviour {
 
         float load = kobold.GetCumLoad(out float capacity);
         SetShown(capacity > 0f);
+        label ??= BarValueLabel.Attach(background.parent);
+        // With a dick: the load against the ball size. Without: arousal against what it takes to cum (the bar has a
+        // fixed length then, so its own numbers would mean nothing).
+        if (kobold.activeDicks.Count > 0) {
+            label.Set(load, capacity);
+        } else {
+            label.Set(Mathf.Max(kobold.stimulation, 0f), kobold.stimulationMax);
+        }
         float t = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
         SetWidth(fill, Mathf.Min(load * volumeToPixels, maxPixels), t);
         SetWidth(background, Mathf.Min(capacity * volumeToPixels, maxPixels), t);

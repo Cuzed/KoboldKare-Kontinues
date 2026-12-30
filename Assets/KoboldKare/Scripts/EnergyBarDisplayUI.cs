@@ -13,8 +13,10 @@ public class EnergyBarDisplayUI : MonoBehaviour {
     private float targetWidth;
     private float targetBackgroundWidth;
     private bool running = false;
+    private BarValueLabel label;   // KoboldKare Kontinues: "3.2/5" at the start of the bar
     private void OnEnable() {
         targetKobold = GetComponentInParent<Kobold>();
+        label ??= BarValueLabel.Attach(barBackground.parent);
         targetKobold.energyChanged += OnEnergyChanged;
         running = false;
         OnEnergyChanged(targetKobold.GetEnergy(), targetKobold.GetMaxEnergy());
@@ -26,6 +28,7 @@ public class EnergyBarDisplayUI : MonoBehaviour {
     }
 
     void OnEnergyChanged(float energy, float maxEnergy) {
+        label?.Set(energy, maxEnergy);
         targetWidth = Mathf.Min(energy * energyToPixel,3000f);
         targetBackgroundWidth = Mathf.Min(maxEnergy * energyToPixel,3000f);
         if (!running) {

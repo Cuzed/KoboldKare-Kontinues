@@ -24,6 +24,7 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
 
     private List<Reagent> reagents;
     private List<RectTransform> images;
+    private BarValueLabel label;   // KoboldKare Kontinues: "12.5/20" at the start of the bar
 
     private void Awake() {
         rectTransform = GetComponent<RectTransform>();
@@ -32,6 +33,7 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
     }
     private void OnEnable() {
         targetKobold = GetComponentInParent<Kobold>();
+        label ??= BarValueLabel.Attach(background.parent);
         switch (targetContents) {
             case TargetReagentContents.Belly:
                 targetKobold.bellyContainer.OnChange += OnReagentContentsChangedOther;
@@ -95,6 +97,7 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
             held = 0f;
         }
         float shownVolume = contents.volume + held;
+        label?.Set(shownVolume, contents.GetMaxVolume());
         // Make sure our images are available and are the right color
         for (int i = images.Count; i < reagents.Count; i++) {
             Image targetImage = new GameObject("colorBlock", typeof(Image)).GetComponent<Image>();

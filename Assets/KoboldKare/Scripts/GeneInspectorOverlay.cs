@@ -7,9 +7,13 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
 // KoboldKare Kontinues: gene view.
-// Shows the genes of the kobold in the middle of the screen (or your own kobold if you aren't looking at one):
-// value per trait, the breeding juice it is under and what mutated at birth. Toggle with F3 or /geneview;
-// the choice is remembered.
+// Shows the genes of the kobold in the middle of the screen (or your own kobold if you aren't looking at one).
+// Two levels, F3 (or /geneview) goes default -> details -> hidden -> default; the choice is remembered:
+//   default: breasts, dick and balls (value, bonus, juice and mutation as coloured signs), sex, breeder, fat, grabs
+//     and the keyword with its status; no descriptions;
+//   details: every trait with juice and mutation written out, colour/shape genes, arousal, auto thrust, the keyword
+//     with its description, belly and metabolism contents, and the difference to you.
+// Long lines wrap inside the box. Looking at a container (bucket, fruit, ...) shows its contents instead.
 // Creates itself, so no scene setup is needed.
 public class GeneInspectorOverlay : MonoBehaviour {
     private const float maxDistance = 20f;
@@ -20,7 +24,8 @@ public class GeneInspectorOverlay : MonoBehaviour {
     // Size of the box relative to its design size below.
     private const float boxSize = 0.6f;
     public const float ThicknessDisplayScale = 20f;
-    private const string visiblePref = "KontinuesGeneViewVisible";
+    private const string visiblePref = "KontinuesGeneViewVisible";   // older setting: shown or not
+    private const string modePref = "KontinuesGeneViewMode";
 
     // Layout in design units.
     private const float pad = 8f;
@@ -29,13 +34,23 @@ public class GeneInspectorOverlay : MonoBehaviour {
     private const float colValue = 92f;
     private const float colJuice = 200f;     // juice column; also the amount column of reagent lists
     private const float colMutated = 285f;
-    private const float contentWidth = 395f;
+    private const float contentWidth = 395f;     // details and containers
+    // Default level: a narrower box.
+    private const float compactValue = 72f;
+    private const float compactJuice = 150f;
+    private const float compactMutated = 168f;
+    private const float compactWidth = 250f;
 
     private static readonly Color labelColor = new Color(0.8f, 0.8f, 0.8f);
     private static readonly Color dimColor = new Color(0.55f, 0.55f, 0.55f);
 
+    public enum Mode { Hidden, Default, Details }
+
     private static GeneInspectorOverlay instance;
-    private bool visible = true;
+    private Mode mode = Mode.Default;
+    private bool visible => mode != Mode.Hidden;
+    private float width = contentWidth;   // of the box being laid out
+    private GUIStyle wrapStyle;
     private Kobold target;
     private bool targetIsSelf;
     private Kobold self;
@@ -54,16 +69,18 @@ public class GeneInspectorOverlay : MonoBehaviour {
         var obj = new GameObject(nameof(GeneInspectorOverlay));
         DontDestroyOnLoad(obj);
         instance = obj.AddComponent<GeneInspectorOverlay>();
-        instance.visible = PlayerPrefs.GetInt(visiblePref, 1) == 1;
+        Mode fallback = PlayerPrefs.GetInt(visiblePref, 1) == 1 ? Mode.Default : Mode.Hidden;
+        instance.mode = (Mode)PlayerPrefs.GetInt(modePref, (int)fallback);
     }
 
-    public static bool Toggle() {
+    // Default -> details -> hidden -> default. Returns the new level.
+    public static Mode Toggle() {
         if (instance == null) {
             Create();
         }
-        instance.visible = !instance.visible;
-        PlayerPrefs.SetInt(visiblePref, instance.visible ? 1 : 0);
-        return instance.visible;
+        instance.mode = instance.mode == Mode.Default ? Mode.Details : instance.mode == Mode.Details ? Mode.Hidden : Mode.Default;
+        PlayerPrefs.SetInt(modePref, (int)instance.mode);
+        return instance.mode;
     }
 
     private void Update() {
@@ -134,6 +151,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
             padding = new RectOffset(0, 0, 0, 0),
             margin = new RectOffset(0, 0, 0, 0),
         };
+        wrapStyle ??= new GUIStyle(textStyle) {
+            wordWrap = true,
+            clipping = TextClipping.Clip,
+            alignment = TextAnchor.UpperLeft,
+        };
 
         GUI.depth = -1000;
         // Scale exactly like the game's HUD canvas (CanvasScaler 800x600, match 0.5), so the box keeps
@@ -144,31 +166,67 @@ public class GeneInspectorOverlay : MonoBehaviour {
         GUI.matrix = Matrix4x4.TRS(new Vector3(boxX * hudScale, boxY * hudScale, 0f), Quaternion.identity, new Vector3(boxScale, boxScale, 1f));
 
         if (showContainer) {
+            width = contentWidth;
             float height = LayoutContainer(container, false);
-            GUI.Box(new Rect(0f, 0f, contentWidth + pad * 2f, height), GUIContent.none);
+            GUI.Box(new Rect(0f, 0f, width + pad * 2f, height), GUIContent.none);
             LayoutContainer(container, true);
+        } else if (mode == Mode.Default) {
+            width = compactWidth;
+            KoboldGenes genes = target.GetGenes();
+            float height = LayoutDefault(genes, false);
+            GUI.Box(new Rect(0f, 0f, width + pad * 2f, height), GUIContent.none);
+            LayoutDefault(genes, true);
         } else {
+            width = contentWidth;
             KoboldGenes genes = target.GetGenes();
             KoboldGenes mine = !targetIsSelf && self != null ? self.GetGenes() : null;
             float height = Layout(genes, mine, false);
-            GUI.Box(new Rect(0f, 0f, contentWidth + pad * 2f, height), GUIContent.none);
+            GUI.Box(new Rect(0f, 0f, width + pad * 2f, height), GUIContent.none);
             Layout(genes, mine, true);
         }
 
         GUI.matrix = oldMatrix;
     }
 
-    // Lays the table out; draws it if paint is set. Returns the total height.
+    // Default level: the few things you look at all the time. Draws it if paint is set; returns the total height.
+    private float LayoutDefault(KoboldGenes g, bool paint) {
+        float y = pad;
+
+        void Text(float x, float w, string text, Color color) => DrawText(x, y, w, text, color, paint);
+
+        void Row(KoboldGenes.Trait trait, float shown, float bonus) {
+            Text(0f, compactValue, KoboldGenes.traitNames[(int)trait], labelColor);
+            Text(compactValue, compactJuice - compactValue, Value(shown, bonus, 1f), Color.white);
+            Text(compactJuice, compactMutated - compactJuice, JuiceSign(g.GetMark(trait)), Color.white);
+            Text(compactMutated, width - compactMutated, MutationSign(g, trait), Color.white);
+            y += lineHeight;
+        }
+
+        Text(0f, width, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
+        Text(width - 90f, 90f, "F3: details", dimColor);
+        y += lineHeight;
+
+        KoboldKeywordEffects keywordFx = target.keywordEffects;
+        float breastExtra = g.breastBoost + (keywordFx != null ? keywordFx.breastBonus : 0f);
+        float dickExtra = g.dickBoost + (keywordFx != null ? keywordFx.dickBonus : 0f);
+        float ballExtra = g.ballBoost + (keywordFx != null ? keywordFx.ballBonus : 0f);
+        Row(KoboldGenes.Trait.Breast, g.breastSize - g.breastBoost + breastExtra, breastExtra);
+        Row(KoboldGenes.Trait.Dick, g.dickSize - g.dickBoost + dickExtra, dickExtra);
+        Row(KoboldGenes.Trait.Balls, g.ballSize - g.ballBoost + ballExtra, ballExtra);
+
+        y += groupGap;
+        Wrapped(0f, ref y, width, $"{g.sex}{BreederText(g, false)} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}", dimColor, paint);
+        if (g.keyword != KoboldKeyword.None) {
+            Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), dimColor, paint);
+        }
+        return y + pad;
+    }
+
+    // Details: everything. Draws it if paint is set; returns the total height.
     private float Layout(KoboldGenes g, KoboldGenes mine, bool paint) {
         float y = pad;
 
-        void Text(float x, float width, string text, Color color) {
-            if (paint) {
-                GUI.contentColor = color;
-                GUI.Label(new Rect(pad + x, y, width, lineHeight), text, textStyle);
-                GUI.contentColor = Color.white;
-            }
-        }
+        void Text(float x, float w, string text, Color color) => DrawText(x, y, w, text, color, paint);
 
         void Row(KoboldGenes.Trait trait, string value) {
             Text(0f, colValue, KoboldGenes.traitNames[(int)trait], labelColor);
@@ -180,20 +238,21 @@ public class GeneInspectorOverlay : MonoBehaviour {
                 int direction = g.GetMutationDirection(trait);
                 string arrow = direction > 0 ? " ▲" : direction < 0 ? " ▼" : "";
                 switch (g.GetMutationTier(trait)) {
-                    case 2: Text(colMutated, contentWidth - colMutated, $"<b>★★ strong{arrow}</b>", new Color(1f, 0.55f, 0.2f)); break;
-                    case 3: Text(colMutated, contentWidth - colMutated, $"<b>★★★ extreme{arrow}</b>", new Color(1f, 0.3f, 0.85f)); break;
-                    default: Text(colMutated, contentWidth - colMutated, $"<b>★ mutated{arrow}</b>", new Color(1f, 0.85f, 0.3f)); break;
+                    case 2: Text(colMutated, width - colMutated, $"<b>★★ strong{arrow}</b>", new Color(1f, 0.55f, 0.2f)); break;
+                    case 3: Text(colMutated, width - colMutated, $"<b>★★★ extreme{arrow}</b>", new Color(1f, 0.3f, 0.85f)); break;
+                    default: Text(colMutated, width - colMutated, $"<b>★ mutated{arrow}</b>", new Color(1f, 0.85f, 0.3f)); break;
                 }
             }
             y += lineHeight;
         }
 
-        Text(0f, contentWidth, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
+        Text(0f, width, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
         Text(colValue, colMutated - colValue, AutoThrustText(target), dimColor);
-        Text(contentWidth - 70f, 70f, "F3 to hide", dimColor);
+        Text(width - 70f, 70f, "F3: hide", dimColor);
         y += lineHeight;
         Text(colValue, 80f, "Value", dimColor);
         Text(colJuice, colMutated - colJuice, "Juice", dimColor);
+        Text(colMutated, width - colMutated, "Mutation", dimColor);
         y += lineHeight;
 
         // The purple bonus is everything that goes away again: fruits etc. plus what the keyword adds for show.
@@ -217,23 +276,25 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
         // Inherited with the rest of the kobold, but not changed by juices or mutations.
         y += groupGap;
-        Text(0f, contentWidth, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor);
-        y += lineHeight;
-        // Held back by a Tease partner: purple, like the other temporary bonuses.
+        Wrapped(0f, ref y, width, $"Brightness {g.brightness}{Shown(g.brightness, shownBrightness)} · Saturation {g.saturation}{Shown(g.saturation, shownSaturation)} · Dick shape {Value(g.dickThickness, g.thicknessBoost, ThicknessDisplayScale)}", dimColor, paint);
+        Wrapped(0f, ref y, width, $"{g.sex}{BreederText(g, true)} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}", dimColor, paint);
+        // Held back by a Tease partner, drunk precum: purple, like the other temporary bonuses.
+        string arousal = ArousalText(target);
         string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
-        string heldBackText = string.IsNullOrEmpty(heldBack) ? "" : $" · <color=#C8A0FF>{heldBack}</color>";
-        // Drunk precum: purple, like the other temporary bonuses.
+        if (!string.IsNullOrEmpty(heldBack)) {
+            arousal += $" · <color=#C8A0FF>{heldBack}</color>";
+        }
         float precumBonus = PrecumConsumption.ArousalBonus(target);
         if (precumBonus >= 0.005f) {
-            heldBackText += $" · <color=#C8A0FF>{precumBonus:P0} more arousable (precum)</color>";
+            arousal += $" · <color=#C8A0FF>{precumBonus:P0} more arousable (precum)</color>";
         }
-        Text(0f, contentWidth, $"{g.sex} · {ArousalText(target)}{heldBackText} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
-        y += lineHeight;
+        Wrapped(0f, ref y, width, arousal, dimColor, paint);
         if (g.keyword != KoboldKeyword.None) {
-            string status = target.keywordEffects != null ? target.keywordEffects.Status(g.keyword) : null;
-            string statusText = string.IsNullOrEmpty(status) ? "" : $" · <color=#C8A0FF>{status}</color>";
-            Text(0f, contentWidth, (g.HasNewKeyword ? "★ " : "") + KoboldKeywords.RichText(g.keyword) + statusText, dimColor);
-            y += lineHeight;
+            Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), dimColor, paint);
+            KeywordBase keyword = KoboldKeywords.Get(g.keyword);
+            if (keyword != null) {
+                Wrapped(12f, ref y, width - 12f, keyword.Description, dimColor, paint);
+            }
         }
 
         // What is inside the kobold: belly (cum, eggs, drinks being digested) and the metabolism.
@@ -242,7 +303,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         if (belly != null) {
             float held = target.bellyFlow != null ? target.bellyFlow.VaginaHeld : 0f;
             string heldText = held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the vagina</color>" : "";
-            Text(0f, contentWidth, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor);
+            Text(0f, width, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor);
             y += lineHeight;
             ReagentRows(belly, paint, ref y);
         }
@@ -250,7 +311,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         if (metabolism != null) {
             float permanent = metabolism.volume - TemporaryBodyEffects.TemporaryVolume(metabolism);
             string permanentText = permanent >= 0.05f ? $" · {permanent:0.0} juices" : "";
-            Text(0f, contentWidth, $"Metabolism {metabolism.volume:0.0} / {Capacity(metabolism.GetMaxVolume())}{permanentText}", labelColor);
+            Text(0f, width, $"Metabolism {metabolism.volume:0.0} / {Capacity(metabolism.GetMaxVolume())}{permanentText}", labelColor);
             y += lineHeight;
         }
 
@@ -259,7 +320,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
             float mutantChance = KoboldGenes.MutantChance(distance);
             // Grey = same line (hardly ever a mutant), green = good chance of mutants.
             Color color = mutantChance < 0.02f ? dimColor : mutantChance >= 0.08f ? new Color(0.49f, 0.99f, 0.49f) : Color.white;
-            Text(0f, contentWidth, $"Difference to you {distance:P0} · mutant chance {mutantChance:P0}", color);
+            Text(0f, width, $"Difference to you {distance:P0} · mutant chance {mutantChance:P0}", color);
             y += lineHeight;
         }
         return y + pad - groupGap;
@@ -269,10 +330,10 @@ public class GeneInspectorOverlay : MonoBehaviour {
     private float LayoutContainer(GenericReagentContainer c, bool paint) {
         float y = pad;
         ReagentContents contents = c.GetContents();
-        DrawText(0f, y, contentWidth, $"<b>{ContainerName(c)}</b>", Color.white, paint);
-        DrawText(contentWidth - 70f, y, 70f, "F3 to hide", dimColor, paint);
+        DrawText(0f, y, width, $"<b>{ContainerName(c)}</b>", Color.white, paint);
+        DrawText(width - 70f, y, 70f, "F3", dimColor, paint);
         y += lineHeight;
-        DrawText(0f, y, contentWidth, $"{contents.volume:0.0} / {Capacity(contents.GetMaxVolume())}", labelColor, paint);
+        DrawText(0f, y, width, $"{contents.volume:0.0} / {Capacity(contents.GetMaxVolume())}", labelColor, paint);
         y += lineHeight;
         ReagentRows(contents, paint, ref y);
         return y + pad;
@@ -287,7 +348,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
             }
         }
         if (sortedReagents.Count == 0) {
-            DrawText(12f, y, contentWidth, "empty", dimColor, paint);
+            DrawText(12f, y, width, "empty", dimColor, paint);
             y += lineHeight;
             return;
         }
@@ -305,13 +366,69 @@ public class GeneInspectorOverlay : MonoBehaviour {
         }
     }
 
-    private void DrawText(float x, float y, float width, string text, Color color, bool paint) {
+    private void DrawText(float x, float y, float w, string text, Color color, bool paint) {
         if (!paint) {
             return;
         }
         GUI.contentColor = color;
-        GUI.Label(new Rect(pad + x, y, width, lineHeight), text, textStyle);
+        GUI.Label(new Rect(pad + x, y, w, lineHeight), text, textStyle);
         GUI.contentColor = Color.white;
+    }
+
+    // A line that wraps onto more lines if it is too long for `w`; moves y down past it.
+    private void Wrapped(float x, ref float y, float w, string text, Color color, bool paint) {
+        float height = Mathf.Max(lineHeight, wrapStyle.CalcHeight(new GUIContent(text), w));
+        if (paint) {
+            GUI.contentColor = color;
+            GUI.Label(new Rect(pad + x, y + 1f, w, height), text, wrapStyle);
+            GUI.contentColor = Color.white;
+        }
+        y += height;
+    }
+
+    // " · Breeder", with what it means in the details. Only where it does something (not males, not Clutch).
+    private static string BreederText(KoboldGenes g, bool details) {
+        if (!g.breeder || g.sex == KoboldGenes.Sex.Male || g.keyword == KoboldKeyword.Clutch) {
+            return "";
+        }
+        return details ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : " · <color=#FFB6E0>Breeder</color>";
+    }
+
+    // The keyword's name in its colour, with a star if the kobold got it as a mutant just now.
+    private static string KeywordName(KoboldGenes g) {
+        KeywordBase keyword = KoboldKeywords.Get(g.keyword);
+        string name = keyword != null ? $"<color={keyword.Color}>{keyword.Name}</color>" : g.keyword.ToString();
+        return (g.HasNewKeyword ? "★ " : "") + name;
+    }
+
+    // " · heat 23 · wave 40 %": what the keyword shows about itself right now, purple; empty if nothing.
+    private string KeywordStatus(KoboldGenes g) {
+        string status = target.keywordEffects != null ? target.keywordEffects.Status(g.keyword) : null;
+        return string.IsNullOrEmpty(status) ? "" : $" · <color=#C8A0FF>{status}</color>";
+    }
+
+    // Default level: the breeding juice as a coloured sign (green inherit, blue boost, orange shrink).
+    private static string JuiceSign(KoboldGenes.JuiceMark mark) {
+        switch (mark) {
+            case KoboldGenes.JuiceMark.Inherit: return "<color=#7DFC7D>●</color>";
+            case KoboldGenes.JuiceMark.Boost: return "<color=#8FD8FF>▲</color>";
+            case KoboldGenes.JuiceMark.Shrink: return "<color=#FFB070>▼</color>";
+            default: return "";
+        }
+    }
+
+    // Default level: the mutation as stars in the colour of its strength, with the direction.
+    private static string MutationSign(KoboldGenes g, KoboldGenes.Trait trait) {
+        if (!g.IsMutated(trait)) {
+            return "";
+        }
+        int direction = g.GetMutationDirection(trait);
+        string arrow = direction > 0 ? "▲" : direction < 0 ? "▼" : "";
+        switch (g.GetMutationTier(trait)) {
+            case 2: return $"<color=#FF8C33><b>★★{arrow}</b></color>";
+            case 3: return $"<color=#FF4DD9><b>★★★{arrow}</b></color>";
+            default: return $"<color=#FFD94D><b>★{arrow}</b></color>";
+        }
     }
 
     private string ReagentName(byte id) {
