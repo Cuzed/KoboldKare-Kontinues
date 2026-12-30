@@ -255,15 +255,29 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   three quarters of the bar the throbs get deep and powerful (12 % up to 30 % softer, a cycle of about 3 seconds
   getting to 2); from there to cumming they get short and urgent (faster, up to about 1.2 a second, but shallower
   again, down to 10 %). Not while cumming.
-- **Thrusting on their own:** while a kobold's dick is inside a hole, it moves its hips by itself, just as you do
-  with the hip key and the mouse, so the stimulation, throbbing and cumming follow from it. The rhythm follows
-  the cum bar like the throbbing: up to three quarters of the bar slow, deep strokes getting faster and deeper
-  (0.7 up to 1.3 a second), from there to cumming fast, shorter ones (up to 2.3 a second). Each stroke is a quick
-  push in and a slower pull back; every kobold has its own pace and every stroke is a bit different. It pauses
-  after cumming (until the cum bar is back at zero) and without energy. Kobolds nobody controls do it unless you
-  turn it off (`/autothrust others`); your own kobold only if you turn it on (**F5** or `/autothrust me`), and
-  it stops while you steer the hips by hand.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
+- **Moving on their own during sex:** kobolds move their hips by themselves, just as you do with the hip key and
+  the mouse, so the stimulation, throbbing and cumming follow from it.
+  - *Thrusting* (its dick is inside a hole): the rhythm follows the cum bar like the throbbing: up to three
+    quarters of the bar slow, deep strokes getting faster and deeper (0.7 up to 1.3 a second), from there to
+    cumming fast, shorter ones (up to 2.3 a second). Each stroke is a quick push in and a slower pull back.
+  - *Receiving* (another kobold's dick is inside it): while the other one thrusts (on its own or moved by a
+    player), it meets every stroke, a bit less deep and slightly behind. While the other one keeps still, it moves
+    on its own instead (riding, pushing back), in the same rhythm, a bit less deep. Either way it pushes towards
+    the other kobold, in front or behind. A kobold that is in someone and has someone in itself thrusts.
+  - Every kobold has its own pace and every stroke is a bit different. It pauses after cumming (until the cum bar
+    is back at zero) and without energy.
+  - Kobolds nobody controls: switched one by one by **looking at one and pressing F6**; new kobolds have it on.
+    Saved with the kobold. Your own kobold only if you turn it on (**F5** or `/autothrust`); it stops while you
+    steer the hips by hand. The gene view shows the setting in its top line.
+- **Precum:** from 85 % of the cum bar on (not while recovering after cumming), a dick that has been out of every
+  hole for 5 seconds gives a small spurt of clear precum every 3 to 6 seconds and dribbles a little more for half
+  a second to a second. How much depends on the dick size (as it looks right now), not the balls: about 0.6 per
+  spurt at the average size of 10, plus 40 % of that as dribble. A vagina with nothing inside for 5 seconds drips
+  (0.3 every 2 to 4 seconds). Precum fills what it lands on, like a bucket. **Drunk**, it goes into the
+  metabolism and makes the cum bar rise faster: 5 % per unit, up to twice as fast at 20 units, fading as the
+  metabolism empties (the gene view shows it in purple). Leaking costs nothing.
+  The reagent is created by `KoboldKare Kontinues > Create Precum`.
 
 ## Containers
 
@@ -342,7 +356,7 @@ sessions.
 | Command | What it does |
 |---|---|
 | `/geneview` | Show or hide the gene view (same as F3). |
-| `/autothrust [me\|others]` | Shows who thrusts on their own; `me` toggles it for your kobold (same as F5), `others` for the kobolds nobody controls. |
+| `/autothrust` | Switches moving on its own during sex for your kobold (same as F5). Other kobolds: look at one and press F6. |
 | `/metabolism [units per minute]` | How fast the metabolism empties and boosts fade (default 2). |
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |

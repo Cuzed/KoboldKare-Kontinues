@@ -69,9 +69,27 @@ public static class BellyStream {
             return;
         }
         Mozzarella stream = Start(hole, reagent, volume);
-        if (stream == null) {
+        if (stream != null) {
+            FillOnHit(stream, k, reagent, volume);
+        }
+    }
+
+    // Like Drop, but of `reagentName`, and it fills what it hits (Precum). Call on every client.
+    public static void Drip(Kobold k, Kobold.PenetrableSet hole, string reagentName, float volume) {
+        if (!ReagentDatabase.TryGetAsset(reagentName, out var reagent)) {
             return;
         }
+        Mozzarella drop = Start(hole, reagent, volume);
+        if (drop != null) {
+            drop.SetEmitDuration(dropSeconds);
+            drop.SetVelocityScale(dropSpeed);
+            FillOnHit(drop, k, reagent, volume);
+        }
+    }
+
+    // Whatever `stream` hits (buckets, other kobolds, not `k` itself) gets up to `volume` of `reagent`, a tenth of
+    // what is left per hit. Only the owner of `k` fills, the others just see the stream.
+    public static void FillOnHit(Mozzarella stream, Kobold k, ScriptableReagent reagent, float volume) {
         ReagentContents alloc = new ReagentContents();
         alloc.AddMix(reagent.GetReagent(volume));
         stream.hitCallback += (hit, startPos, dir, length, hitVolume) => {

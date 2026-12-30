@@ -84,7 +84,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
     }
 
     // The nearest kobold (other than you) or container (bucket, fruit, ...) under the crosshair.
-    private static void FindLookedAt(Kobold self, out Kobold kobold, out GenericReagentContainer foundContainer) {
+    public static void FindLookedAt(Kobold self, out Kobold kobold, out GenericReagentContainer foundContainer) {
         kobold = null;
         foundContainer = null;
         Camera cam = Camera.main;
@@ -189,6 +189,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         }
 
         Text(0f, contentWidth, $"<b>{(targetIsSelf ? "You" : "Kobold")}</b>", Color.white);
+        Text(colValue, colMutated - colValue, AutoThrustText(target), dimColor);
         Text(contentWidth - 70f, 70f, "F3 to hide", dimColor);
         y += lineHeight;
         Text(colValue, 80f, "Value", dimColor);
@@ -221,6 +222,11 @@ public class GeneInspectorOverlay : MonoBehaviour {
         // Held back by a Tease partner: purple, like the other temporary bonuses.
         string heldBack = keywordFx != null ? keywordFx.heldBack.Status : null;
         string heldBackText = string.IsNullOrEmpty(heldBack) ? "" : $" · <color=#C8A0FF>{heldBack}</color>";
+        // Drunk precum: purple, like the other temporary bonuses.
+        float precumBonus = PrecumConsumption.ArousalBonus(target);
+        if (precumBonus >= 0.005f) {
+            heldBackText += $" · <color=#C8A0FF>{precumBonus:P0} more arousable (precum)</color>";
+        }
         Text(0f, contentWidth, $"{g.sex} · {ArousalText(target)}{heldBackText} · <color=#FFD84D>Fat {g.fatSize:0.0}</color> · Grabs {g.grabCount}{(g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch ?" · <color=#FFB6E0>Breeder</color> (many small eggs)" : "")}", dimColor);
         y += lineHeight;
         if (g.keyword != KoboldKeyword.None) {
@@ -352,6 +358,12 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
     // How aroused the kobold is: its stimulation against what it needs to cum ("Arousal 7.2/10"), or "recovering"
     // after cumming (stimulation below 0). Only exact for your own kobolds: stimulation isn't synced.
+    // Whether the kobold moves its hips on its own (AutoThrust): your own with F5, the others with F6.
+    private string AutoThrustText(Kobold k) {
+        bool on = targetIsSelf ? AutoThrust.ForOwnKobold : k.autoThrust;
+        return $"Auto thrust {(on ? "on" : "off")} ({(targetIsSelf ? "F5" : "F6")})";
+    }
+
     private static string ArousalText(Kobold k) {
         if (k.stimulation < 0f) {
             return "Arousal recovering";

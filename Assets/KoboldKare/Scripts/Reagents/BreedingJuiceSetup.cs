@@ -13,11 +13,11 @@ using UnityEngine.Localization.Tables;
 // Run from the menu (KoboldKare Kontinues > Create Breeding Juices) or in batchmode with
 // -executeMethod BreedingJuiceSetup.CreateAll
 public static class BreedingJuiceSetup {
-    private const string reagentFolder = "Assets/KoboldKare/ScriptableObjects/Reagents";
+    internal const string reagentFolder = "Assets/KoboldKare/ScriptableObjects/Reagents";
     private const string juiceFolder = reagentFolder + "/Breeding";
     private const string reactionFolder = reagentFolder + "/Reactions/Breeding";
-    private const string stringTable = "StringDatabase";
-    private const string keyPrefix = "KONTINUES_REAGENT_";
+    internal const string stringTable = "StringDatabase";
+    internal const string keyPrefix = "KONTINUES_REAGENT_";
 
     private class Juice {
         public string asset;          // asset name, also the Addressables key
@@ -156,7 +156,7 @@ public static class BreedingJuiceSetup {
         }
     }
 
-    private static long AddName(StringTableCollection collection, string key, string english, string german) {
+    internal static long AddName(StringTableCollection collection, string key, string english, string german) {
         var shared = collection.SharedData;
         var entry = shared.GetEntry(key) ?? shared.AddKey(key);
         foreach (StringTable table in collection.StringTables) {
@@ -225,7 +225,7 @@ public static class BreedingJuiceSetup {
         return reaction;
     }
 
-    private static void Register(AddressableAssetSettings settings, AddressableAssetGroup group, Object asset, string address, string label) {
+    internal static void Register(AddressableAssetSettings settings, AddressableAssetGroup group, Object asset, string address, string label) {
         string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
         var entry = settings.CreateOrMoveEntry(guid, group, false, false);
         entry.address = address;
