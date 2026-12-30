@@ -9,7 +9,7 @@ using UnityEngine;
 // - It also opens up a bit (VagExpand), more the more aroused, never quite steady, a little less while clenching and
 //   only half as much with a dick inside. Fades in and out instead of jumping.
 // - The lower belly tenses (VagDepthBulge, a shape the game does not use otherwise): a little all the time, more
-//   with every contraction, with a slight tremble while clenched.
+//   with every contraction, and from 3/4 of the cum bar on (and while cumming) with a slight tremble while clenched.
 // - Every contraction gives every kobold whose dick is inside the vagina some stimulation: she squeezes him.
 // - When she cums: a few strong contractions in a row instead, opening up more between them. Each pushes a share of
 //   the cum the vagina holds back (BellyFlow.SqueezeOut) out in a burst, beside the dick if one is inside, and
@@ -49,7 +49,8 @@ public class FemaleThrob : MonoBehaviour {
     private const float baseTension = 10f;         // VagDepthBulge weight (of 100) of the lower belly while fully open,
     private const float maxTension = 30f;          // added at full clench,
     private const float tremble = 4f;              // trembling by this much while clenched,
-    private const float trembleHz = 9f;            // this fast
+    private const float trembleHz = 9f;            // this fast,
+    private const float trembleFrom = 0.75f;       // from this share of the cum bar on (fading in over the next 5 %)
     private const float squeezeStimulation = 0.25f; // stimulation per contraction for a dick inside, at full strength
 
     private const int orgasmContractions = 5;      // when cumming: this many contractions,
@@ -145,7 +146,8 @@ public class FemaleThrob : MonoBehaviour {
         if (KoboldContacts.IsPlugged(vagina.penetratable)) {
             open *= openPlugged;
         }
-        float trembling = Mathf.Sin(Time.time * trembleHz * 2f * Mathf.PI) * tremble * Mathf.Clamp01(clench);
+        float trembleShare = orgasmLeft > 0 ? 1f : Mathf.InverseLerp(trembleFrom, trembleFrom + 0.05f, kobold.StimulationShare);
+        float trembling = Mathf.Sin(Time.time * trembleHz * 2f * Mathf.PI) * tremble * Mathf.Clamp01(clench) * trembleShare;
         weights[push] = clench * maxClench;
         weights[pull] = release * maxRelease;
         weights[expand] = open;
