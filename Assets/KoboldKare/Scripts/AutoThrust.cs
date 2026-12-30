@@ -18,8 +18,8 @@ using UnityEngine.InputSystem;
 //     towards the other kobold, whether that one is in front or behind.
 //   Thrusting comes first (a kobold that is in someone and has someone in itself thrusts).
 // Every kobold has its own pace, and every stroke is a bit deeper or shallower than the last, so it doesn't look
-// mechanical. It fades in and out instead of jumping. It rests 8 to 14 seconds after cumming and stops when the
-// kobold has no energy left.
+// mechanical. It fades in and out instead of jumping. It pauses after cumming (until the cum bar is back at zero) and
+// when the kobold has no energy left.
 //
 // Who does it:
 //   kobolds nobody controls: each one can be switched on or off by looking at it and pressing F6 (Kobold.autoThrust,
@@ -43,8 +43,6 @@ public class AutoThrust : MonoBehaviour {
     private const float followDelay = 8f;       // how quickly a receiver catches up with the thruster (higher = less behind)
     private const float partnerMovingSpeed = 0.4f; // the thruster's hips move at least this fast (per second): it thrusts
     private const float partnerSpeedSmoothing = 4f;
-    private const float minRestSeconds = 8f;    // rest after cumming, before it starts again
-    private const float maxRestSeconds = 14f;
 
     private const string ownPref = "AutoThrustOwn";
     public static bool ForOwnKobold { get; private set; }
@@ -80,8 +78,6 @@ public class AutoThrust : MonoBehaviour {
     private Kobold followed;      // receiving: the kobold whose hips it watches,
     private float followedLastY;  // where its hips were last frame,
     private float followedSpeed;  // and how fast they move (smoothed)
-    private float restUntil;      // resting after cumming until then
-    private bool wasRecovering;   // the cum bar was below zero last frame
 
     private void Awake() {
         kobold = GetComponent<Kobold>();
@@ -109,7 +105,7 @@ public class AutoThrust : MonoBehaviour {
 
         bool allowed = isOwn ? ForOwnKobold
             : descriptor.GetPlayerControlled() == CharacterDescriptor.ControlType.AIPlayer && kobold.autoThrust;
-        bool ready = allowed && !Resting() && kobold.GetEnergy() > 0f;
+        bool ready = allowed && kobold.stimulation >= 0f && kobold.GetEnergy() > 0f;
         bool thrusting = ready && IsInside();
         Kobold partner = ready && !thrusting ? FindPenetrator() : null;
         WatchPartner(partner);
@@ -216,17 +212,6 @@ public class AutoThrust : MonoBehaviour {
     private float Towards(Kobold partner) {
         Vector3 toPartner = partner.hip.position - kobold.hip.position;
         return Vector3.Dot(toPartner, hips.GetFacingDirection()) >= 0f ? 1f : -1f;
-    }
-
-    // A short rest after cumming. Cumming drops the cum bar below zero, and on its own it takes minutes to get back,
-    // so it starts again after the rest and thrusting brings the bar up, like a player does by hand.
-    private bool Resting() {
-        bool recovering = kobold.stimulation < 0f;
-        if (recovering && !wasRecovering) {
-            restUntil = Time.time + Random.Range(minRestSeconds, maxRestSeconds);
-        }
-        wasRecovering = recovering;
-        return recovering && Time.time < restUntil;
     }
 
     private bool SteeredByHand() {

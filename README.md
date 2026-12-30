@@ -265,8 +265,8 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
     player), it meets every stroke, a bit less deep and slightly behind. While the other one keeps still, it moves
     on its own instead (riding, pushing back), in the same rhythm, a bit less deep. Either way it pushes towards
     the other kobold, in front or behind. A kobold that is in someone and has someone in itself thrusts.
-  - Every kobold has its own pace and every stroke is a bit different. After cumming it rests 8 to 14 seconds,
-    then starts again (the cum bar is still below zero then and rises with the thrusting). It stops without energy.
+  - Every kobold has its own pace and every stroke is a bit different. It pauses after cumming (until the cum bar
+    is back at zero) and without energy.
   - Kobolds nobody controls: switched one by one by **looking at one and pressing F6**; new kobolds have it on.
     Saved with the kobold. Your own kobold only if you turn it on (**F5** or `/autothrust`); it stops while you
     steer the hips by hand. The gene view shows the setting in its top line.
