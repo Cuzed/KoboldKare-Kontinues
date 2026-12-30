@@ -35,10 +35,12 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
 
     // KoboldKare Kontinues: the Clutch keyword lays a clutch: split like a breeder (Clutch replaces breeder), the next
     // egg follows after clutchEggDelaySeconds instead of eggDelaySeconds, eggs slide out clutchPushFactor times
-    // faster, and only the first egg of the clutch costs energy.
+    // faster, and only the first egg of the clutch costs energy. A clutch has at most as many eggs as the kobold can
+    // grab.
     private const float clutchEggDelaySeconds = 1f;   // long enough for the last egg to be out (it slides ~0.7 s)
     private const float clutchPushFactor = 3f;
     private Kobold clutchLayer;   // laying a clutch right now: the rest of it is free
+    private int clutchEggs;       // eggs of the current clutch laid so far (at most the grab count)
 
     private bool ClutchGoing(Kobold k) => k != null && clutchLayer == k;
 
@@ -146,8 +148,11 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
             eggVolume = EggVolumeToLay(k, available);
             father = k.fathers.TakeEgg(eggVolume, available, father);
             k.bellyContainer.OverrideReagent(egg, available - eggVolume);
-            // A clutch goes on while there is egg mass for another egg.
-            clutchLayer = KoboldKeywordEffects.LaysClutch(k) && available - eggVolume > minEggVolume ? k : null;
+            // A clutch goes on while there is egg mass for another egg, up to as many eggs as the kobold can grab
+            // (grab count gene), so one clutch can be carried away at once. More egg mass is a new clutch later.
+            clutchEggs = ClutchGoing(k) ? clutchEggs + 1 : 1;
+            bool another = available - eggVolume > minEggVolume && clutchEggs < Mathf.Max(k.GetGenes().grabCount, 1);
+            clutchLayer = KoboldKeywordEffects.LaysClutch(k) && another ? k : null;
         }
         float pushSpeed = 0.15f * (KoboldKeywordEffects.LaysClutch(k) ? clutchPushFactor : 1f);
 

@@ -79,7 +79,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 |---|---|---|
 | **Inflator** | gets a dick, balls extreme up, at least 30 | cumming into a kobold overfills its belly like the inflator pump: the partner's stomach grows for good |
 | **Inflatee** | loses its dick, stomach extreme up, at least 40 | breasts +1 point per 2 units of cum and eggs in the belly (a temporary bonus), and it lactates when it cums, like on the milking table |
-| **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in a few huge spurts (a third as many, each three times as much and slower), 1.5x the load |
+| **Cannon** | gets a dick, dick size extreme up, at least 30 | cums in one long gush: an eighth as many pulses, each eight times as much and about three times as long, and each pulse's stream lasts the whole pulse so they join; 1.5x the load |
 | **Swell** | gets a dick | dick grows with the cum bar, just before cumming by half the ball size in points, and shrinks back with it spurt by spurt while cumming (looks only) |
 | **Chameleon** | new colour | takes on the last partner's colour over 5 minutes (looks only, the gene stays) |
 | **Sensitive** | breasts noticeably up | +0.5 stimulation per second while held: carried, held with the precision grab (shift) or pinned |
@@ -91,14 +91,14 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Leaker** | gets a dick | while inside, leaks 2 % of its ball size in cum per second into the partner |
 | **Tight** | – | whoever is inside it gets twice the stimulation from thrusting |
 | **Tease** | – | its partners can't get past 95 % of what they need to cum until it has come (then they're free while it recovers) |
-| **Succubus** | energy strongly up | digests 1 extra unit of cum per second (egg mass and food energy as usual) plus 0.1 energy per unit |
+| **Succubus** | energy strongly up | feeds on cum: digests 1 extra unit of cum per second, makes no eggs from cum (all of it counts as its own), gets food energy plus 0.3 energy per unit, and every 20 units it digests make love (10 love into a heart nearby, or a new heart; "love 12/20" in the gene view) |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
 | **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size as they look right now, bonuses included (about 8 seconds), and slowly goes back afterwards; the mirrored balls also give the load. Another Mirror is mirrored without its bonus |
-| **Thick** | gets a dick, balls noticeably up | its cum is so thick it hardly runs out: a vagina holds twice as much of it, and it runs out of a male three times slower |
+| **Thick** | gets a dick, balls noticeably up | its cum is so thick it hardly runs out: a vagina holds twice as much of it, and it runs out of a male three times slower, in a thick drop every 1.5 seconds instead of a stream |
 | **Bottomless** | stomach noticeably up | when its belly is full, a quarter of what is too much stretches its stomach for good (and goes in); the rest runs out as usual |
 | **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
 | **Gusher** | – | when it cums, love gushes out of its vagina in 16 spurts over about 8 seconds and fills what it hits (females and futas) |
-| **Clutch** | stomach noticeably up | lays a clutch: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up), the eggs come out quickly one after another and the whole clutch costs one energy |
+| **Clutch** | stomach noticeably up | lays a clutch: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up), the eggs come out quickly one after another and the whole clutch costs one energy. A clutch has at most as many eggs as the kobold can grab (grab count), so it can be carried away at once; more egg mass is laid as a new clutch |
 | **Furnace** | – | burns its fat into energy four times as fast (same loss, only while energy isn't full) |
 
 Partners are kobolds connected dick-in-hole, either way round.
