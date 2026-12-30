@@ -275,8 +275,8 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   a second to a second. How much depends on the dick size (as it looks right now), not the balls: about 0.6 per
   spurt at the average size of 10, plus 40 % of that as dribble. A vagina with nothing inside for 5 seconds drips
   (0.3 every 2 to 4 seconds). Precum fills what it lands on, like a bucket. **Drunk**, it goes into the
-  metabolism and makes the cum bar rise faster: 5 % per unit, up to twice as fast at 20 units, fading as the
-  metabolism empties (the gene view shows it in purple). Leaking costs nothing.
+  metabolism and makes the cum bar rise faster: 5 % per unit, without a cap (only the size of the metabolism
+  limits how much fits: twice as fast at 20 units, the default metabolism), fading as the metabolism empties (the gene view shows it in purple). Leaking costs nothing.
   The reagent is created by `KoboldKare Kontinues > Create Precum`.
 
 ## Containers
