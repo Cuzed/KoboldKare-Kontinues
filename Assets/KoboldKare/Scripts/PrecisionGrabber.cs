@@ -481,14 +481,21 @@ public class PrecisionGrabber : MonoBehaviourPun, IPunObservable, ISavable {
     }
 
     private void DoPreview() {
-        if (previewGrab && currentGrab == null && TryRaycastGrab(maxGrabDistance*kobold.GetGenes().baseSize*0.1f, out RaycastHit? previewHit)) {
+        bool previewing = previewGrab && currentGrab == null;
+        float maxDistance = maxGrabDistance*kobold.GetGenes().baseSize*0.1f;
+        RaycastHit? previewHit = null;
+        bool hitSomething = previewing && TryRaycastGrab(maxDistance, out previewHit);
+        // KoboldKare Kontinues: the hand rubs what it is on (HandTouch). Dicks have no colliders, so a dick the ray
+        // passes close to (in front of whatever it hits) takes the hand.
+        Ray ray = previewing ? new Ray(GetViewPos(), OrbitCamera.GetPlayerIntendedRotation() * Vector3.forward) : default;
+        if (previewing &&
+            rubbing.TryFindDick(ray, hitSomething ? previewHit.Value.distance : maxDistance, kobold, out Kobold dickOwner, out Transform dick, out Vector3 dickPoint)) {
+            ShowPreviewHand(dickPoint, -ray.direction);
+            rubbing.TouchDick(dickOwner, dick, dickPoint);
+        } else if (hitSomething) {
             RaycastHit hit = previewHit.Value;
-            previewHandTransform.rotation = Quaternion.LookRotation(-hit.normal, Vector3.up) * Quaternion.AngleAxis(90f, new Vector3(0.0f, 1.0f, 0.0f));
-            previewHandTransform.position = hit.point + previewHandTransform.rotation*Vector3.down*0.1f;
-            if (!previewHandAnimator.gameObject.activeInHierarchy) {
-                previewHandAnimator.gameObject.SetActive(true);
-            }
-            rubbing.Touch(hit);   // KoboldKare Kontinues: the hand rubs what it is on (HandTouch)
+            ShowPreviewHand(hit.point, hit.normal);
+            rubbing.Touch(hit);
         } else {
             if (previewHandAnimator.gameObject.activeInHierarchy) {
                 previewHandAnimator.gameObject.SetActive(false);
@@ -497,6 +504,14 @@ public class PrecisionGrabber : MonoBehaviourPun, IPunObservable, ISavable {
         }
     }
     private readonly Rubbing rubbing = new Rubbing();
+
+    private void ShowPreviewHand(Vector3 point, Vector3 normal) {
+        previewHandTransform.rotation = Quaternion.LookRotation(-normal, Vector3.up) * Quaternion.AngleAxis(90f, new Vector3(0.0f, 1.0f, 0.0f));
+        previewHandTransform.position = point + previewHandTransform.rotation*Vector3.down*0.1f;
+        if (!previewHandAnimator.gameObject.activeInHierarchy) {
+            previewHandAnimator.gameObject.SetActive(true);
+        }
+    }
 
     public bool HasGrab() {
         return currentGrab != null;

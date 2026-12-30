@@ -14,38 +14,86 @@ using UnityEngine;
 public enum TouchedPart : byte { Dick, Breasts }
 
 // On the player's client: what the hand is rubbing right now.
+// Dicks have no colliders, so the mouse ray can't hit them: a dick counts as touched when the ray passes close to its
+// centre line (the path PenetrationTech keeps for it), and the hand is put there (TryFindDick). The breasts are
+// found from where the ray hits the body (near a nipple).
 public class Rubbing {
     private const float sendEvery = 0.2f;          // seconds
-    private const float dickRadius = 0.12f;        // how close to a dick's centre line counts as the dick (size 1)
+    private const float dickRadius = 0.07f;        // how close to a dick's centre line counts (size 1, normal dick)
     private const float nippleRadius = 0.12f;      // how close to a nipple counts as the breasts, grows with them
+    private const int dickSamples = 10;            // the centre line is checked in this many pieces
 
-    private Collider lastCollider;
+    private Transform lastAnchor;
     private Vector3 lastLocalPoint;
     private Kobold rubbed;
     private TouchedPart rubbedPart;
     private float meters;
     private float timer;
 
-    // Every frame the hand is on something.
+    // A dick of another kobold that the ray passes close to, nearer than maxDistance; the point on it for the hand.
+    public bool TryFindDick(Ray ray, float maxDistance, Kobold self, out Kobold owner, out Transform dickTransform, out Vector3 point) {
+        owner = null;
+        dickTransform = null;
+        point = default;
+        float best = maxDistance;
+        foreach (Kobold k in KoboldContacts.All) {
+            if (k == null || k == self) {
+                continue;
+            }
+            float scale = Mathf.Max(k.transform.lossyScale.x, 0.1f);
+            float radius = dickRadius * scale * Kobold.DickInflaterSize(k.ShownDickSize);
+            foreach (var dick in k.activeDicks) {
+                if (dick.dick == null) {
+                    continue;
+                }
+                var path = dick.dick.GetPath();
+                float length = dick.dick.GetWorldLength();
+                Vector3 previous = path.GetPositionFromDistance(0f);
+                for (int i = 1; i <= dickSamples; i++) {
+                    Vector3 next = path.GetPositionFromDistance(length * i / dickSamples);
+                    float along = ClosestOnRay(ray, previous, next, out Vector3 onRay, out Vector3 onDick);
+                    if (along > 0f && along < best && Vector3.Distance(onRay, onDick) < radius) {
+                        best = along;
+                        owner = k;
+                        dickTransform = dick.dick.transform;
+                        point = onRay;
+                    }
+                    previous = next;
+                }
+            }
+        }
+        return owner != null;
+    }
+
+    // Every frame the hand is on a dick (from TryFindDick).
+    public void TouchDick(Kobold k, Transform dick, Vector3 point) {
+        Touch(k, TouchedPart.Dick, dick, point);
+    }
+
+    // Every frame the hand is on something else; counts if that is a kobold's breasts.
     public void Touch(RaycastHit hit) {
         Kobold k = hit.collider.GetComponentInParent<Kobold>();
-        if (k == null || !TryFindPart(k, hit.point, out TouchedPart part)) {
+        if (k == null || !NearNipple(k, hit.point)) {
             Release();
             return;
         }
+        Touch(k, TouchedPart.Breasts, hit.collider.transform, hit.point);
+    }
+
+    private void Touch(Kobold k, TouchedPart part, Transform anchor, Vector3 point) {
         if (k != rubbed || part != rubbedPart) {
             Send();
             rubbed = k;
             rubbedPart = part;
-            lastCollider = null;
+            lastAnchor = null;
         }
-        // How far the hand moved over the body since the last frame (the point it was on moves with the body).
-        if (lastCollider == hit.collider) {
+        // How far the hand moved over the body since the last frame (the spot it was on moves with the body).
+        if (lastAnchor == anchor) {
             float scale = Mathf.Max(k.transform.lossyScale.x, 0.1f);
-            meters += Vector3.Distance(hit.collider.transform.TransformPoint(lastLocalPoint), hit.point) / scale;
+            meters += Vector3.Distance(anchor.TransformPoint(lastLocalPoint), point) / scale;
         }
-        lastCollider = hit.collider;
-        lastLocalPoint = hit.collider.transform.InverseTransformPoint(hit.point);
+        lastAnchor = anchor;
+        lastLocalPoint = anchor.InverseTransformPoint(point);
 
         timer += Time.deltaTime;
         if (timer >= sendEvery) {
@@ -57,7 +105,7 @@ public class Rubbing {
     public void Release() {
         Send();
         rubbed = null;
-        lastCollider = null;
+        lastAnchor = null;
     }
 
     private void Send() {
@@ -73,40 +121,33 @@ public class Rubbing {
         meters = 0f;
     }
 
-    private static bool TryFindPart(Kobold k, Vector3 point, out TouchedPart part) {
+    private static bool NearNipple(Kobold k, Vector3 point) {
+        IReadOnlyList<Transform> nipples = k.Lactator.Nipples;
+        float breasts = k.ShownBreastSize;
+        if (nipples == null || breasts <= 1f) {
+            return false;
+        }
         float scale = Mathf.Max(k.transform.lossyScale.x, 0.1f);
-        foreach (var dick in k.activeDicks) {
-            if (dick.dick != null && DistanceToDick(dick.dick, point) < dickRadius * scale) {
-                part = TouchedPart.Dick;
+        float radius = nippleRadius * scale * (1f + Mathf.Sqrt(breasts) / 5f);
+        foreach (Transform nipple in nipples) {
+            if (nipple != null && Vector3.Distance(nipple.position, point) < radius) {
                 return true;
             }
         }
-        IReadOnlyList<Transform> nipples = k.Lactator.Nipples;
-        float breasts = k.ShownBreastSize;
-        if (nipples != null && breasts > 1f) {
-            float radius = nippleRadius * scale * (1f + Mathf.Sqrt(breasts) / 5f);
-            foreach (Transform nipple in nipples) {
-                if (nipple != null && Vector3.Distance(nipple.position, point) < radius) {
-                    part = TouchedPart.Breasts;
-                    return true;
-                }
-            }
-        }
-        part = default;
         return false;
     }
 
-    // Distance from the dick's centre line, sampled along it.
-    private static float DistanceToDick(PenetrationTech.Penetrator dick, Vector3 point) {
-        var path = dick.GetPath();
-        float length = dick.GetWorldLength();
-        float closest = float.MaxValue;
-        const int samples = 8;
-        for (int i = 0; i <= samples; i++) {
-            Vector3 onDick = path.GetPositionFromDistance(length * i / samples);
-            closest = Mathf.Min(closest, Vector3.Distance(onDick, point));
-        }
-        return closest;
+    // Closest points of the ray and the segment a-b; returns how far along the ray that is.
+    private static float ClosestOnRay(Ray ray, Vector3 a, Vector3 b, out Vector3 onRay, out Vector3 onSegment) {
+        Vector3 d1 = ray.direction, d2 = b - a, r = ray.origin - a;
+        float aa = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
+        float c = Vector3.Dot(d1, r), bb = Vector3.Dot(d1, d2);
+        float denom = aa * e - bb * bb;
+        float s = e > 1e-6f && denom > 1e-6f ? Mathf.Clamp01((aa * f - bb * c) / denom) : 0f;   // along the segment
+        float t = (bb * s - c) / Mathf.Max(aa, 1e-6f);                                          // along the ray
+        onSegment = a + d2 * s;
+        onRay = ray.origin + d1 * t;
+        return t;
     }
 }
 
