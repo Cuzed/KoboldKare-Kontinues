@@ -406,6 +406,11 @@ with its amount.
   Rubbing a dick gives stimulation (1.5 per metre rubbed) and makes it harder, like thrusting. Rubbing the
   breasts gives a little stimulation and squeezes out a spurt of milk every 0.4 metres (a twelfth of a milking,
   filling what it hits); like the milking table, a milking's worth of spurts costs one energy.
+- **Hitting the right hole:** a dick goes for the hole it points at (the one closest to the line straight out of
+  it), no longer the one nearest to where its tip would be, which made long dicks land at random or swing between
+  holes without going in. It only looks within its own length, and only switches when another hole is clearly
+  better. The dicks of the kobold you control go for the hole you look at (within about 12 degrees of the
+  crosshair); look elsewhere and they pick the hole they point at. The dick still bends to the hole smoothly.
 - Idle kobolds no longer turn back to their old facing direction.
 - Opened star doors stay open after loading a save (the original game brought them back on every reload).
 - Plants load correctly: a plant that had just grown a kobold broke loading and then saving, and plants no

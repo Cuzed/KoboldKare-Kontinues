@@ -427,33 +427,63 @@ namespace PenetrationTech {
             
             targetHoleLerp = Mathf.MoveTowards(targetHoleLerp, 1f, Time.deltaTime*8f);
             if ((autoPenetrate&AutoPenetrateMode.AutoSeek)!=0 && !inserted && Math.Abs(targetHoleLerp - 1f) < 0.001f) {
-                GetTipPositionAndTangent(path, out Vector3 newTipPosition, out Vector3 newTipTangent);
-                int hits = Physics.OverlapSphereNonAlloc(newTipPosition, GetWorldLength()*penetrationMarginOfError+1f, colliders, PenetrationTechTools.GetPenetrableMask(), QueryTriggerInteraction.Collide);
-                PenetrableOwner bestMatch = null;
-                float bestValue = float.MaxValue;
-                for (int i = 0; i < hits; i++) {
-                    PenetrableOwner owner = colliders[i].GetComponent<PenetrableOwner>();
-                    if (owner != null && !ignorePenetrables.Contains(owner.owner)) {
-                        float distance = Vector3.Distance(colliders[i].transform.position, tipPosition);
-                        // Being a full 90f degrees around will add a meter to the distance evaluation.
-                        float angle = Vector3.Angle(owner.owner.GetPath().GetVelocityFromT(0f).normalized,
-                            newTipTangent.normalized)/90f;
-                        float value = angle+distance;
-                        if (value < bestValue) {
-                            bestMatch = owner;
-                            bestValue = value;
-                        }
-                    }
-                }
-
-                if (bestMatch != null && !ignorePenetrables.Contains(bestMatch.owner)) {
-                    SetTargetHole(bestMatch.owner);
-                }
+                SeekHole();
             }
             foreach (PenetratorListener listener in listeners) {
                 listener.LateUpdate();
             }
             base.LateUpdate();
+        }
+
+        // KoboldKare Kontinues: which hole the penetrator bends towards.
+        // The hole it points at wins: the one closest to the line straight out of its root, so a long penetrator
+        // doesn't land at random between holes that are all about as far from its tip. It only looks within its
+        // own length around the root, and only switches when another hole is clearly better, so it doesn't swing
+        // back and forth. The game can add aiming (aimAngle): holes near the crosshair then win.
+        private const float switchMargin = 0.15f;      // metres a new hole must be better by
+        private const float facingWeight = 0.3f;       // metres a hole facing 90 degrees away counts as
+        private const float depthWeight = 0.1f;        // nearer holes win ties
+        private const float aimedAngle = 12f;          // degrees from the crosshair that count as aimed at
+        // Degrees between the crosshair and a hole position for this penetrator, or NaN if it isn't aimed.
+        public static Func<Penetrator, Vector3, float> aimAngle;
+
+        private void SeekHole() {
+            Vector3 root = rootBone.position;
+            Vector3 forward = rootBone.TransformDirection(localRootForward).normalized;
+            float length = GetWorldLength();
+            int hits = Physics.OverlapSphereNonAlloc(root, length*(1f+penetrationMarginOfError)+0.2f, colliders, PenetrationTechTools.GetPenetrableMask(), QueryTriggerInteraction.Collide);
+            Penetrable best = null;
+            float bestValue = float.MaxValue;
+            float currentValue = float.MaxValue;
+            for (int i = 0; i < hits; i++) {
+                PenetrableOwner owner = colliders[i].GetComponent<PenetrableOwner>();
+                if (owner == null || ignorePenetrables.Contains(owner.owner)) {
+                    continue;
+                }
+                Vector3 holePos = owner.owner.GetPath().GetPositionFromT(0f);
+                Vector3 toHole = holePos - root;
+                float along = Vector3.Dot(toHole, forward);
+                if (along <= 0f) {
+                    continue; // behind the root
+                }
+                float off = (toHole - forward*along).magnitude;
+                float facing = Vector3.Angle(owner.owner.GetPath().GetVelocityFromT(0f).normalized, forward)/90f;
+                float value = off + facing*facingWeight + along*depthWeight;
+                float aim = aimAngle != null ? aimAngle(this, holePos) : float.NaN;
+                if (!float.IsNaN(aim) && aim <= aimedAngle) {
+                    value += aim/aimedAngle - 10f; // aimed holes beat all others, the closest to the crosshair first
+                }
+                if (owner.owner == targetHoleA) {
+                    currentValue = value;
+                }
+                if (value < bestValue) {
+                    best = owner.owner;
+                    bestValue = value;
+                }
+            }
+            if (best != null && best != targetHoleA && bestValue < currentValue - switchMargin) {
+                SetTargetHole(best);
+            }
         }
 
         protected virtual void ConstructPathForIdle(ICollection<Vector3> outputPoints) {
