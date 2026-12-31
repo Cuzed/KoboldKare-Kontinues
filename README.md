@@ -247,10 +247,10 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   which is the ball size (per dick, 3 pixels per unit), so it grows with the balls. It fills with arousal and empties pulse by pulse
   while the kobold cums; after cumming it stays empty until arousal builds up again. Without a dick it has a fixed length (20 units) and
   just shows how close the kobold is to cumming.
-- **Bigger balls take longer to cum:** a kobold with a dick needs 10 × (balls ÷ 10)^0.785 stimulation points
+- **Bigger balls take longer to cum:** a kobold (females too, by their ball gene) needs 10 × (balls ÷ 10)^0.785 stimulation points
   (original game: always 10). Balls 10: 10, balls 30: 24, balls 100: 61, balls 250: 125, balls 3: 3.9, so big
-  balls take longer, but less than in step with their size, and tiny balls cum almost at once. Kobolds without a
-  dick still cum at 10; the pause after cumming is unchanged.
+  balls take longer, but less than in step with their size, and tiny balls cum almost at once. The pause
+  after cumming is unchanged.
 - **The balls as they are right now count:** load, cum bar and what it takes to cum use the ball size including
   everything temporary (fruits and keyword bonuses such as Hyper and Mirror), i.e. the value plus the purple
   bonus in the gene view.
