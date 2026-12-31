@@ -417,10 +417,16 @@ public class GeneInspectorOverlay : MonoBehaviour {
         if (belly == null) {
             return;
         }
-        float held = target.bellyFlow != null ? target.bellyFlow.VaginaHeld : 0f;
-        string heldText = held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the vagina</color>" : "";
+        string heldText = HeldText(BellyStream.Hole.Vagina, "vagina") + HeldText(BellyStream.Hole.Anus, "anus")
+            + HeldText(BellyStream.Hole.Mouth, "mouth");
         Wrapped(0f, ref y, width, $"Belly {belly.volume:0.0} / {Capacity(belly.GetMaxVolume())}{heldText}", labelColor, paint);
         ReagentRows(belly, paint, ref y);
+    }
+
+    // Too much cum a hole holds back (BellyFlow), or nothing.
+    private string HeldText(BellyStream.Hole hole, string holeName) {
+        float held = target.bellyFlow != null ? target.bellyFlow.HeldIn(hole) : 0f;
+        return held >= 0.05f ? $" <color=#C8A0FF>+{held:0.0} held in the {holeName}</color>" : "";
     }
 
     // Names and colours of the rows in both levels.

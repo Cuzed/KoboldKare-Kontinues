@@ -995,9 +995,9 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         gargleSource.Pause();
         gargleSource.enabled = false;
     }
-    // KoboldKare Kontinues: the belly looks as big as what is in it plus what the vagina holds on top (BellyFlow).
+    // KoboldKare Kontinues: the belly looks as big as what is in it plus what its holes hold on top (BellyFlow).
     public void RefreshBellySize() {
-        float held = bellyFlow != null ? bellyFlow.VaginaHeld : 0f;
+        float held = bellyFlow != null ? bellyFlow.TotalHeld : 0f;
         bellyInflater.SetSize(Mathf.Log(1f + (bellyContainer.volume + held) / 80f, 2f), this);
     }
 

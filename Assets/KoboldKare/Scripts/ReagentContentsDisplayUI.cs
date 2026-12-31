@@ -61,7 +61,7 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
         }
     }
 
-    // KoboldKare Kontinues: cum the vagina holds on top of a full belly (BellyFlow) is shown as an extra, lighter
+    // KoboldKare Kontinues: cum the holes hold back on top of a full belly (BellyFlow) is shown as an extra, lighter
     // block after the belly contents, so the bar grows past its end and shrinks back as it runs out.
     private const float heldAlpha = 0.6f;
 
@@ -71,7 +71,7 @@ public class ReagentContentsDisplayUI : MonoBehaviour {
 
     private float HeldOnTop() {
         return targetContents == TargetReagentContents.Belly && targetKobold != null && targetKobold.bellyFlow != null
-            ? targetKobold.bellyFlow.VaginaHeld : 0f;
+            ? targetKobold.bellyFlow.TotalHeld : 0f;
     }
 
     private int SortReagent(Reagent a, Reagent b) {

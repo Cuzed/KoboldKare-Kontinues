@@ -139,13 +139,17 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 ### Too much cum
 
 When a kobold cums into another one, what fits into the belly goes in as always. What is too much for a
-full belly no longer just vanishes:
+full belly no longer just vanishes: the hole it came in through holds it back and lets it gush out about half a second
+after the dick is out. Only what the hole can't hold either runs out right away:
 
-| Dick is in the … | Too much … |
-|---|---|
-| **mouth** | runs out of the anus |
-| **anus** | runs out of the mouth |
-| **vagina** | is held in the vagina (up to the stomach size; more runs out beside the dick) and gushes out about half a second after the dick is out. While held, the belly looks bigger, the HUD stomach bar grows past its end (lighter block) and the gene view shows it next to the belly |
+| Dick is in the … | Holds back up to … | More than that … |
+|---|---|---|
+| **mouth** | half the stomach size | runs out of the anus |
+| **anus** | half the stomach size | runs out of the mouth |
+| **vagina** | the stomach size | runs out beside the dick |
+
+While cum is held back, the belly looks bigger, the HUD stomach bar grows past its end (lighter block) and the gene
+view shows it next to the belly, per hole.
 
 If the other end is plugged by a dick too, it runs out beside the dick. An **Inflator** stretches the belly
 instead, so nothing is ever too much. Only kobold dicks count, not toys or machines; cum from buckets, food
