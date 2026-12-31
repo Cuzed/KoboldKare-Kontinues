@@ -308,6 +308,10 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   - Kobolds nobody controls: switched one by one by **looking at one and pressing F6**; new kobolds have it on.
     Saved with the kobold. Your own kobold only if you turn it on (**F5** or `/autothrust`); it stops while you
     steer the hips by hand. The gene view shows the setting in its top line.
+- **Crouching:** kobolds nobody controls can crouch like the player. **Look at one and press F7**: it crouches and stays
+  down until you press F7 again (saved with the kobold). Breeders and *Clutch* kobolds also crouch on their own to lay
+  eggs without a nest and stand up afterwards; your own kobold doesn't, you decide that yourself. They go down and up
+  softly, in a bit over a second.
 - **Precum:** from 85 % of the cum bar on (not while recovering after cumming), a dick that has been out of every
   hole for 5 seconds gives a small spurt of clear precum every 3 to 6 seconds and dribbles a little more for half
   a second to a second. How much depends on the dick size (as it looks right now), not the balls: about 0.6 per

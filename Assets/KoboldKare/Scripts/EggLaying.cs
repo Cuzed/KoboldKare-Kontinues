@@ -1,3 +1,4 @@
+using PenetrationTech;
 using UnityEngine;
 
 // KoboldKare Kontinues: eggs laid wherever the kobold is, without a nest (OvipositionSpot). With a dick in the hole the
@@ -5,6 +6,7 @@ using UnityEngine;
 // - Breeders: a small egg as soon as one is ready (10 egg mass, or what is left once nothing more is being made).
 // - Clutch keyword: keeps all its egg mass until it cums, then all of it comes out at once: small eggs quickly one after
 //   another.
+// Kobolds nobody controls crouch down first and stand up again when no more eggs are coming (Crouching).
 // Everyone else needs a nest. Added to every kobold in Kobold.Awake; the owner lays, the eggs themselves are networked.
 public class EggLaying : MonoBehaviour {
     private const string eggPrefabName = "Egg";
@@ -15,6 +17,9 @@ public class EggLaying : MonoBehaviour {
 
     // An egg is on its way out (or just was): it hardly stimulates, like on the nest (Kobold.AddStimulation).
     public bool IsLaying => Time.time < nextEggAt;
+
+    // Crouched for an egg that is ready, or on its way out (owner only).
+    public bool WantsToSquat { get; private set; }
 
     private Kobold kobold;
     private float nextCheck;
@@ -41,30 +46,41 @@ public class EggLaying : MonoBehaviour {
             return;
         }
         nextCheck = Time.time + checkInterval;
-        KoboldGenes genes = kobold.GetGenes();
-        if (!kobold.photonView.IsMine || IsLaying || genes == null || genes.sex == KoboldGenes.Sex.Male
-            || !ReagentDatabase.TryGetAsset("Egg", out var egg)) {
+        if (!kobold.photonView.IsMine || IsLaying) {
             return;
         }
-        float available = kobold.bellyContainer.GetVolumeOf(egg);
-        bool clutch = KoboldKeywordEffects.LaysClutch(kobold);
-        if (clutch) {
-            clutchComing &= available > OvipositionSpot.minEggVolume;
-            if (!clutchComing) {
-                return;
-            }
-        } else if (!genes.breeder || available <= (MoreToCome() ? OvipositionSpot.breederEggVolume : OvipositionSpot.minEggVolume)
-                   || OvipositionSpot.IsOnNest(kobold)) {
-            return;
-        }
-        var hole = OvipositionSpot.FindLayingHole(kobold);
-        if (hole == null || KoboldContacts.IsPlugged(hole)) {
+        var hole = HoleForNextEgg(out float eggVolume, out bool clutch);
+        WantsToSquat = hole != null;
+        if (hole == null || !kobold.Crouching.IsReadyToLay) {
             return;
         }
         nextEggAt = Time.time + (clutch ? clutchSeconds : breederSeconds);
         // Not on this kobold: if it is removed meanwhile, the egg still has to be let go.
         GameManager.instance.StartCoroutine(OvipositionSpot.LayEgg(kobold, hole, eggPrefabName,
-            OvipositionSpot.EggVolumeToLay(kobold, available), OvipositionSpot.pushSpeed * (clutch ? clutchPushFactor : 1f)));
+            eggVolume, OvipositionSpot.pushSpeed * (clutch ? clutchPushFactor : 1f)));
+    }
+
+    // Where the next egg comes out, or null if none is ready or it has to wait.
+    private Penetrable HoleForNextEgg(out float eggVolume, out bool clutch) {
+        eggVolume = 0f;
+        clutch = KoboldKeywordEffects.LaysClutch(kobold);
+        KoboldGenes genes = kobold.GetGenes();
+        if (genes == null || genes.sex == KoboldGenes.Sex.Male || !ReagentDatabase.TryGetAsset("Egg", out var egg)) {
+            return null;
+        }
+        float available = kobold.bellyContainer.GetVolumeOf(egg);
+        if (clutch) {
+            clutchComing &= available > OvipositionSpot.minEggVolume;
+            if (!clutchComing) {
+                return null;
+            }
+        } else if (!genes.breeder || available <= (MoreToCome() ? OvipositionSpot.breederEggVolume : OvipositionSpot.minEggVolume)
+                   || OvipositionSpot.IsOnNest(kobold)) {
+            return null;
+        }
+        eggVolume = OvipositionSpot.EggVolumeToLay(kobold, available);
+        var hole = OvipositionSpot.FindLayingHole(kobold);
+        return hole == null || KoboldContacts.IsPlugged(hole) ? null : hole;
     }
 
     // Potassium is still turning cum into egg mass.

@@ -366,6 +366,15 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         autoThrust = on;
     }
 
+    // KoboldKare Kontinues: told to crouch while nobody controls it (Crouching; F7 while looking at it). Saved and synced.
+    [HideInInspector]
+    public bool crouching;
+
+    [PunRPC]
+    public void SetCrouchingRPC(bool down) {
+        crouching = down;
+    }
+
     // KoboldKare Kontinues: a leak of precum out of dick number `index` or the vagina, running `length` times as long
     // as a normal one (see Precum; every client).
     [PunRPC]
@@ -383,6 +392,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private Exhaustion exhaustion;
     public EggLaying EggLaying => eggLaying;
     private EggLaying eggLaying;
+    public Crouching Crouching => crouch;
+    private Crouching crouch;
 
     [PunRPC]
     public void ExhaustedRPC(bool down) {
@@ -719,6 +730,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         exhaustion = gameObject.AddComponent<Exhaustion>();   // KoboldKare Kontinues: collapsing without energy (see there)
         gameObject.AddComponent<ExhaustedFace>();
         eggLaying = gameObject.AddComponent<EggLaying>();   // KoboldKare Kontinues: eggs outside the nest (see there)
+        crouch = gameObject.AddComponent<Crouching>();   // KoboldKare Kontinues: crouching without a player (see there)
         gameObject.AddComponent<ExhaustedHearts>();
         precum = gameObject.AddComponent<Precum>();   // KoboldKare Kontinues: leaking when very aroused (see there)
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
@@ -1066,6 +1078,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             sendBuffer.AddUShort(quantizedEnergy);
             sendBuffer.AddKoboldGenes(GetGenes());
             sendBuffer.AddBool(autoThrust);
+            sendBuffer.AddBool(crouching);
             stream.SendNext(sendBuffer);
         } else {
             BitBuffer data = (BitBuffer)stream.ReceiveNext();
@@ -1079,6 +1092,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             }
             SetGenes(data.ReadKoboldGenes());
             autoThrust = data.ReadBool();
+            crouching = data.ReadBool();
             PhotonProfiler.LogReceive(data.Length);
         }
     }
@@ -1111,6 +1125,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents.Save(node, "consumedReagents");
         fathers.Save(node, "bellyFathers");
         node["autoThrust"] = autoThrust;
+        node["crouching"] = crouching;
         node["exhausted"] = exhaustion.IsDown;
         node["stimulation"] = stimulation;   // an exhausted kobold stays down until it has recovered
         bool isPlayerControlled = (Kobold)PhotonNetwork.LocalPlayer.TagObject == this;
@@ -1125,6 +1140,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents.Load(node, "consumedReagents");
         fathers.Load(node, "bellyFathers");
         autoThrust = !node.HasKey("autoThrust") || node["autoThrust"].AsBool;
+        crouching = node.HasKey("crouching") && node["crouching"].AsBool;
         stimulation = node.HasKey("stimulation") ? node["stimulation"].AsFloat : 0f;
         exhaustion.Load(node.HasKey("exhausted") && node["exhausted"].AsBool);
         bool isPlayerControlled = node["isPlayerControlled"];
