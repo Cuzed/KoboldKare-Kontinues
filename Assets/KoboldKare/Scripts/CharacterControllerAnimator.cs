@@ -192,6 +192,20 @@ public class CharacterControllerAnimator : MonoBehaviourPun, IPunObservable, ISa
         playerModel.gameObject.AddComponent<FootstepSoundManager>().SetFootstepPack(footstepPack);
     }
 
+    // KoboldKare Kontinues: another kobold's dick is inside this one. Looks through all kobolds, so only a few times a
+    // second.
+    private const float takingDickInterval = 0.25f;
+    private float takingDickTimer;
+    private bool takingDick;
+    private bool IsTakingDick() {
+        takingDickTimer -= Time.deltaTime;
+        if (takingDickTimer <= 0f) {
+            takingDickTimer = takingDickInterval;
+            takingDick = KoboldContacts.IsPenetrated(kobold);
+        }
+        return takingDick;
+    }
+
     private void OnQuaff() {
         playerModel.SetTrigger(Quaff);
     }
@@ -295,18 +309,14 @@ public class CharacterControllerAnimator : MonoBehaviourPun, IPunObservable, ISa
         if (kobold != null) {
             playerModel.SetFloat(ThrustX, hipVector.x);
             playerModel.SetFloat(ThrustY, hipVector.y);
-            float maxPen = 0f;
-            playerModel.SetFloat(PenetrationSize, Mathf.Clamp01(maxPen * 4f));
-            if (maxPen > 0f) {
-                playerModel.SetFloat(SexFace, Mathf.Lerp(playerModel.GetFloat(SexFace), 1f, Time.deltaTime * 2f));
-            } else {
-                playerModel.SetFloat(SexFace, Mathf.Lerp(playerModel.GetFloat(SexFace), 0f, Time.deltaTime));
-            }
+            // KoboldKare Kontinues: the sex face for both, the one inside and the one taking it (originally only the
+            // one whose dick is inside something). The original's penetration size was never measured, so it stays 0.
+            playerModel.SetFloat(PenetrationSize, 0f);
+            bool busy = IsTakingDick();
             foreach (var dickSet in kobold.activeDicks) {
-                if (dickSet.dick.TryGetPenetrable(out Penetrable penetrable)) {
-                    playerModel.SetFloat(SexFace, 1f);
-                }
+                busy |= dickSet.dick.TryGetPenetrable(out Penetrable _);
             }
+            playerModel.SetFloat(SexFace, Mathf.Lerp(playerModel.GetFloat(SexFace), busy ? 1f : 0f, Time.deltaTime * (busy ? 4f : 1f)));
             playerModel.SetFloat(Orgasm, Mathf.Clamp01(Mathf.Abs(kobold.stimulation / kobold.stimulationMax)));
             playerModel.SetFloat(MadHappy, Mathf.Clamp01(Mathf.Abs(kobold.stimulation / kobold.stimulationMax)));
         }

@@ -244,7 +244,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   than 1 energy or has recovered from cumming (about 4 minutes). Resting alone only brings back
   about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer.
   Your own kobold gets up as soon as it is back at 1 energy. A collapsed kobold keeps throbbing until it is back at
-  1 energy, weaker and weaker. In a nest or machine it falls once it is out, carried once it is put down.
+  1 energy, weaker and weaker, and as long as it lies there it looks worn out but very happy: a big smile, heavy
+  eyelids, panting that calms down.
+- **Sex face for both:** the kobold taking a dick shows the sex face too, not only the one whose dick is inside. In a nest or machine it falls once it is out, carried once it is put down.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,

@@ -64,6 +64,7 @@ public class Exhaustion : MonoBehaviour {
         if (down) {
             ragdoller.PushRagdoll();
         } else {
+            GetComponent<ExhaustedFace>().End();
             ragdoller.PopRagdoll();
         }
     }
