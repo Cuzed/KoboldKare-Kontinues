@@ -1073,6 +1073,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         fathers.Save(node, "bellyFathers");
         node["autoThrust"] = autoThrust;
         node["exhausted"] = exhaustion.IsDown;
+        node["stimulation"] = stimulation;   // an exhausted kobold stays down until it has recovered
         bool isPlayerControlled = (Kobold)PhotonNetwork.LocalPlayer.TagObject == this;
         node["isPlayerControlled"] = isPlayerControlled;
     }
@@ -1085,6 +1086,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents.Load(node, "consumedReagents");
         fathers.Load(node, "bellyFathers");
         autoThrust = !node.HasKey("autoThrust") || node["autoThrust"].AsBool;
+        stimulation = node.HasKey("stimulation") ? node["stimulation"].AsFloat : 0f;
         exhaustion.Load(node.HasKey("exhausted") && node["exhausted"].AsBool);
         bool isPlayerControlled = node["isPlayerControlled"];
         if (isPlayerControlled) {

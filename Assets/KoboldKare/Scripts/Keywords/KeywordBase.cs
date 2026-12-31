@@ -71,7 +71,7 @@ public abstract class KeywordBase {
     // This share of the stimulation such a partner can't take (because of the cap) goes to this kobold instead (Tease).
     public virtual float HeldBackOverflowShare => 0f;
 
-    // Belly (see BellyFlow). Thick: this kobold's cum runs out slower and a vagina holds more of it.
+    // Belly (see BellyFlow). Thick: this kobold's cum runs out slower, in drops, and holes hold back more of it.
     public virtual bool ThickCum => false;
     // Share of what is too much for this kobold's full belly that stretches its stomach for good instead (Bottomless).
     public virtual float FullBellyStretchShare => 0f;

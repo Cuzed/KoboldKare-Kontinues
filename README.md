@@ -94,7 +94,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Succubus** | energy strongly up | feeds on cum: digests 1 extra unit of cum per second, makes no eggs from cum (all of it counts as its own), gets food energy plus 0.3 energy per unit, and every 20 units it digests make love (10 love into a heart nearby, or a new heart; "love 12/20" in the gene view) |
 | **Throb** | gets a dick, balls noticeably up | while cumming, the dick swells up to 30 % bigger with every pulse (looks only) |
 | **Mirror** | – | during sex it slowly takes on its partner's dick, ball and breast size as they look right now, bonuses included (about 8 seconds), and slowly goes back afterwards; the mirrored balls also give the load. Another Mirror is mirrored without its bonus |
-| **Thick** | gets a dick, balls noticeably up | its cum is so thick it hardly runs out: a vagina holds twice as much of it, and it runs out of a male three times slower, in a thick drop every 1.5 seconds instead of a stream |
+| **Thick** | gets a dick, balls noticeably up | its cum is so thick it hardly runs out: every hole holds back twice as much of it, and it runs out three times slower (out of a hole that held it back as well as out of a male), in a thick drop every 1.5 seconds instead of a stream |
 | **Bottomless** | stomach noticeably up | when its belly is full, a quarter of what is too much stretches its stomach for good (and goes in); the rest runs out as usual |
 | **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
 | **Gusher** | – | when it cums, love gushes out of its vagina in 16 spurts over about 8 seconds and fills what it hits (females and futas) |
@@ -238,9 +238,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   half-life (the original half-life stretched 2x). For cum: 5 units take about 30 s, 20 units about 1.5 min,
   100 units about 4.5 min. Faster ingredients stay faster. Change it with `/digestion`.
 - Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
-- **Exhaustion:** a kobold with less than 1 energy left after cumming collapses and stays down until it is back at
-  1 energy, your own included. Lying down, energy comes back four times as fast (from 0 about 20 seconds, less with
-  fat to burn). In a nest or machine it falls once it is out, carried once it is put down.
+- **Exhaustion:** a kobold with less than 1 energy left after cumming collapses and stays down until it has more
+  than 1 energy or has recovered from cumming (about 4 minutes), your own included. Resting alone only brings back
+  about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer. In a nest or machine it falls once it is out, carried once it is put down.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,

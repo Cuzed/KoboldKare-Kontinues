@@ -1,5 +1,5 @@
-// Thick: its cum is so thick it hardly runs out: a vagina holds twice as much of it, and it runs out of a male three
-// times slower (the numbers are in BellyFlow).
+// Thick: its cum is so thick it hardly runs out: every hole holds back twice as much of it, and it runs out three
+// times slower, in thick drops (the numbers are in BellyFlow).
 public class ThickKeyword : KeywordBase {
     public override KoboldKeyword Id => KoboldKeyword.Thick;
     public override string Name => "Thick";
