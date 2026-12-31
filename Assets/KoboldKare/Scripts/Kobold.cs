@@ -381,7 +381,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // KoboldKare Kontinues: collapsed after cumming with too little energy left, or rested again (every client).
     public Exhaustion Exhaustion => exhaustion;
     private Exhaustion exhaustion;
-    private BreederLaying breederLaying;
+    public EggLaying EggLaying => eggLaying;
+    private EggLaying eggLaying;
 
     [PunRPC]
     public void ExhaustedRPC(bool down) {
@@ -394,7 +395,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     private const float nestStimulationFactor = 0.1f;
 
     public void AddStimulation(float s) {
-        if (OvipositionSpot.IsOnNest(this) || breederLaying.IsLaying) {
+        if (OvipositionSpot.IsOnNest(this) || eggLaying.IsLaying) {
             s *= nestStimulationFactor;
         }
         // KoboldKare Kontinues: its own keyword may make it faster (Hyper).
@@ -717,7 +718,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         gameObject.AddComponent<AutoThrust>();   // KoboldKare Kontinues: thrusting on its own (see there)
         exhaustion = gameObject.AddComponent<Exhaustion>();   // KoboldKare Kontinues: collapsing without energy (see there)
         gameObject.AddComponent<ExhaustedFace>();
-        breederLaying = gameObject.AddComponent<BreederLaying>();   // KoboldKare Kontinues: eggs outside the nest (see there)
+        eggLaying = gameObject.AddComponent<EggLaying>();   // KoboldKare Kontinues: eggs outside the nest (see there)
         gameObject.AddComponent<ExhaustedHearts>();
         precum = gameObject.AddComponent<Precum>();   // KoboldKare Kontinues: leaking when very aroused (see there)
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();

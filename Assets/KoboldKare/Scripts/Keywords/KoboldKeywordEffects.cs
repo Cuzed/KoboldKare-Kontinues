@@ -11,7 +11,7 @@ using UnityEngine;
 //   Kobold.ShownBallSize       -> ballBonus (load and what it takes to cum)
 //   Gene view                  -> Status
 //   BellyFlow                  -> ThickCum, FullBellyStretchShare
-//   OvipositionSpot            -> LaysClutch
+//   OvipositionSpot, EggLaying -> LaysClutch
 //   CumConsumption             -> NoEggsFromCum
 //   Kobold.MilkRoutine         -> OnMilked
 //   Kobold.BurnFat             -> FatBurnMultiplier

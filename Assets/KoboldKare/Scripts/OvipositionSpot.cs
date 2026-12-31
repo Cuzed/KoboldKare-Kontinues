@@ -30,25 +30,15 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     
     // KoboldKare Kontinues: breeders lay many small eggs, at most breederEggVolume each; the rest stays for the next
     // egg. Everyone else behaves as in the original game (an egg takes all the egg mass there is right now).
-    // Breeders also lay outside the nest (BreederLaying). Laying is free: making the egg mass costs the energy
-    // (PotassiumConsumption).
+    // Breeders also lay outside the nest, the Clutch keyword only there (EggLaying). Laying is free: making the
+    // egg mass costs the energy (PotassiumConsumption).
     public const float breederEggVolume = 10f;
     public const float minEggVolume = 5f;
     public const float pushSpeed = 0.15f;
 
-    // KoboldKare Kontinues: the Clutch keyword lays a clutch: split like a breeder (Clutch replaces breeder), the next
-    // egg follows after clutchEggDelaySeconds instead of eggDelaySeconds, eggs slide out clutchPushFactor times
-    // faster. A clutch has at most as many eggs as the kobold can grab.
-    private const float clutchEggDelaySeconds = 1f;   // long enough for the last egg to be out (it slides ~0.7 s)
-    private const float clutchPushFactor = 3f;
-    private Kobold clutchLayer;   // laying a clutch right now
-    private int clutchEggs;       // eggs of the current clutch laid so far (at most the grab count)
-
-    private bool ClutchGoing(Kobold k) => k != null && clutchLayer == k;
-
     private bool KoboldReadyToLayEgg(Kobold k){
         return ReagentDatabase.TryGetAsset("Egg", out var egg)
-               && k.bellyContainer.GetVolumeOf(egg) > minEggVolume;
+               && k.bellyContainer.GetVolumeOf(egg) > minEggVolume && !KoboldKeywordEffects.LaysClutch(k);
     }
 
     // How much egg mass goes into the next egg. A breeder's leftover too small for an egg of its own goes along.
@@ -71,9 +61,8 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
 
     private void BeginEggLayingRoutine(){
-        float delay = ClutchGoing(station.info.user) ? clutchEggDelaySeconds : eggDelaySeconds;
-        lastEggCheckTime = Time.timeSinceLevelLoad + delay;//don't bother checking again until the current one will be out
-        StartCoroutine(EggLayingRoutine(delay));
+        lastEggCheckTime = Time.timeSinceLevelLoad + eggDelaySeconds;//don't bother checking again until the current one will be out
+        StartCoroutine(EggLayingRoutine(eggDelaySeconds));
     }
     
     public override void Use() {
@@ -88,10 +77,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
 
     void Update(){
-        if (clutchLayer != null && clutchLayer != station.info.user) {
-            clutchLayer = null;   // left the nest: the clutch is over
-        }
-        if (Time.timeSinceLevelLoad-lastEggCheckTime < (ClutchGoing(station.info.user) ? 0f : 3f)) {
+        if (Time.timeSinceLevelLoad-lastEggCheckTime < 3f) {
             return;
         }
         lastEggCheckTime = Time.timeSinceLevelLoad;
@@ -116,18 +102,11 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
         }
 
         Penetrable targetPenetrable = FindLayingHole(k);
-        float eggVolume = 0f;
-        if (ReagentDatabase.TryGetAsset("Egg", out var egg)) {
-            float available = k.bellyContainer.GetVolumeOf(egg);
-            eggVolume = EggVolumeToLay(k, available);
-            // A clutch goes on while there is egg mass for another egg, up to as many eggs as the kobold can grab
-            // (grab count gene), so one clutch can be carried away at once. More egg mass is a new clutch later.
-            clutchEggs = ClutchGoing(k) ? clutchEggs + 1 : 1;
-            bool another = available - eggVolume > minEggVolume && clutchEggs < Mathf.Max(k.GetGenes().grabCount, 1);
-            clutchLayer = KoboldKeywordEffects.LaysClutch(k) && another ? k : null;
+        if (!ReagentDatabase.TryGetAsset("Egg", out var egg)) {
+            yield break;
         }
-        yield return LayEgg(k, targetPenetrable, eggPrefab.photonName, eggVolume,
-            pushSpeed * (KoboldKeywordEffects.LaysClutch(k) ? clutchPushFactor : 1f));
+        float eggVolume = EggVolumeToLay(k, k.bellyContainer.GetVolumeOf(egg));
+        yield return LayEgg(k, targetPenetrable, eggPrefab.photonName, eggVolume, pushSpeed);
     }
 
     public static bool IsOnNest(Kobold k) {
@@ -150,7 +129,7 @@ public class OvipositionSpot : GenericUsable, IAnimationStationSet {
     }
 
     // Takes `eggVolume` of egg mass out of the belly and lays it as one egg out of `targetPenetrable` (on the owner of
-    // the kobold). Nest and BreederLaying.
+    // the kobold). Nest and EggLaying.
     public static IEnumerator LayEgg(Kobold k, Penetrable targetPenetrable, string eggPrefabName, float eggVolume, float speed) {
 
         if (targetPenetrable == null) {

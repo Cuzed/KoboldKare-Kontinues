@@ -98,7 +98,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Bottomless** | stomach noticeably up | when its belly is full, a quarter of what is too much stretches its stomach for good (and goes in); the rest runs out as usual |
 | **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
 | **Gusher** | – | when it cums, love gushes out of its vagina in 16 spurts over about 8 seconds and fills what it hits (females and futas) |
-| **Clutch** | stomach noticeably up | lays a clutch in a nest: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up) and the eggs come out quickly one after another. A clutch has at most as many eggs as the kobold can grab (grab count), so it can be carried away at once; more egg mass is laid as a new clutch |
+| **Clutch** | stomach noticeably up | keeps all its eggs inside until it cums, then lays the whole clutch at once, wherever it is: the egg mass is split into small eggs like a breeder's (Clutch replaces breeder, they don't add up), one every second. With a dick in the hole they wait until it is out. It doesn't use nests. The gene view shows how many eggs are waiting ("4 eggs") |
 | **Furnace** | – | burns its fat into energy four times as fast (same loss, only while energy isn't full) |
 
 Partners are kobolds connected dick-in-hole, either way round.
@@ -114,7 +114,7 @@ whatever its parents are.
 - **Breeders** lay many small eggs of up to 10 units, **wherever they are**: one about every 6 seconds as long as there
   is egg mass (they can still use a nest). With a dick in the hole the egg waits. Each egg is its own child, so more
   children per mating (and more chances for a mutant).
-- **Everyone else** needs a nest and lays as in the original game: an egg takes all the egg mass there is at that moment.
+- **Everyone else** (except *Clutch*, see Keywords) needs a nest and lays as in the original game: an egg takes all the egg mass there is at that moment.
 - Laying is free; making the egg mass costs the energy (see *Bananas make eggs*). Egg size doesn't change the child.
 - A kobold laying an egg gets only 10 % stimulation: eggs often get stuck and slide back and forth, which made
   kobolds keep cumming (and losing energy) while laying.
