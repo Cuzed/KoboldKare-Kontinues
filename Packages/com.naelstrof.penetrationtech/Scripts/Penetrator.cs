@@ -439,13 +439,12 @@ namespace PenetrationTech {
         // The hole it points at wins: the one closest to the line straight out of its root, so a long penetrator
         // doesn't land at random between holes that are all about as far from its tip. It only looks within its
         // own length around the root, and only switches when another hole is clearly better, so it doesn't swing
-        // back and forth. The game can add aiming (aimAngle): holes near the crosshair then win.
+        // back and forth. The game can add aiming (aimScore): aimed-at holes then win.
         private const float switchMargin = 0.15f;      // metres a new hole must be better by
         private const float facingWeight = 0.3f;       // metres a hole facing 90 degrees away counts as
         private const float depthWeight = 0.1f;        // nearer holes win ties
-        private const float aimedAngle = 12f;          // degrees from the crosshair that count as aimed at
-        // Degrees between the crosshair and a hole position for this penetrator, or NaN if it isn't aimed.
-        public static Func<Penetrator, Vector3, float> aimAngle;
+        // How well this penetrator aims at a hole, in metres (smaller is better), or NaN if it isn't aimed at it.
+        public static Func<Penetrator, Penetrable, float> aimScore;
 
         private void SeekHole() {
             Vector3 root = rootBone.position;
@@ -469,9 +468,9 @@ namespace PenetrationTech {
                 float off = (toHole - forward*along).magnitude;
                 float facing = Vector3.Angle(owner.owner.GetPath().GetVelocityFromT(0f).normalized, forward)/90f;
                 float value = off + facing*facingWeight + along*depthWeight;
-                float aim = aimAngle != null ? aimAngle(this, holePos) : float.NaN;
-                if (!float.IsNaN(aim) && aim <= aimedAngle) {
-                    value += aim/aimedAngle - 10f; // aimed holes beat all others, the closest to the crosshair first
+                float aim = aimScore != null ? aimScore(this, owner.owner) : float.NaN;
+                if (!float.IsNaN(aim)) {
+                    value = aim - 10f; // aimed holes beat all others, the best aimed first
                 }
                 if (owner.owner == targetHoleA) {
                     currentValue = value;

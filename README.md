@@ -409,8 +409,9 @@ with its amount.
 - **Hitting the right hole:** a dick goes for the hole it points at (the one closest to the line straight out of
   it), no longer the one nearest to where its tip would be, which made long dicks land at random or swing between
   holes without going in. It only looks within its own length, and only switches when another hole is clearly
-  better. The dicks of the kobold you control go for the hole you look at (within about 12 degrees of the
-  crosshair); look elsewhere and they pick the hole they point at. The dick still bends to the hole smoothly.
+  better. The dicks of the kobold you control go for the hole nearest to the spot you look at (within 35 cm); a
+  hole that opens away from you counts as a bit further off, so from the front you get the vagina, from behind
+  the anus. Look elsewhere and they pick the hole they point at. The dick still bends to the hole smoothly.
 - Idle kobolds no longer turn back to their old facing direction.
 - Opened star doors stay open after loading a save (the original game brought them back on every reload).
 - Plants load correctly: a plant that had just grown a kobold broke loading and then saving, and plants no
