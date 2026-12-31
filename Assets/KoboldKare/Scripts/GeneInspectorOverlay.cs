@@ -407,7 +407,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
         }
         string breeder = "";
         if (g.breeder && g.sex != KoboldGenes.Sex.Male && g.keyword != KoboldKeyword.Clutch) {
-            breeder = details ? " · <color=#FFB6E0>Breeder</color> (many small eggs)" : " · <color=#FFB6E0>Breeder</color>";
+            breeder = details ? " · <color=#FFB6E0>Breeder</color> (many small eggs, laid anywhere)" : " · <color=#FFB6E0>Breeder</color>";
         }
         return $"{sex}{breeder} · <color={grabsColor}>Grabs {g.grabCount}</color>";
     }

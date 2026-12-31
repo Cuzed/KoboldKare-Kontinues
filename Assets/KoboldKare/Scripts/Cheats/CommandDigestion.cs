@@ -23,9 +23,9 @@ public class CommandDigestion : Command {
         float factor = ReagentContents.DigestionHalfLifeFactor;
         output.AppendLine($"Digestion: {Format(fixedPerMinute)} units per minute fixed (default {ReagentContents.defaultDigestionFixedPerMinute}) " +
                           $"plus the half-life stretched {Format(factor)}x (default {ReagentContents.defaultDigestionHalfLifeFactor}).");
-        output.AppendLine("Values are for cum (60 s half-life); faster ingredients digest faster, slower ones slower.");
+        output.AppendLine("Values are for an ingredient with a 60 s half-life; faster ingredients digest faster, slower ones slower.");
         foreach (float amount in new[] { 5f, 20f, 100f }) {
-            output.AppendLine($"  {amount:0} cum is digested after about {TimeToDigest(amount, fixedPerMinute, factor):0} s.");
+            output.AppendLine($"  {amount:0} units are digested after about {TimeToDigest(amount, fixedPerMinute, factor):0} s.");
         }
     }
 

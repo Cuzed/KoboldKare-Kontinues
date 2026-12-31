@@ -37,7 +37,11 @@ public static class BellyStream {
             return;
         }
         float inBelly = belly.GetVolumeOf(cum);
-        belly.OverrideReagent(cum, Mathf.Max(inBelly - volume, 0f));
+        float left = Mathf.Max(inBelly - volume, 0f);
+        belly.OverrideReagent(cum, left);
+        float kept = inBelly > 0f ? left / inBelly : 0f;
+        k.KeepOwnCumShare(kept);
+        k.fathers.KeepCumShare(kept);
         belly.OnReagentContentsChanged(GenericReagentContainer.InjectType.Metabolize);
     }
 

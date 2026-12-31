@@ -22,6 +22,7 @@ MonoBehaviour:
   products:
   - reactant: {fileID: 11400000, guid: e5adf269b9ec0d340b1c41167ec79b76, type: 2}
     coefficient: 2
+  notInsideKobolds: 1
   references:
     version: 2
     RefIds:

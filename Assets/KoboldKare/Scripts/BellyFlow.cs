@@ -11,8 +11,10 @@ using UnityEngine;
 //     dick in the anus   -> it runs out of the mouth,
 //     dick in the vagina -> it runs out beside the dick.
 //   If the other hole is plugged too, it runs out beside the dick.
-// - Males: everything in the belly runs back out while no dick is inside them (a lot at first, then slower), out of
-//   the holes it came in through. The last bit is digested (see CumConsumption).
+// - Cum in the belly runs back out while no dick is inside the kobold (more at first, then slower), out of the holes it
+//   came in through: slowly, in drops now and then; out of males much faster (their last bit is digested, see
+//   CumConsumption).
+// - Egg mass growing in a full belly (PotassiumConsumption) pushes cum out, the same way as too much coming in.
 // - Inflator (KoboldKeywordEffects.ForcesCumIn): the belly stretches instead, so nothing is ever too much.
 // - Bottomless receiver: a share of what is too much stretches its stomach for good and goes in after all.
 // - Thick giver: every hole holds back twice as much of its cum, and wherever it runs out (gushing out of a hole, too
@@ -22,7 +24,11 @@ using UnityEngine;
 public class BellyFlow : MonoBehaviour {
     private const float maleHalfLifeSeconds = 20f;  // a male has half of its cum out after this long
     private const float maleStopBelow = 0.5f;       // less cum than this just digests
-    private const float leakInterval = 0.25f;       // the belly is changed this often (owner)
+    private const float maleLeakInterval = 0.25f;   // the belly is changed this often (owner)
+    private const float halfLifeSeconds = 300f;     // everyone else has half of it out after this long,
+    private const float slowestPerSecond = 0.5f / 60f; // but at least this much runs out, so it ends some day
+    private const float leakInterval = 1f;
+    private const float slowDrop = 0.2f;            // and it comes in drops of at least this much
     private const float streamInterval = 0.4f;      // a new stream is shown this often
     private const float vaginaHoldShare = 1f;       // the vagina holds back this share of the stomach size,
     private const float otherHoldShare = 0.5f;      // mouth and anus this much each
@@ -43,7 +49,7 @@ public class BellyFlow : MonoBehaviour {
     private float thickInBelly;      // how much of the cum in the belly is Thick
     private HeldCum[] held;          // too much cum held back per hole (index into kobold.penetratables)
     private float leakTimer;
-    private float maleStreamTimer;
+    private float leakStreamTimer;
 
     private enum Step { Held, Gush, Bursts, Trickle }
 
@@ -162,7 +168,9 @@ public class BellyFlow : MonoBehaviour {
         canHold *= Mathf.Lerp(1f, thickHoldFactor, thickShare);
         float holds = Mathf.Min(wanted, canHold);
         SetHeld(holeIndex, holds, holds * thickShare);
-        BackToHeld(holeIndex);
+        if (held[holeIndex].step != Step.Gush) {   // already gushing: it just goes on longer
+            BackToHeld(holeIndex);
+        }
         float runsOut = wanted - holds;
         bool drops = ComesInDrops(thickShare);
         if (runsOut <= 0f) {
@@ -179,6 +187,30 @@ public class BellyFlow : MonoBehaviour {
                 RunOut(BellyStream.Hole.Mouth, entered, runsOut, drops);
                 break;
         }
+    }
+
+    // `volume` of cum was pushed out of the full belly (already taken out of it): the hole most of it came in through
+    // gets it like too much coming in. Every client.
+    public void Displace(float volume) {
+        int hole = -1;
+        for (int i = 0; i < kobold.penetratables.Count; i++) {
+            if (!BellyStream.IsUsable(kobold.penetratables[i])) {
+                continue;
+            }
+            float here = cameIn != null && i < cameIn.Length ? cameIn[i] : 0f;
+            float best = hole >= 0 && cameIn != null && hole < cameIn.Length ? cameIn[hole] : 0f;
+            if (hole < 0 || here > best
+                || here == best && BellyStream.KindOf(kobold.penetratables[i]) == BellyStream.Hole.Anus) {
+                hole = i;
+            }
+        }
+        if (hole < 0) {
+            return;
+        }
+        float inBelly = ReagentDatabase.TryGetAsset("Cum", out var cum) ? kobold.bellyContainer.GetVolumeOf(cum) + volume : volume;
+        float thickShare = Mathf.Clamp01(thickInBelly / Mathf.Max(inBelly, 0.001f));
+        thickInBelly = Mathf.Max(thickInBelly - volume * thickShare, 0f);
+        TooMuch(hole, volume, ComesInDrops(thickShare));
     }
 
     // Out of the other end, or beside the dick if that one is plugged (or missing).
@@ -206,7 +238,7 @@ public class BellyFlow : MonoBehaviour {
                 PushThrobShare = pushThrobShare;
             }
         }
-        UpdateMale(inBelly);
+        UpdateLeak(inBelly);
     }
 
     // Digested or run out: the remembered amounts shrink with the belly.
@@ -326,30 +358,37 @@ public class BellyFlow : MonoBehaviour {
         }
     }
 
-    private void UpdateMale(float inBelly) {
+    // Cum running back out of the belly over time.
+    private void UpdateLeak(float inBelly) {
         KoboldGenes genes = kobold.GetGenes();
-        if (genes == null || genes.sex != KoboldGenes.Sex.Male || inBelly < maleStopBelow || KoboldContacts.IsPenetrated(kobold)) {
+        bool male = genes != null && genes.sex == KoboldGenes.Sex.Male;
+        if (genes == null || inBelly < (male ? maleStopBelow : 0.001f) || KoboldContacts.IsPenetrated(kobold)) {
             leakTimer = 0f;
             return;
         }
         // Thick cum runs out slower; a mix is somewhere in between.
-        float thickShare = inBelly > 0f ? Mathf.Clamp01(thickInBelly / inBelly) : 0f;
-        float halfLife = maleHalfLifeSeconds * Mathf.Lerp(1f, thickSlowerFactor, thickShare);
+        float thickShare = Mathf.Clamp01(thickInBelly / inBelly);
+        float slower = Mathf.Lerp(1f, thickSlowerFactor, thickShare);
+        float halfLife = (male ? maleHalfLifeSeconds : halfLifeSeconds) * slower;
+        float slowest = male ? 0f : slowestPerSecond / slower;
         leakTimer += Time.deltaTime;
-        if (leakTimer >= leakInterval) {
-            float leaving = inBelly * (1f - Mathf.Pow(0.5f, leakTimer / halfLife));
+        if (leakTimer >= (male ? maleLeakInterval : leakInterval)) {
+            float leaving = Mathf.Min(Mathf.Max(inBelly * (1f - Mathf.Pow(0.5f, leakTimer / halfLife)), slowest * leakTimer), inBelly);
             BellyStream.Drain(kobold, leaving);
             thickInBelly = Mathf.Max(thickInBelly - leaving * thickShare, 0f);
             leakTimer = 0f;
         }
+        float perSecond = Mathf.Max(inBelly * Mathf.Log(2f) / halfLife, slowest);
         // Mostly Thick cum comes out as a thick drop now and then, otherwise as a stream (thick while there is a lot,
         // thin at the end).
-        bool drops = ComesInDrops(thickShare);
+        bool drops = !male || ComesInDrops(thickShare);
         float interval = drops ? dropInterval : streamInterval;
-        maleStreamTimer -= Time.deltaTime;
-        if (maleStreamTimer <= 0f) {
-            maleStreamTimer = interval;
-            float perSecond = inBelly * Mathf.Log(2f) / halfLife;
+        if (!male) {
+            interval = Mathf.Max(interval, slowDrop / perSecond);
+        }
+        leakStreamTimer -= Time.deltaTime;
+        if (leakStreamTimer <= 0f) {
+            leakStreamTimer = interval;
             ShowWhereItCameIn(inBelly, perSecond * interval, drops);
         }
     }

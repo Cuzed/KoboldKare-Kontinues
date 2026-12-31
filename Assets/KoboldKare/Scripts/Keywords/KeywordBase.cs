@@ -76,7 +76,7 @@ public abstract class KeywordBase {
     // Share of what is too much for this kobold's full belly that stretches its stomach for good instead (Bottomless).
     public virtual float FullBellyStretchShare => 0f;
 
-    // Eggs (see OvipositionSpot): lays its eggs as a clutch, quickly one after another for one energy (Clutch).
+    // Eggs (see OvipositionSpot): lays its eggs as a clutch, quickly one after another in a nest (Clutch).
     public virtual bool LaysClutch => false;
 
     // Digested cum makes no egg mass, only energy, as if it were its own (Succubus; see CumConsumption).

@@ -5,7 +5,7 @@ using UnityEngine;
 // KoboldKare Kontinues: keeps track of whose cum is in a kobold's belly and whose egg mass it turned into, so every
 // egg gets the father its egg mass came from (the original game only remembered whoever came in last).
 // - Each partner gets an entry; cum from the same kobold is added to its entry (with its newest genes).
-// - Digested cum turns into egg mass for each partner in proportion to their cum.
+// - Cum turned into egg mass by potassium counts for each partner in proportion to their cum.
 // - Eggs are taken oldest first: a breeder's small eggs follow the order the partners came in; a big egg's father
 //   is the partner who gave most of its egg mass.
 // - Egg mass of unknown origin (older saves, cheats) uses the belly's last father, as in the original game.
@@ -34,7 +34,15 @@ public class BellyFathers {
         entry.cum += volume;
     }
 
-    // foreignProcessed: partner cum digested just now; foreignLeft: partner cum still in the belly.
+    // Cum left the belly without becoming eggs (it ran out): this share of it is still there.
+    public void KeepCumShare(float share) {
+        foreach (var e in entries) {
+            e.cum *= Mathf.Clamp01(share);
+        }
+        Cleanup();
+    }
+
+    // foreignProcessed: partner cum turned into egg mass just now (PotassiumConsumption); foreignLeft: partner cum still in the belly.
     // Partner cum that isn't tracked (cheats, older saves) leaves its egg mass untracked: it counts as the unknown father's.
     public void Digest(float foreignProcessed, float foreignLeft, float eggsPerCum) {
         if (foreignProcessed <= 0f) {

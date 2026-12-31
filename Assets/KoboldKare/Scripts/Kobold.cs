@@ -71,6 +71,14 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
 
     public float OwnCumInBelly => ownCumInBelly;
 
+    // Cum left the belly some other way (running out): this share of it is still there.
+    public void KeepOwnCumShare(float share) {
+        ownCumInBelly *= Mathf.Clamp01(share);
+    }
+
+    // The bit of cum that is out of the belly while it is being digested (ProcessReagents); cum that isn't used goes back.
+    public float CumBeingDigested { get; private set; }
+
     // KoboldKare Kontinues: whose cum and egg mass is in the belly, so each egg gets the right father.
     public readonly BellyFathers fathers = new BellyFathers();
     [FormerlySerializedAs("belly")] [SerializeField]
@@ -373,6 +381,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // KoboldKare Kontinues: collapsed after cumming with too little energy left, or rested again (every client).
     public Exhaustion Exhaustion => exhaustion;
     private Exhaustion exhaustion;
+    private BreederLaying breederLaying;
 
     [PunRPC]
     public void ExhaustedRPC(bool down) {
@@ -380,13 +389,12 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     }
 
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
-    // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
-    // which made kobolds keep cumming (and losing energy) while laying.
+    // KoboldKare Kontinues: a kobold on a nest (or a breeder laying where it is) gets only 10 % stimulation. Eggs
+    // often get stuck and slide back and forth, which made kobolds keep cumming (and losing energy) while laying.
     private const float nestStimulationFactor = 0.1f;
 
     public void AddStimulation(float s) {
-        if (GetComponent<CharacterControllerAnimator>().TryGetAnimationStationSet(out IAnimationStationSet set) &&
-            set is OvipositionSpot) {
+        if (OvipositionSpot.IsOnNest(this) || breederLaying.IsLaying) {
             s *= nestStimulationFactor;
         }
         // KoboldKare Kontinues: its own keyword may make it faster (Hyper).
@@ -480,6 +488,12 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     [PunRPC]
     public void KeywordCumReceivedRPC(byte giverKeyword, float volume) {
         keywordEffects.OnCumReceived((KoboldKeyword)giverKeyword, volume);
+    }
+
+    // KoboldKare Kontinues: growing egg mass pushed this much cum out of the full belly (see BellyFlow).
+    [PunRPC]
+    public void CumPushedOutRPC(float volume) {
+        bellyFlow.Displace(volume);
     }
 
     // KoboldKare Kontinues: a kobold's dick came into my hole number `hole` (see BellyFlow).
@@ -703,6 +717,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         gameObject.AddComponent<AutoThrust>();   // KoboldKare Kontinues: thrusting on its own (see there)
         exhaustion = gameObject.AddComponent<Exhaustion>();   // KoboldKare Kontinues: collapsing without energy (see there)
         gameObject.AddComponent<ExhaustedFace>();
+        breederLaying = gameObject.AddComponent<BreederLaying>();   // KoboldKare Kontinues: eggs outside the nest (see there)
         gameObject.AddComponent<ExhaustedHearts>();
         precum = gameObject.AddComponent<Precum>();   // KoboldKare Kontinues: leaking when very aroused (see there)
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
@@ -965,6 +980,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
             }
             newEnergy = Mathf.MoveTowards(newEnergy, 1.1f, passiveEnergyGeneration);
         }
+        bool hasCum = ReagentDatabase.TryGetAsset("Cum", out var cum);
+        CumBeingDigested = hasCum ? contents.GetVolumeOf(cum) : 0f;
         foreach (var pair in contents) {
             if (ReagentDatabase.TryGetAsset(pair.id, out var reagent)) {
                 float processedAmount = pair.volume;
@@ -973,7 +990,17 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
                 pair.volume -= processedAmount;
             }
         }
+        CumBeingDigested = 0f;
         bellyContainer.AddMix(contents, GenericReagentContainer.InjectType.Inject); 
+        // KoboldKare Kontinues: what comes back (egg mass) needs more room than there is: it pushes cum out.
+        float noRoom = bellyContainer.volume + addbackReagents.volume - bellyContainer.maxVolume;
+        if (hasCum && noRoom > 0.001f) {
+            float pushedOut = Mathf.Min(noRoom, bellyContainer.GetVolumeOf(cum));
+            if (pushedOut > 0.001f) {
+                BellyStream.Drain(this, pushedOut);
+                photonView.RPC(nameof(CumPushedOutRPC), RpcTarget.All, pushedOut);
+            }
+        }
         bellyContainer.AddMix(addbackReagents, GenericReagentContainer.InjectType.Inject);
         genes = TemporaryBodyEffects.RecordBoosts(genes, bodyBefore);
         genes = TemporaryBodyEffects.Decay(genes, metabolizedContents, deltaTime);

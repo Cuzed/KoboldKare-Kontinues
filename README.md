@@ -98,7 +98,7 @@ brings its own changes (see the table). A kobold has at most one keyword; a new 
 | **Bottomless** | stomach noticeably up | when its belly is full, a quarter of what is too much stretches its stomach for good (and goes in); the rest runs out as usual |
 | **Dairy** | breasts noticeably up | the breasts fill up over time, +10 % per minute up to 3x after 20 minutes (a temporary bonus; the gene view shows "full x2.4"); lactates when it cums, and by itself after 2 minutes at full. Milking or lactating empties them over about 10 seconds; fuller breasts give more milk |
 | **Gusher** | – | when it cums, love gushes out of its vagina in 16 spurts over about 8 seconds and fills what it hits (females and futas) |
-| **Clutch** | stomach noticeably up | lays a clutch: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up), the eggs come out quickly one after another and the whole clutch costs one energy. A clutch has at most as many eggs as the kobold can grab (grab count), so it can be carried away at once; more egg mass is laid as a new clutch |
+| **Clutch** | stomach noticeably up | lays a clutch in a nest: the egg mass is split into eggs like a breeder's (Clutch replaces breeder, they don't add up) and the eggs come out quickly one after another. A clutch has at most as many eggs as the kobold can grab (grab count), so it can be carried away at once; more egg mass is laid as a new clutch |
 | **Furnace** | – | burns its fat into energy four times as fast (same loss, only while energy isn't full) |
 
 Partners are kobolds connected dick-in-hole, either way round.
@@ -111,11 +111,12 @@ its mutation part, numbers and effects); `KoboldKeywords.cs` lists them and expl
 Half of all kobolds are **breeders**. It is not inherited: every child is a breeder by a 50/50 coin flip,
 whatever its parents are.
 
-- **Breeders** lay many small eggs: as soon as there is egg mass, one egg of up to 10 units at a time.
-  Each egg is its own child, so more children per mating (and more chances for a mutant).
-- **Everyone else** lays eggs as in the original game: an egg takes all the egg mass there is at that moment.
-- Each egg costs 1 energy, as before. Egg size doesn't change the child.
-- A kobold on a nest gets only 10 % stimulation: eggs often get stuck and slide back and forth, which made
+- **Breeders** lay many small eggs of up to 10 units, **wherever they are**: one about every 6 seconds as long as there
+  is egg mass (they can still use a nest). With a dick in the hole the egg waits. Each egg is its own child, so more
+  children per mating (and more chances for a mutant).
+- **Everyone else** needs a nest and lays as in the original game: an egg takes all the egg mass there is at that moment.
+- Laying is free; making the egg mass costs the energy (see *Bananas make eggs*). Egg size doesn't change the child.
+- A kobold laying an egg gets only 10 % stimulation: eggs often get stuck and slide back and forth, which made
   kobolds keep cumming (and losing energy) while laying.
 - The gene view marks breeders with *Breeder*. Kobolds from older saves get it once by chance.
 
@@ -125,8 +126,8 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 
 | | Dick | Usable vagina | Lays eggs | Cum in the belly |
 |---|---|---|---|---|
-| **Female** | no | yes | yes | becomes egg mass |
-| **Futa** | yes | yes (the original game closed it with a dick) | yes | becomes egg mass |
+| **Female** | no | yes | yes | slowly runs out; with potassium it becomes egg mass |
+| **Futa** | yes | yes (the original game closed it with a dick) | yes | slowly runs out; with potassium it becomes egg mass |
 | **Male** | yes | no | no | runs back out once no dick is inside: a lot at first, then slower (half of it every 20 seconds), out of the holes it came in through; the last bit is digested like the kobold's own cum (energy, no eggs) |
 
 - A child without a dick is female. Whether one with a dick is male or futa is **not inherited**: a 50/50
@@ -157,19 +158,35 @@ If the other end is plugged by a dick too, it runs out beside the dick. An **Inf
 instead, so nothing is ever too much. Only kobold dicks count, not toys or machines; cum from buckets, food
 and the like works as before.
 
+### Cum stays cum
+
+Cum in the belly no longer turns into eggs by itself and isn't digested. While no dick is inside the kobold it slowly runs
+back out in drops: half of it every 5 minutes (Thick three times slower), but at least half a unit per minute. Males empty
+much faster, and a Succubus digests it, as before.
+
+### Bananas make eggs
+
+**Potassium** (bananas) turns partners' cum in the belly into egg mass while it is digested: 1 potassium + 1 cum = 4 egg
+mass. A banana has 20 potassium, so it makes up to 80 egg mass: 8 small breeder eggs.
+
+- It costs 1 energy per 5 cum, 4 for a whole banana. It never takes the last energy: at 1 energy it only goes on slowly.
+- Egg mass takes more room than the cum it came from. In a full belly it pushes cum out, the same way as too much cum.
+- Potassium digested without cum in the belly is lost. Cum a hole is still holding back doesn't turn into eggs.
+- Potassium and water no longer explode inside a kobold (in buckets and bombs they still do).
+
 ### Every egg knows its father
 
 The original game only remembered whoever came in last: all cum and egg mass in the belly counted as theirs.
 Now the belly keeps track of every partner:
 
-- Each partner's cum turns into egg mass of their own as it is digested.
+- Each partner's cum turns into egg mass of their own.
 - Eggs are laid oldest egg mass first. A breeder's small eggs follow the order the partners came in;
   a big egg's father is the partner who gave most of its egg mass.
 - This is saved with the kobold. Egg mass of unknown origin (older saves, `/sculpt ... impregnate`) uses
   the last partner, as before.
 
 **Own cum makes no eggs.** A kobold's own cum in its own belly (for example from cumming while laying eggs)
-is digested for energy only. It doesn't make egg mass and doesn't make the kobold the father.
+only runs out again. It doesn't make egg mass and doesn't make the kobold the father.
 
 ### Only bred values are permanent
 
@@ -237,9 +254,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   still turns into fat. Change the rates with `/fatburn`.
 - Food and drinks give **2x** the energy of the original game. Change it with `/foodenergy`.
 - **Digestion** no longer trickles on forever: the belly digests a fixed amount per minute plus a weaker
-  half-life (the original half-life stretched 2x). For cum: 5 units take about 30 s, 20 units about 1.5 min,
-  100 units about 4.5 min. Faster ingredients stay faster. Change it with `/digestion`.
-- Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
+  half-life (the original half-life stretched 2x). For an ingredient with a 60 s half-life: 5 units take about 30 s,
+  20 units about 1.5 min, 100 units about 4.5 min. Faster ingredients stay faster. Change it with `/digestion`.
+- Spending energy (orgasm, making eggs, milking) no longer takes fat directly.
 - **Exhaustion:** a kobold with less than 1 energy left after cumming collapses and stays down until it has more
   than 1 energy or has recovered from cumming (about 4 minutes). Resting alone only brings back
   about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer.
@@ -399,7 +416,7 @@ sessions.
 | `/fatburn [energy per minute] [energy per fat]` | How fast fat refills energy (default 2 and 0.8). |
 | `/yogurt [amount]` | How much yogurt can raise a kobold's metabolism over its life (default 40). |
 | `/foodenergy [multiplier]` | How much energy food and drinks give compared to the original game (default 2). |
-| `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 10 and 2), with example times for cum. |
+| `/digestion [fixed per minute] [half-life factor]` | How fast the belly digests (default 10 and 2), with example times. |
 | `/sculpt ...` (cheat) | Adds `grabs`, `breeder` (`set 1`/`set 0`, or toggle), `keyword <name>` (or `none`; only sets the keyword, without its mutation), `sex {female,male,futa}`, and `genes` to list all genes. |
 | `/breedtest [count]` (cheat) | Simulates children of you (laying the egg) and the kobold you look at, with your current juices, and shows averages, ranges, mutants and keywords (incl. whether you count as clones). Changes nothing. |
 | `/testmode [on\|off]` (cheat) | Unlocks all contracts and star doors and makes plants grow in seconds, for testing. While it is on, a performance log is written once a second (frame times, kobolds, streams, time of the mod's own systems) to `perf/` in the game's save folder (`%USERPROFILE%\AppData\LocalLow\Naelstrof\KoboldKare\perf`). |
