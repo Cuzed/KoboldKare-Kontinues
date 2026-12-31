@@ -276,6 +276,10 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // KoboldKare Kontinues: how close the kobold is to cumming, 0..1 (what the cum bar shows). Only the owner's value
     // is right; stimulation is not synced.
     public float StimulationShare => Mathf.Clamp01(stimulation / stimulationMax);
+    // KoboldKare Kontinues: what the throbbing (DickThrob, FemaleThrob) follows: the cum bar, or as if it was fuller
+    // while the kobold lies exhausted or pushes out held cum.
+    public float ThrobShare => Mathf.Max(StimulationShare, exhaustion != null ? exhaustion.ThrobShare : 0f,
+        bellyFlow != null ? bellyFlow.PushThrobShare : 0f);
     // KoboldKare Kontinues: live effects of the kobold's keyword (see KoboldKeywordEffects).
     public KoboldKeywordEffects keywordEffects { get; private set; }
     public BellyFlow bellyFlow { get; private set; }
@@ -408,7 +412,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     }
     
     // Love, as a kobold without a dick makes when it cums: `love` into a heart nearby, or a new heart (which comes
-    // with loveWhenCumming; more is added to it). Owner only.
+    // with loveWhenCumming; more is added to it, less is taken out). Owner only.
     // (Pulled out of Cum by KoboldKare Kontinues so Succubus can make love too, and Tease can make it more.)
     public const float loveWhenCumming = 10f;
     public void MakeLove(float love = loveWhenCumming) {
@@ -429,8 +433,13 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         BitBuffer buffer = new BitBuffer(16);
         buffer.AddKoboldGenes(GetGenes());
         GameObject heart = PhotonNetwork.Instantiate(heartPrefab.photonName, hip.transform.position, Quaternion.identity, 0, new object[] { buffer });
-        if (love > loveWhenCumming + 0.01f && heart != null && heart.TryGetComponent(out PhotonView heartView)) {
+        if (heart == null) {
+            return;
+        }
+        if (love > loveWhenCumming + 0.01f && heart.TryGetComponent(out PhotonView heartView)) {
             AddLoveTo(heartView, loveReagent, love - loveWhenCumming);
+        } else if (love < loveWhenCumming - 0.01f && heart.TryGetComponent(out GenericReagentContainer heartContents)) {
+            heartContents.Spill(loveWhenCumming - love);   // synced from the owner
         }
     }
 
@@ -448,7 +457,8 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         PerfLog.CountOrgasm();
         if (photonView.IsMine && activeDicks.Count == 0) {
             // Held back by a Tease, it makes more love (with a dick the bigger balls give the bigger load).
-            MakeLove(loveWhenCumming * keywordEffects.heldBack.Factor);
+            // As much love as arousal it took (10 at balls 10).
+            MakeLove(stimulationMax * keywordEffects.heldBack.Factor);
         }
         // KoboldKare Kontinues: the load is the balls as they are right now (see ShownBallSize), times what the
         // keyword adds (Cannon); taken now, before the keyword reacts to the orgasm (Hyper empties).

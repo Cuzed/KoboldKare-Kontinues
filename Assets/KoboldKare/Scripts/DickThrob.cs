@@ -17,6 +17,8 @@ using UnityEngine;
 //      jerks;
 //   B: as it gets hard again, a small bulge runs along the shaft, with the dick's own cum shapes (the ones the cum
 //      pulse uses, at a fraction of the strength).
+// Also without being aroused: while exhausted and while held cum comes out (Kobold.ThrobShare). Without a vagina, getting
+// hard again then pushes out a burst of it (BellyFlow.OnThrob).
 // Not while that dick cums: then the cum routine (DickDescriptor.CumRoutine) moves the shapes.
 // Looks only, on every client from its own idea of the stimulation (not synced, so other players may see it
 // slightly off).
@@ -44,7 +46,7 @@ public class DickThrob {
     public void Update(Kobold kobold, float erection, float dt) {
         List<DickDescriptor.DickSet> dicks = kobold.activeDicks;
         float wobble = 0.05f * Mathf.Clamp01(Mathf.Sin(Time.time * 2f));
-        float t = Mathf.Clamp01((kobold.StimulationShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
+        float t = Mathf.Clamp01((kobold.ThrobShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
         if (states.Count > dicks.Count) {   // a dick was taken off
             var gone = new List<DickDescriptor.DickSet>();
             foreach (var known in states.Keys) {
@@ -54,6 +56,7 @@ public class DickThrob {
             }
             gone.ForEach(d => states.Remove(d));
         }
+        bool hardening = false;   // a dick starts to get hard again right now
         foreach (var dick in dicks) {
             if (!states.TryGetValue(dick, out DickState state)) {
                 state = new DickState();
@@ -64,18 +67,26 @@ public class DickThrob {
 
             float size = erection * (0.95f + wobble);
             if (throbbing && erection > 0.05f) {
-                state.phase = Mathf.Repeat(state.phase + Stage(t, startCycles, peakCycles, endCycles) * dt, 1f);
+                float before = state.phase;
+                state.phase = Mathf.Repeat(before + Stage(t, startCycles, peakCycles, endCycles) * dt, 1f);
+                if (before < softenUntil && state.phase >= softenUntil) {
+                    hardening = true;
+                }
                 size *= 1f - Stage(t, startDip, peakDip, endDip) * Softness(state.phase);
                 dick.bonerInflater.SetSizeDirect(size);
-                float hardening = (state.phase - softenUntil) / (1f - softenUntil);   // 0..1 from the end of softening
-                SetBulge(dick, state, hardening, maxBulge * t * erection);
+                float along = (state.phase - softenUntil) / (1f - softenUntil);   // 0..1 from the end of softening
+                SetBulge(dick, state, along, maxBulge * t * erection);
             } else {
+                state.phase = hardenUntil;   // the next throbbing starts from fully hard
                 dick.bonerInflater.SetSize(size, dick.descriptor);
                 if (state.shapesTouched && !cumming) {
                     SetBulge(dick, state, -1f, 0f);
                     state.shapesTouched = false;
                 }
             }
+        }
+        if (hardening && kobold.bellyFlow != null && BellyStream.Find(kobold, BellyStream.Hole.Vagina) == null) {
+            kobold.bellyFlow.OnThrob();
         }
     }
 

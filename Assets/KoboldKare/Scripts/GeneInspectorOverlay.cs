@@ -9,8 +9,8 @@ using UnityEngine.Localization.Settings;
 // KoboldKare Kontinues: gene view.
 // Shows the genes of the kobold in the middle of the screen (or your own kobold if you aren't looking at one).
 // Two levels, F3 (or /geneview) goes default -> details -> hidden -> default; the choice is remembered:
-//   default: breasts, dick and balls (value, bonus, juice and mutation as coloured signs), sex, breeder, fat, grabs
-//     and the keyword with its status; no descriptions;
+//   default: breasts, dick and balls (value, bonus, juice and mutation as coloured signs), sex, breeder, fat, grabs,
+//     arousal and the keyword with its status; no descriptions;
 //   details: every trait with juice and mutation written out, colour/shape genes, arousal, auto thrust, the keyword
 //     with its description, belly and metabolism contents, and the difference to you.
 // Long lines wrap inside the box. Looking at a container (bucket, fruit, ...) shows its contents instead.
@@ -227,6 +227,7 @@ public class GeneInspectorOverlay : MonoBehaviour {
 
         y += groupGap;
         Wrapped(0f, ref y, width, SexBreederGrabs(g, false), dimColor, paint);
+        Wrapped(0f, ref y, width, ArousalText(target), dimColor, paint);
         if (g.keyword != KoboldKeyword.None) {
             Wrapped(0f, ref y, width, KeywordName(g) + KeywordStatus(g), dimColor, paint);
         }

@@ -3,8 +3,10 @@ using UnityEngine;
 
 // KoboldKare Kontinues: where cum goes when a kobold's dick cums into another kobold (DickDescriptor -> Kobold.CumInRPC).
 // - What fits into the belly goes in as always (eggs, energy). The hole it came in through is remembered.
-// - Too much for a full belly does not just vanish: the hole it came in through holds it back and lets it gush out
-//   once the dick is out. The vagina holds up to the stomach size, mouth and anus half of that each. More than that:
+// - Too much for a full belly does not just vanish: the hole it came in through holds it back until the
+//   dick is out. Then it comes in three steps: about half in one gush, then a few smaller bursts in time with the
+//   throbbing (FemaleThrob, or DickThrob without a vagina; the kobold throbs for it, see PushThrobShare), and the rest
+//   trickles out in drops. The vagina holds up to the stomach size, mouth and anus half of that each. More than that:
 //     dick in the mouth  -> it runs out of the anus,
 //     dick in the anus   -> it runs out of the mouth,
 //     dick in the vagina -> it runs out beside the dick.
@@ -25,7 +27,12 @@ public class BellyFlow : MonoBehaviour {
     private const float vaginaHoldShare = 1f;       // the vagina holds back this share of the stomach size,
     private const float otherHoldShare = 0.5f;      // mouth and anus this much each
     private const float gushDelay = 0.5f;           // a hole lets go this long after the dick is out ...
-    private const float gushSeconds = 1.5f;         // ... and is empty after about this long
+    private const float gushSeconds = 1.5f;         // ... the gush takes about this long
+    private const float gushShare = 0.5f;           // and is this share of what was held;
+    private static readonly float[] burstShares = { 0.12f, 0.09f, 0.06f };   // then a burst of this share per throb
+    private const float burstWithoutThrob = 3f;     // (after this long at the latest, if nothing throbs)
+    private const float trickleSeconds = 20f;       // and the rest trickles out over this long,
+    private const float trickleInterval = 0.8f;     // a drop this often
     private const float smallestStream = 0.05f;
     private const float thickHoldFactor = 2f;       // a hole holds back this much more of Thick cum ...
     private const float thickSlowerFactor = 3f;     // ... and Thick cum runs out this much slower,
@@ -38,12 +45,17 @@ public class BellyFlow : MonoBehaviour {
     private float leakTimer;
     private float maleStreamTimer;
 
+    private enum Step { Held, Gush, Bursts, Trickle }
+
     private struct HeldCum {
         public float volume;
         public float thick;           // how much of it is Thick
-        public float gushPerSecond;
+        public Step step;
+        public float atStart;         // how much was held when it started to come out
+        public float trickling;       // and when it started to trickle
+        public int bursts;            // bursts so far
         public float unpluggedTime;
-        public float streamTimer;
+        public float timer;           // to the next stream, burst or drop
         public float ThickShare => volume > 0f ? Mathf.Clamp01(thick / volume) : 0f;
     }
 
@@ -51,6 +63,12 @@ public class BellyFlow : MonoBehaviour {
     // grows past its end by it (Kobold.RefreshBellySize, ReagentContentsDisplayUI).
     public float TotalHeld { get; private set; }
     public event System.Action heldChanged;
+
+    // While cum gushes or bursts out of a hole, the kobold throbs as if it was this aroused (Kobold.ThrobShare).
+    public float PushThrobShare { get; private set; }
+    private const float pushThrobShare = 0.75f;   // the strongest throbbing
+    private const float throbAfterBurst = 0.5f;   // goes on this long after the last burst, so that throb isn't cut off
+    private float throbUntil;
 
     // Cum this kind of hole holds back (gene view).
     public float HeldIn(BellyStream.Hole kind) {
@@ -144,6 +162,7 @@ public class BellyFlow : MonoBehaviour {
         canHold *= Mathf.Lerp(1f, thickHoldFactor, thickShare);
         float holds = Mathf.Min(wanted, canHold);
         SetHeld(holeIndex, holds, holds * thickShare);
+        BackToHeld(holeIndex);
         float runsOut = wanted - holds;
         bool drops = ComesInDrops(thickShare);
         if (runsOut <= 0f) {
@@ -180,8 +199,12 @@ public class BellyFlow : MonoBehaviour {
         }
         float inBelly = kobold.bellyContainer.GetVolumeOf(cum);
         ForgetWhatIsGone(inBelly);
+        PushThrobShare = Time.time < throbUntil ? pushThrobShare : 0f;
         for (int i = 0; held != null && i < held.Length && i < kobold.penetratables.Count; i++) {
             UpdateHeld(i);
+            if (held[i].volume > 0f && (held[i].step == Step.Gush || held[i].step == Step.Bursts)) {
+                PushThrobShare = pushThrobShare;
+            }
         }
         UpdateMale(inBelly);
     }
@@ -214,25 +237,72 @@ public class BellyFlow : MonoBehaviour {
             return;
         }
         if (KoboldContacts.IsPlugged(hole.penetratable)) {
-            held[holeIndex].unpluggedTime = 0f;
-            held[holeIndex].gushPerSecond = 0f;
-            held[holeIndex].streamTimer = 0f;
+            BackToHeld(holeIndex);
             return;
         }
         held[holeIndex].unpluggedTime += Time.deltaTime;
-        held[holeIndex].streamTimer -= Time.deltaTime;
-        if (held[holeIndex].unpluggedTime < gushDelay || held[holeIndex].streamTimer > 0f) {
+        held[holeIndex].timer -= Time.deltaTime;
+        if (held[holeIndex].unpluggedTime < gushDelay || held[holeIndex].timer > 0f) {
             return;
         }
         float thickShare = held[holeIndex].ThickShare;
         bool drops = ComesInDrops(thickShare);
-        float interval = drops ? dropInterval : streamInterval;
-        held[holeIndex].streamTimer = interval;
-        if (held[holeIndex].gushPerSecond <= 0f) {
-            float slower = Mathf.Lerp(1f, thickSlowerFactor, thickShare);
-            held[holeIndex].gushPerSecond = Mathf.Max(held[holeIndex].volume / gushSeconds, 1f) / slower;
+        float slower = Mathf.Lerp(1f, thickSlowerFactor, thickShare);
+        switch (held[holeIndex].step) {
+            case Step.Held:
+                held[holeIndex].step = Step.Gush;
+                held[holeIndex].atStart = held[holeIndex].volume;
+                goto case Step.Gush;
+            case Step.Gush:
+                float interval = drops ? dropInterval : streamInterval;
+                float gush = held[holeIndex].atStart * gushShare;
+                float gushLeft = Mathf.Max(held[holeIndex].volume - (held[holeIndex].atStart - gush), 0f);
+                held[holeIndex].timer = interval;
+                LetGo(holeIndex, Mathf.Min(gush * interval / (gushSeconds * slower), gushLeft), drops);
+                if (held[holeIndex].volume <= held[holeIndex].atStart - gush + 0.001f) {
+                    held[holeIndex].step = Step.Bursts;
+                    held[holeIndex].timer = burstWithoutThrob;
+                }
+                break;
+            case Step.Bursts:   // nothing throbbed for a while
+                Burst(holeIndex);
+                break;
+            case Step.Trickle:
+                float dripInterval = drops ? dropInterval : trickleInterval;
+                held[holeIndex].timer = dripInterval;
+                float drip = held[holeIndex].trickling * dripInterval / (trickleSeconds * slower);
+                LetGo(holeIndex, Mathf.Max(drip, smallestStream), true);
+                break;
         }
-        LetGo(holeIndex, held[holeIndex].gushPerSecond * interval, drops);
+    }
+
+    private void BackToHeld(int holeIndex) {
+        held[holeIndex].step = Step.Held;
+        held[holeIndex].unpluggedTime = 0f;
+        held[holeIndex].timer = 0f;
+        held[holeIndex].bursts = 0;
+    }
+
+    // The kobold throbs right now (FemaleThrob: clenching; DickThrob: getting hard again). Every client.
+    public void OnThrob() {
+        for (int i = 0; held != null && i < held.Length && i < kobold.penetratables.Count; i++) {
+            if (held[i].volume > 0f && held[i].step == Step.Bursts && !KoboldContacts.IsPlugged(kobold.penetratables[i].penetratable)) {
+                Burst(i);
+            }
+        }
+    }
+
+    private void Burst(int holeIndex) {
+        float share = burstShares[held[holeIndex].bursts];
+        held[holeIndex].bursts++;
+        throbUntil = Time.time + throbAfterBurst;
+        held[holeIndex].timer = burstWithoutThrob;
+        LetGo(holeIndex, held[holeIndex].atStart * share, ComesInDrops(held[holeIndex].ThickShare));
+        if (held[holeIndex].bursts >= burstShares.Length) {
+            held[holeIndex].step = Step.Trickle;
+            held[holeIndex].timer = trickleInterval;
+            held[holeIndex].trickling = held[holeIndex].volume;
+        }
     }
 
     // Up to `volume` of what a hole holds back comes out of it.

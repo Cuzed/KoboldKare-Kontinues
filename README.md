@@ -139,8 +139,10 @@ Every kobold is **female** (no dick), **male** or **futa** (both with a dick). T
 ### Too much cum
 
 When a kobold cums into another one, what fits into the belly goes in as always. What is too much for a
-full belly no longer just vanishes: the hole it came in through holds it back and lets it gush out about half a second
-after the dick is out. Only what the hole can't hold either runs out right away:
+full belly no longer just vanishes: the hole it came in through holds it back until about half a second
+after the dick is out. Then about half gushes out at once, three smaller bursts follow in time with the throbbing (the
+kobold throbs for it even if it isn't aroused), and the rest trickles out in drops over about 20 seconds. Only what the
+hole can't hold either runs out right away:
 
 | Dick is in the … | Holds back up to … | More than that … |
 |---|---|---|
@@ -239,8 +241,10 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   100 units about 4.5 min. Faster ingredients stay faster. Change it with `/digestion`.
 - Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
 - **Exhaustion:** a kobold with less than 1 energy left after cumming collapses and stays down until it has more
-  than 1 energy or has recovered from cumming (about 4 minutes), your own included. Resting alone only brings back
-  about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer. In a nest or machine it falls once it is out, carried once it is put down.
+  than 1 energy or has recovered from cumming (about 4 minutes). Resting alone only brings back
+  about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer.
+  Your own kobold gets up as soon as it is back at 1 energy. A collapsed kobold keeps throbbing until it is back at
+  1 energy, weaker and weaker. In a nest or machine it falls once it is out, carried once it is put down.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,
@@ -250,7 +254,8 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
 - **Bigger balls take longer to cum:** a kobold (females too, by their ball gene) needs 10 × (balls ÷ 10)^0.785 stimulation points
   (original game: always 10). Balls 10: 10, balls 30: 24, balls 100: 61, balls 250: 125, balls 3: 3.9, so big
   balls take longer, but less than in step with their size, and tiny balls cum almost at once. The pause
-  after cumming is unchanged.
+  after cumming is unchanged. A kobold without a dick makes as much love as the arousal it took (balls 10: 10 love,
+  balls 30: 24).
 - **The balls as they are right now count:** load, cum bar and what it takes to cum use the ball size including
   everything temporary (fruits and keyword bonuses such as Hyper and Mirror), i.e. the value plus the purple
   bonus in the gene view.
@@ -321,6 +326,7 @@ the scanner any more.
   blue ▲ boost, orange ▼ shrink) and a mutation as coloured stars with its direction (gold ★ noticeable,
   orange ★★ strong, magenta ★★★ extreme; ▲ grew, ▼ shrank). Then fat (yellow).
 - Sex (coloured), *Breeder* (pink) and grabs.
+- Arousal (*Arousal 7.2/10*, *Arousal recovering* after cumming).
 - The keyword with what it shows about itself right now (e.g. *heat 23 · wave 40 %*), without its description.
 - What is in the belly.
 

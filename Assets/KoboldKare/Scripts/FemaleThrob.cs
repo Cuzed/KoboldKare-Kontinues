@@ -14,6 +14,8 @@ using UnityEngine;
 // - When she cums: a few strong contractions in a row instead, opening up more between them. Each pushes a share of
 //   the cum the vagina holds back (BellyFlow.SqueezeOut) out in a burst, beside the dick if one is inside, and
 //   squeezes the dick harder.
+// - Also without being aroused: while exhausted and while held cum comes out (Kobold.ThrobShare). A contraction then
+//   pushes out a burst of it (BellyFlow.OnThrob).
 // The vagina shapes only ever go on top of what the penetration listener (PushPullExpandBlendshapeListener) sets:
 // VagPush and VagPull it writes anew every Update, VagExpand whenever something is in or near the hole, in the
 // penetrator's LateUpdate. This runs after all of that (DefaultExecutionOrder), so it never fights a dick, egg or toy.
@@ -116,7 +118,7 @@ public class FemaleThrob : MonoBehaviour {
                 }
             }
         } else {
-            float t = Mathf.Clamp01((kobold.StimulationShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
+            float t = Mathf.Clamp01((kobold.ThrobShare - startAt) / (1f - startAt));   // 0 at startAt, 1 just before cumming
             if (t > 0f) {
                 openTarget = Stage(t, startOpen, peakOpen, endOpen);
                 float cycleStrength = Stage(t, startStrength, peakStrength, endStrength);
@@ -129,8 +131,9 @@ public class FemaleThrob : MonoBehaviour {
                     }
                 }
                 strength = cycleStrength;
-            } else {
-                contracting = false;
+            } else if (contracting) {   // not aroused enough any more: the last contraction still finishes
+                phase += peakCycles * dt;
+                contracting = phase < 1f;
             }
         }
         openLevel = Mathf.MoveTowards(openLevel, openTarget, dt / openFadeSeconds);
@@ -146,7 +149,7 @@ public class FemaleThrob : MonoBehaviour {
         if (KoboldContacts.IsPlugged(vagina.penetratable)) {
             open *= openPlugged;
         }
-        float trembleShare = orgasmLeft > 0 ? 1f : Mathf.InverseLerp(trembleFrom, trembleFrom + 0.05f, kobold.StimulationShare);
+        float trembleShare = orgasmLeft > 0 ? 1f : Mathf.InverseLerp(trembleFrom, trembleFrom + 0.05f, kobold.ThrobShare);
         float trembling = Mathf.Sin(Time.time * trembleHz * 2f * Mathf.PI) * tremble * Mathf.Clamp01(clench) * trembleShare;
         weights[push] = clench * maxClench;
         weights[pull] = release * maxRelease;
@@ -186,8 +189,13 @@ public class FemaleThrob : MonoBehaviour {
         foreach (Kobold other in squeezed) {
             other.AddStimulation(squeezeStimulation * newStrength * (orgasm ? orgasmSqueeze : 1f));
         }
-        if (orgasm && kobold.bellyFlow != null) {
+        if (kobold.bellyFlow == null) {
+            return;
+        }
+        if (orgasm) {
             kobold.bellyFlow.SqueezeOut(squeezed.Count > 0 ? squeezeOutPlugged : squeezeOutOpen);
+        } else {
+            kobold.bellyFlow.OnThrob();
         }
     }
 
