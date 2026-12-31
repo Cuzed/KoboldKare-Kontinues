@@ -245,7 +245,7 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   about 1 energy; more takes food in the belly or fat to burn, so a kobold with neither stays down longer.
   Your own kobold gets up as soon as it is back at 1 energy. A collapsed kobold keeps throbbing until it is back at
   1 energy, weaker and weaker, and as long as it lies there it looks worn out but very happy: a big smile, heavy
-  eyelids, panting that calms down. Little hearts rise from it, several at first, then one every few seconds (looks
+  eyelids, panting that calms down. Little hearts rise around its head, several at first, then one every few seconds (looks
   only, nothing to collect).
 - **Sex face for both:** the kobold taking a dick shows the sex face too, not only the one whose dick is inside. In a nest or machine it falls once it is out, carried once it is put down.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
