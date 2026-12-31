@@ -17,6 +17,11 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: a53f47df935a2e34fba6cf067a466f8a
   m_SerializeEntries:
+  - m_GUID: 07bd279b15bc2ed4691a8a227ad28dbc
+    m_Address: Assets/KoboldKare/Prefabs/HeartPoof.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - default
   - m_GUID: c03e2c2295efd074c8f62bae057e84ae
     m_Address: Prefab/Kobold
     m_ReadOnly: 0
