@@ -234,6 +234,9 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   half-life (the original half-life stretched 2x). For cum: 5 units take about 30 s, 20 units about 1.5 min,
   100 units about 4.5 min. Faster ingredients stay faster. Change it with `/digestion`.
 - Spending energy (orgasm, laying eggs, milking) no longer takes fat directly.
+- **Exhaustion:** a kobold with less than 1 energy left after cumming collapses and stays down until it is back at
+  1 energy, your own included. Lying down, energy comes back four times as fast (from 0 about 20 seconds, less with
+  fat to burn). In a nest or machine it falls once it is out, carried once it is put down.
 - **Yogurt** raises the metabolism by up to **40** per kobold over its life (original game: 20). Change it
   with `/yogurt`. Children get the value of the parent they are copied from.
 - **Cum bar** in the HUD, below the metabolism bar (the erection icon). The frame is as long as one orgasm gives,
@@ -267,12 +270,12 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   - *Thrusting* (its dick is inside a hole): the rhythm follows the cum bar like the throbbing: up to three
     quarters of the bar slow, deep strokes getting faster and deeper (0.7 up to 1.3 a second), from there to
     cumming fast, shorter ones (up to 2.3 a second). Each stroke is a quick push in and a slower pull back.
-  - *Receiving* (another kobold's dick is inside it): while the other one thrusts (on its own or moved by a
+  - *Receiving* (another kobold's dick is in its vagina or anus; with one in the mouth the hips stay still): while the other one thrusts (on its own or moved by a
     player), it meets every stroke, a bit less deep and slightly behind. While the other one keeps still, it moves
     on its own instead (riding, pushing back), in the same rhythm, a bit less deep. Either way it pushes towards
     the other kobold, in front or behind. A kobold that is in someone and has someone in itself thrusts.
   - Every kobold has its own pace and every stroke is a bit different. It pauses after cumming (until the cum bar
-    is back at zero) and without energy.
+    is back at zero), without energy and while exhausted.
   - Kobolds nobody controls: switched one by one by **looking at one and pressing F6**; new kobolds have it on.
     Saved with the kobold. Your own kobold only if you turn it on (**F5** or `/autothrust`); it stops while you
     steer the hips by hand. The gene view shows the setting in its top line.

@@ -12,14 +12,14 @@ using UnityEngine.InputSystem;
 //     throbbing (DickThrob): up to 3/4 of the bar slow, deep strokes getting faster and deeper; from there to
 //     cumming fast, shorter ones, as if it can hardly hold back. Each stroke is a quick push in and a slower pull
 //     back.
-//   Receiving: another kobold's dick is inside it. While that kobold thrusts (on its own or moved by a player), it
+//   Receiving: another kobold's dick is inside its vagina or anus (not the mouth: the hips stay still). While that kobold thrusts (on its own or moved by a player), it
 //     meets every stroke, a bit less deep and slightly behind. While the other one keeps still, it moves on its own
 //     instead (riding / pushing back), with the same rhythm as thrusting, a bit less deep. Either way it pushes
 //     towards the other kobold, whether that one is in front or behind.
 //   Thrusting comes first (a kobold that is in someone and has someone in itself thrusts).
 // Every kobold has its own pace, and every stroke is a bit deeper or shallower than the last, so it doesn't look
 // mechanical. It fades in and out instead of jumping. It pauses after cumming (until the cum bar is back at zero) and
-// when the kobold has no energy left.
+// when the kobold has no energy left or lies exhausted (Exhaustion).
 //
 // Who does it:
 //   kobolds nobody controls: each one can be switched on or off by looking at it and pressing F6 (Kobold.autoThrust,
@@ -105,7 +105,7 @@ public class AutoThrust : MonoBehaviour {
 
         bool allowed = isOwn ? ForOwnKobold
             : descriptor.GetPlayerControlled() == CharacterDescriptor.ControlType.AIPlayer && kobold.autoThrust;
-        bool ready = allowed && kobold.stimulation >= 0f && kobold.GetEnergy() > 0f;
+        bool ready = allowed && kobold.stimulation >= 0f && kobold.GetEnergy() > 0f && !kobold.Exhaustion.IsDown;
         bool thrusting = ready && IsInside();
         Kobold partner = ready && !thrusting ? FindPenetrator() : null;
         WatchPartner(partner);
@@ -177,13 +177,13 @@ public class AutoThrust : MonoBehaviour {
         return false;
     }
 
-    // A kobold whose dick is inside this one, or null.
+    // A kobold whose dick is inside this one's vagina or anus, or null.
     private Kobold FindPenetrator() {
-        if (followed != null && KoboldContacts.IsPenetrating(followed, kobold)) {
+        if (followed != null && KoboldContacts.IsPenetratingHips(followed, kobold)) {
             return followed;
         }
         foreach (Kobold other in KoboldContacts.All) {
-            if (other != null && other != kobold && KoboldContacts.IsPenetrating(other, kobold)) {
+            if (other != null && other != kobold && KoboldContacts.IsPenetratingHips(other, kobold)) {
                 return other;
             }
         }

@@ -367,6 +367,15 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         precum.Load(length);
     }
 
+    // KoboldKare Kontinues: collapsed after cumming with too little energy left, or rested again (every client).
+    public Exhaustion Exhaustion => exhaustion;
+    private Exhaustion exhaustion;
+
+    [PunRPC]
+    public void ExhaustedRPC(bool down) {
+        exhaustion.SetDown(down);
+    }
+
     private Ragdoller ragdoller => GetComponent<Ragdoller>();
     // KoboldKare Kontinues: a kobold on a nest gets only 5 % stimulation. Eggs often get stuck and slide back and forth,
     // which made kobolds keep cumming (and losing energy) while laying.
@@ -455,6 +464,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         KoboldKeywordEffects.OnOtherOrgasm(this);
         // KoboldKare Kontinues: with a vagina, a few strong contractions that push held cum out in bursts.
         femaleThrob.OnOrgasm();
+        exhaustion.OnOrgasm();
     }
 
     // KoboldKare Kontinues: cum from a kobold with a keyword (Aphrodisiac, Nourishing) reached this kobold's belly.
@@ -682,6 +692,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         bellyFlow = gameObject.AddComponent<BellyFlow>();
         femaleThrob = gameObject.AddComponent<FemaleThrob>();
         gameObject.AddComponent<AutoThrust>();   // KoboldKare Kontinues: thrusting on its own (see there)
+        exhaustion = gameObject.AddComponent<Exhaustion>();   // KoboldKare Kontinues: collapsing without energy (see there)
         precum = gameObject.AddComponent<Precum>();   // KoboldKare Kontinues: leaking when very aroused (see there)
         bellyContainer = gameObject.AddComponent<GenericReagentContainer>();
         bellyContainer.type = GenericReagentContainer.ContainerType.Mouth;
@@ -1061,6 +1072,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents.Save(node, "consumedReagents");
         fathers.Save(node, "bellyFathers");
         node["autoThrust"] = autoThrust;
+        node["exhausted"] = exhaustion.IsDown;
         bool isPlayerControlled = (Kobold)PhotonNetwork.LocalPlayer.TagObject == this;
         node["isPlayerControlled"] = isPlayerControlled;
     }
@@ -1073,6 +1085,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         consumedReagents.Load(node, "consumedReagents");
         fathers.Load(node, "bellyFathers");
         autoThrust = !node.HasKey("autoThrust") || node["autoThrust"].AsBool;
+        exhaustion.Load(node.HasKey("exhausted") && node["exhausted"].AsBool);
         bool isPlayerControlled = node["isPlayerControlled"];
         if (isPlayerControlled) {
             PhotonNetwork.LocalPlayer.TagObject = this;

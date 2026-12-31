@@ -28,6 +28,22 @@ public static class KoboldContacts {
         return false;
     }
 
+    // A dick of `a` is inside the vagina or anus of `b`, not just the mouth.
+    public static bool IsPenetratingHips(Kobold a, Kobold b) {
+        foreach (var set in b.penetratables) {
+            if (BellyStream.KindOf(set) == BellyStream.Hole.Mouth || set.penetratable == null) {
+                continue;
+            }
+            foreach (var dickSet in a.activeDicks) {
+                if (dickSet.inside && dickSet.dick != null && dickSet.dick.TryGetPenetrable(out Penetrable hole) &&
+                    hole == set.penetratable) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     // A kobold's dick is inside this hole.
     public static bool IsPlugged(Penetrable hole) {
         if (hole == null) {
