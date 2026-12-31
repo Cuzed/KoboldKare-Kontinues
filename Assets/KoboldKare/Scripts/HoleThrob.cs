@@ -1,29 +1,31 @@
 using System.Collections.Generic;
+using PenetrationTech;
 using UnityEngine;
 
-// KoboldKare Kontinues: the female counterpart to DickThrob, for every kobold with a vagina (females and futas).
-// Added to every kobold in Kobold.Awake.
-// - From half the cum bar on, the vagina contracts: it quickly clenches (pulled inwards, the VagPush shape), holds a
-//   moment, slowly lets go with a slight push outwards (VagPull), rests, and again. It builds up like the dick throb:
-//   to the middle (3/4 of the bar) stronger and slower, from there to cumming faster and a bit shallower.
-// - It also opens up a bit (VagExpand), more the more aroused, never quite steady, a little less while clenching and
-//   only half as much with a dick inside. Fades in and out instead of jumping.
-// - The lower belly tenses (VagDepthBulge, a shape the game does not use otherwise): a little all the time, more
-//   with every contraction, and from 3/4 of the cum bar on (and while cumming) with a slight tremble while clenched.
-// - Every contraction gives every kobold whose dick is inside the vagina some stimulation: she squeezes him.
-// - When she cums: a few strong contractions in a row instead, opening up more between them. Each pushes a share of
-//   the cum the vagina holds back (BellyFlow.SqueezeOut) out in a burst, beside the dick if one is inside, and
-//   squeezes the dick harder.
-// - Also without being aroused: while exhausted and while held cum comes out (Kobold.ThrobShare). A contraction then
-//   pushes out a burst of it (BellyFlow.OnThrob).
-// The vagina shapes only ever go on top of what the penetration listener (PushPullExpandBlendshapeListener) sets:
-// VagPush and VagPull it writes anew every Update, VagExpand whenever something is in or near the hole, in the
-// penetrator's LateUpdate. This runs after all of that (DefaultExecutionOrder), so it never fights a dick, egg or toy.
+// KoboldKare Kontinues: the counterpart to DickThrob for the holes: the vagina (females and futas) and the anus (every
+// kobold) contract together, in the same rhythm. Added to every kobold in Kobold.Awake.
+// - From half the cum bar on, they contract: quickly clench (pulled inwards, the Push shapes), hold a moment, slowly
+//   let go with a slight push outwards (the Pull shapes), rest, and again. It builds up like the dick throb: to the
+//   middle (3/4 of the bar) stronger and slower, from there to cumming faster and a bit shallower.
+// - They also open up (the Expand shapes), the anus less than the vagina, more the more aroused, never quite steady, a
+//   little less while clenching and only half as much with a dick inside. Fades in and out instead of jumping.
+// - With a vagina, the lower belly tenses (VagDepthBulge, a shape the game does not use otherwise): a little all the
+//   time, more with every contraction, and from 3/4 of the cum bar on (and while cumming) with a slight tremble while
+//   clenched. Not while anything (dick, toy, egg) is inside any of the kobold's holes.
+// - Every contraction gives every kobold whose dick is inside the vagina or anus some stimulation: it gets squeezed.
+// - When the kobold cums: a few strong contractions in a row instead, opening up more between them, squeezing harder.
+//   Each pushes a share of the cum the vagina holds back (BellyFlow.SqueezeOut) out in a burst, beside the dick if one
+//   is inside.
+// - Also without being aroused: while exhausted and while held cum comes out (Kobold.ThrobShare). With a vagina, a
+//   contraction then pushes out a burst of it (BellyFlow.OnThrob; without one, DickThrob does that).
+// The hole shapes only ever go on top of what the penetration listeners (PushPullExpandBlendshapeListener) set: Push
+// and Pull they write anew every Update, Expand whenever something is in or near the hole, in the penetrator's
+// LateUpdate. This runs after all of that (DefaultExecutionOrder), so it never fights a dick, egg or toy.
 // A weight still at what was written here last frame was not set anew by anyone and counts as 0, so nothing builds
 // up on meshes without the listener. On every client from its own idea of the stimulation, like the dick throb.
 // Looks, except the squeeze stimulation and the bursts (which run on every client, like the rest of BellyFlow).
 [DefaultExecutionOrder(1000)]
-public class FemaleThrob : MonoBehaviour {
+public class HoleThrob : MonoBehaviour {
     private const float startAt = 0.5f;            // share of the cum bar where the contractions start
     private const float peakAt = 0.5f;             // share of the way (startAt to cumming) where they are strongest
     private const float startCycles = 0.33f;       // contractions per second at startAt,
@@ -36,9 +38,10 @@ public class FemaleThrob : MonoBehaviour {
     private const float holdUntil = 0.25f;         // holding,
     private const float releaseUntil = 0.7f;       // slowly letting go (with the push outwards), then resting
 
-    private const float maxClench = 60f;           // VagPush weight (of 100) at full strength
-    private const float maxRelease = 25f;          // VagPull weight (of 100) at full strength, when letting go
-    private const float maxOpen = 20f;             // VagExpand weight added (of 100) when fully open:
+    private const float maxClench = 60f;           // Push weight (of 100) at full strength
+    private const float maxRelease = 25f;          // Pull weight (of 100) at full strength, when letting go
+    private const float maxOpenVagina = 40f;       // Expand weight added (of 100) when fully open: vagina
+    private const float maxOpenAnus = 20f;         // and anus;
     private const float startOpen = 0.3f;          //   share of it at startAt,
     private const float peakOpen = 0.8f;           //   at the strongest contractions,
     private const float endOpen = 1f;              //   just before cumming,
@@ -53,6 +56,7 @@ public class FemaleThrob : MonoBehaviour {
     private const float tremble = 4f;              // trembling by this much while clenched,
     private const float trembleHz = 9f;            // this fast,
     private const float trembleFrom = 0.75f;       // from this share of the cum bar on (fading in over the next 5 %)
+    private const float tensionFadeSeconds = 0.5f; // the belly lets go this quickly when something gets inside
     private const float squeezeStimulation = 0.25f; // stimulation per contraction for a dick inside, at full strength
 
     private const int orgasmContractions = 5;      // when cumming: this many contractions,
@@ -63,46 +67,59 @@ public class FemaleThrob : MonoBehaviour {
     private const float squeezeOutPlugged = 0.15f; // each pushes this share of the held cum out with a dick inside,
     private const float squeezeOutOpen = 0.3f;     // and this share without
 
-    private const int push = 0, pull = 1, expand = 2, tension = 3;
-    private static readonly string[] shapeNames = { "VagPush", "VagPull", "VagExpand", "VagDepthBulge" };
+    // Which shape is which: first the three of the vagina, then the three of the anus, then the belly.
+    private const int push = 0, pull = 1, expand = 2;
+    private const int vaginaShapes = 0, anusShapes = 3, tension = 6;
+    private static readonly string[] shapeNames =
+        { "VagPush", "VagPull", "VagExpand", "ButtPush", "ButtTug", "ButtExpand", "VagDepthBulge" };
 
     private Kobold kobold;
     private float phase;              // 0..1 through the current contraction
     private bool contracting;         // contracting (or cumming) right now
     private int orgasmLeft;           // contractions of the current orgasm still to come, the current one included
     private float strength;           // of the current contraction
-    private float openLevel;          // how open (share of maxOpen), fading towards what the arousal asks for
+    private float openLevel;          // how open (share of the maxOpen values), fading towards what the arousal asks for
+    private float tensionLevel = 1f;  // 0 while something is inside the kobold, fading
+    private int filledFrame = -1;     // the last frame something was inside one of the holes
     private float flickerSeed;
     private readonly Dictionary<Mesh, int[]> shapeIds = new Dictionary<Mesh, int[]>();
     private readonly Dictionary<SkinnedMeshRenderer, float[]> written = new Dictionary<SkinnedMeshRenderer, float[]>();
-    private readonly float[] weights = new float[4];
+    private readonly float[] weights = new float[shapeNames.Length];
     private readonly List<Kobold> squeezed = new List<Kobold>();
 
     private void Awake() {
         kobold = GetComponent<Kobold>();
         flickerSeed = Random.value * 100f;
+        foreach (Kobold.PenetrableSet set in kobold.penetratables) {
+            if (set.penetratable != null) {
+                set.penetratable.penetrationNotify += OnPenetration;
+            }
+        }
+    }
+
+    private void OnDestroy() {
+        foreach (Kobold.PenetrableSet set in kobold.penetratables) {
+            if (set.penetratable != null) {
+                set.penetratable.penetrationNotify -= OnPenetration;
+            }
+        }
+    }
+
+    // Every frame for everything in or near a hole (dicks, toys, eggs), before the LateUpdate here.
+    private void OnPenetration(Penetrable hole, Penetrator penetrator, float distanceToRoot, Penetrable.SetClipDistanceAction clip) {
+        if (penetrator.TryGetPenetrable(out Penetrable inside) && inside == hole && distanceToRoot < penetrator.GetWorldLength()) {
+            filledFrame = Time.frameCount;
+        }
     }
 
     // Kobold.Cum, on every client.
     public void OnOrgasm() {
-        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
-        if (vagina == null) {
-            return;
-        }
         orgasmLeft = orgasmContractions;
-        StartContraction(vagina, orgasmStartStrength);
+        StartContraction(orgasmStartStrength);
     }
 
     private void LateUpdate() {
         using var _ = PerfLog.Measure(PerfLog.Section.Throb);
-        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
-        if (vagina == null) {
-            orgasmLeft = 0;
-            contracting = false;
-            openLevel = 0f;
-            Stop();
-            return;
-        }
         float dt = Time.deltaTime;
         float openTarget = 0f;
         if (orgasmLeft > 0) {
@@ -112,7 +129,7 @@ public class FemaleThrob : MonoBehaviour {
                 orgasmLeft--;
                 if (orgasmLeft > 0) {
                     float done = (orgasmContractions - orgasmLeft) / (float)(orgasmContractions - 1);
-                    StartContraction(vagina, Mathf.Lerp(orgasmStartStrength, orgasmEndStrength, done));
+                    StartContraction(Mathf.Lerp(orgasmStartStrength, orgasmEndStrength, done));
                 } else {
                     contracting = false;
                 }
@@ -123,11 +140,11 @@ public class FemaleThrob : MonoBehaviour {
                 openTarget = Stage(t, startOpen, peakOpen, endOpen);
                 float cycleStrength = Stage(t, startStrength, peakStrength, endStrength);
                 if (!contracting) {
-                    StartContraction(vagina, cycleStrength);
+                    StartContraction(cycleStrength);
                 } else {
                     phase += Stage(t, startCycles, peakCycles, endCycles) * dt;
                     if (phase >= 1f) {
-                        StartContraction(vagina, cycleStrength);
+                        StartContraction(cycleStrength);
                     }
                 }
                 strength = cycleStrength;
@@ -136,6 +153,8 @@ public class FemaleThrob : MonoBehaviour {
                 contracting = phase < 1f;
             }
         }
+        bool filled = filledFrame == Time.frameCount;
+        tensionLevel = Mathf.MoveTowards(tensionLevel, filled ? 0f : 1f, dt / tensionFadeSeconds);
         openLevel = Mathf.MoveTowards(openLevel, openTarget, dt / openFadeSeconds);
         if (!contracting && openLevel <= 0f) {
             Stop();
@@ -145,17 +164,23 @@ public class FemaleThrob : MonoBehaviour {
         float clench = contracting ? Clench(phase) * strength : 0f;
         float release = contracting ? Release(phase) * strength : 0f;
         float waver = 1f - openWaver * Mathf.PerlinNoise(Time.time * openFlicker, flickerSeed);
-        float open = openLevel * maxOpen * waver * Mathf.Clamp01(1f - clench * clenchCloses);
-        if (KoboldContacts.IsPlugged(vagina.penetratable)) {
-            open *= openPlugged;
-        }
+        float open = openLevel * waver * Mathf.Clamp01(1f - clench * clenchCloses);
+        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
+        SetHole(vaginaShapes, vagina, clench, release, open * maxOpenVagina);
+        SetHole(anusShapes, BellyStream.Find(kobold, BellyStream.Hole.Anus), clench, release, open * maxOpenAnus);
         float trembleShare = orgasmLeft > 0 ? 1f : Mathf.InverseLerp(trembleFrom, trembleFrom + 0.05f, kobold.ThrobShare);
         float trembling = Mathf.Sin(Time.time * trembleHz * 2f * Mathf.PI) * tremble * Mathf.Clamp01(clench) * trembleShare;
-        weights[push] = clench * maxClench;
-        weights[pull] = release * maxRelease;
-        weights[expand] = open;
-        weights[tension] = Mathf.Max(Mathf.Min(openLevel, 1f) * baseTension + clench * maxTension + trembling, 0f);
+        weights[tension] = vagina == null ? 0f
+            : Mathf.Max(Mathf.Min(openLevel, 1f) * baseTension + clench * maxTension + trembling, 0f) * tensionLevel;
         SetShapes();
+    }
+
+    // The weights of one hole's three shapes (nothing if the kobold has no such hole).
+    private void SetHole(int first, Kobold.PenetrableSet hole, float clench, float release, float open) {
+        bool has = hole != null;
+        weights[first + push] = has ? clench * maxClench : 0f;
+        weights[first + pull] = has ? release * maxRelease : 0f;
+        weights[first + expand] = !has ? 0f : KoboldContacts.IsPlugged(hole.penetratable) ? open * openPlugged : open;
     }
 
     // Nothing going on any more: once more with nothing, so meshes without the listener drop what was set here.
@@ -168,32 +193,30 @@ public class FemaleThrob : MonoBehaviour {
         written.Clear();
     }
 
-    private void StartContraction(Kobold.PenetrableSet vagina, float newStrength) {
+    private void StartContraction(float newStrength) {
         contracting = true;
         phase = 0f;
         strength = newStrength;
         bool orgasm = orgasmLeft > 0;
+        Kobold.PenetrableSet vagina = BellyStream.Find(kobold, BellyStream.Hole.Vagina);
         // Squeeze every dick inside (collected first: the stimulation may make one cum right away).
         squeezed.Clear();
         foreach (Kobold other in KoboldContacts.All) {
-            if (other == null || other == kobold) {   // not her own dick (a futa on herself): no squeezing herself
+            if (other == null || other == kobold) {   // not its own dick: no squeezing itself
                 continue;
             }
-            foreach (var dick in other.activeDicks) {
-                if (dick.inside && dick.dick != null && dick.dick.TryGetPenetrable(out var hole) && hole == vagina.penetratable) {
-                    squeezed.Add(other);
-                    break;
-                }
+            if (KoboldContacts.IsPenetratingHips(other, kobold)) {
+                squeezed.Add(other);
             }
         }
         foreach (Kobold other in squeezed) {
             other.AddStimulation(squeezeStimulation * newStrength * (orgasm ? orgasmSqueeze : 1f));
         }
-        if (kobold.bellyFlow == null) {
+        if (kobold.bellyFlow == null || vagina == null) {
             return;
         }
         if (orgasm) {
-            kobold.bellyFlow.SqueezeOut(squeezed.Count > 0 ? squeezeOutPlugged : squeezeOutOpen);
+            kobold.bellyFlow.SqueezeOut(KoboldContacts.IsPlugged(vagina.penetratable) ? squeezeOutPlugged : squeezeOutOpen);
         } else {
             kobold.bellyFlow.OnThrob();
         }
@@ -228,7 +251,8 @@ public class FemaleThrob : MonoBehaviour {
         return Mathf.Sin((phase - holdUntil) / (releaseUntil - holdUntil) * Mathf.PI);
     }
 
-    // VagPush and VagPull: whichever is more, this or what the listener set. VagExpand and the belly: on top of it.
+    // Push and Pull: whichever is more, this or what the listener set. Expand and the belly: on top of it (Expand may
+    // go past 100, as the listeners do for big dicks).
     private void SetShapes() {
         foreach (Renderer r in kobold.BodyRenderers) {
             if (!(r is SkinnedMeshRenderer renderer) || renderer.sharedMesh == null) {
@@ -245,8 +269,8 @@ public class FemaleThrob : MonoBehaviour {
                 }
                 float current = renderer.GetBlendShapeWeight(ids[i]);
                 float set = Mathf.Approximately(current, last[i]) ? 0f : current;   // not set anew: counts as 0
-                set = i == push || i == pull ? Mathf.Max(set, weights[i]) : set + weights[i];
-                set = Mathf.Min(set, 100f);
+                bool onTop = i == tension || i % 3 == expand;
+                set = onTop ? set + weights[i] : Mathf.Max(set, weights[i]);
                 renderer.SetBlendShapeWeight(ids[i], set);
                 last[i] = set;
             }

@@ -26,6 +26,7 @@ blended, so nothing waters down: stomach, metabolism, energy and everything else
 
 - **Same line (A + A):** you get A again.
 - **Cross (A + B):** you get A or B, and sometimes a **mutant**.
+- **Stomach:** every newly spawned kobold (your own too) starts with a stomach of 40. Bred children inherit it.
 - **Dick or not:** a child copied from a parent with a dick is born without one in 20 % of cases; a child
   copied from a parent without one gets the partner's dick in 20 % of cases. If neither parent has one, neither
   does the child.
@@ -294,6 +295,10 @@ thick, big values long and thin. The juice is used up and doesn't stay in the me
   getting to 2); from there to cumming they get short and urgent (faster, up to about 1.2 a second, but shallower
   again, down to 10 %). Not while cumming.
   The bar is added to the player prefab by `KoboldKare Kontinues > Create Cum Bar`.
+- **Holes throb too:** from half the cum bar on, the vagina and the anus (of every kobold, males too) contract in the
+  same build-up as the dick, and open up in between (the vagina twice as much as the anus). Every contraction
+  stimulates a dick inside; while cumming there are five strong ones. The lower belly of females and futas tenses
+  along with it, but not while anything (dick, toy, egg) is inside the kobold.
 - **Moving on their own during sex:** kobolds move their hips by themselves, just as you do with the hip key and
   the mouse, so the stimulation, throbbing and cumming follow from it.
   - *Thrusting* (its dick is inside a hole): the rhythm follows the cum bar like the throbbing: up to three

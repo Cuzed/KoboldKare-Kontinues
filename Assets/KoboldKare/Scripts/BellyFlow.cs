@@ -5,7 +5,7 @@ using UnityEngine;
 // - What fits into the belly goes in as always (eggs, energy). The hole it came in through is remembered.
 // - Too much for a full belly does not just vanish: the hole it came in through holds it back until the
 //   dick is out. Then it comes in three steps: about half in one gush, then a few smaller bursts in time with the
-//   throbbing (FemaleThrob, or DickThrob without a vagina; the kobold throbs for it, see PushThrobShare), and the rest
+//   throbbing (HoleThrob, or DickThrob without a vagina; the kobold throbs for it, see PushThrobShare), and the rest
 //   trickles out in drops. The vagina holds up to the stomach size, mouth and anus half of that each. More than that:
 //     dick in the mouth  -> it runs out of the anus,
 //     dick in the anus   -> it runs out of the mouth,
@@ -315,7 +315,7 @@ public class BellyFlow : MonoBehaviour {
         held[holeIndex].bursts = 0;
     }
 
-    // The kobold throbs right now (FemaleThrob: clenching; DickThrob: getting hard again). Every client.
+    // The kobold throbs right now (HoleThrob: clenching; DickThrob: getting hard again). Every client.
     public void OnThrob() {
         for (int i = 0; held != null && i < held.Length && i < kobold.penetratables.Count; i++) {
             if (held[i].volume > 0f && held[i].step == Step.Bursts && !KoboldContacts.IsPlugged(kobold.penetratables[i].penetratable)) {
@@ -346,7 +346,7 @@ public class BellyFlow : MonoBehaviour {
         ShowOrDrop(kobold.penetratables[holeIndex], amount, drops);
     }
 
-    // A contraction while cumming (FemaleThrob) pushes `share` of the held cum out of the vagina in one burst, beside
+    // A contraction while cumming (HoleThrob) pushes `share` of the held cum out of the vagina in one burst, beside
     // the dick if one is inside. Every client, like the rest of the vagina.
     public void SqueezeOut(float share) {
         for (int i = 0; held != null && i < held.Length && i < kobold.penetratables.Count; i++) {

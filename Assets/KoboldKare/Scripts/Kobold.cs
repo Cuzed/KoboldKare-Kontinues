@@ -284,7 +284,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     // KoboldKare Kontinues: how close the kobold is to cumming, 0..1 (what the cum bar shows). Only the owner's value
     // is right; stimulation is not synced.
     public float StimulationShare => Mathf.Clamp01(stimulation / stimulationMax);
-    // KoboldKare Kontinues: what the throbbing (DickThrob, FemaleThrob) follows: the cum bar, or as if it was fuller
+    // KoboldKare Kontinues: what the throbbing (DickThrob, HoleThrob) follows: the cum bar, or as if it was fuller
     // while the kobold lies exhausted or pushes out held cum.
     public float ThrobShare => Mathf.Max(StimulationShare, exhaustion != null ? exhaustion.ThrobShare : 0f,
         bellyFlow != null ? bellyFlow.PushThrobShare : 0f);
@@ -292,7 +292,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
     public KoboldKeywordEffects keywordEffects { get; private set; }
     public BellyFlow bellyFlow { get; private set; }
     private Precum precum;   // KoboldKare Kontinues: leaking when very aroused (see there)
-    private FemaleThrob femaleThrob;   // KoboldKare Kontinues: vagina contractions and lower belly (see there)
+    private HoleThrob holeThrob;   // KoboldKare Kontinues: vagina and anus contractions, lower belly (see there)
 
     private ReagentContents consumedReagents;
     private ReagentContents addbackReagents;
@@ -492,7 +492,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         keywordEffects.OnOrgasm();
         KoboldKeywordEffects.OnOtherOrgasm(this);
         // KoboldKare Kontinues: with a vagina, a few strong contractions that push held cum out in bursts.
-        femaleThrob.OnOrgasm();
+        holeThrob.OnOrgasm();
         exhaustion.OnOrgasm();
     }
 
@@ -725,7 +725,7 @@ public class Kobold : GeneHolder, IGrabbable, IPunObservable, IPunInstantiateMag
         addbackReagents = new ReagentContents();
         keywordEffects = gameObject.AddComponent<KoboldKeywordEffects>();
         bellyFlow = gameObject.AddComponent<BellyFlow>();
-        femaleThrob = gameObject.AddComponent<FemaleThrob>();
+        holeThrob = gameObject.AddComponent<HoleThrob>();
         gameObject.AddComponent<AutoThrust>();   // KoboldKare Kontinues: thrusting on its own (see there)
         exhaustion = gameObject.AddComponent<Exhaustion>();   // KoboldKare Kontinues: collapsing without energy (see there)
         gameObject.AddComponent<ExhaustedFace>();

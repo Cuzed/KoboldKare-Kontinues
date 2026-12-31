@@ -102,7 +102,7 @@ public class KoboldGenes {
     public float ballSize;
     public float dickSize;
     public float breastSize;
-    public float bellySize = 20f;
+    public float bellySize = 40f;
     public float metabolizeCapacitySize = 20f;
     public float dickThickness;
     public byte hue;
